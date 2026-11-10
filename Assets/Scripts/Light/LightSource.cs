@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public abstract class LightSource : MonoBehaviour, ILightSource
+{
+    private static readonly List<LightSource> litSources = new List<LightSource>();
+
+    [SerializeField] private float radius = 10f;
+    [SerializeField] private Light lightComponent;
+    [SerializeField] private ParticleSystem flameEffect;
+
+    private bool isLit;
+
+    public bool IsLit => isLit;
+    public float Radius => radius;
+    public Vector3 Position => transform.position;
+    public virtual bool RestoresSanity => true;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() // Play'e girerken yanan ışık listesini temizler
+    {
+        litSources.Clear();
+    }
+
+    public static bool IsPointLit(Vector3 point) // nokta herhangi bir yanan ışığın içinde mi
+    {
+        return AnyLightContains(point, false);
+    }
+
+    public static bool IsPointInRestoringLight(Vector3 point) // nokta akıl sağlığı dolduran bir ışığın içinde mi
+    {
+        return AnyLightContains(point, true);
+    }
+
+    private static bool AnyLightContains(Vector3 point, bool restoringOnly) // yanan ışıkları tek tek kontrol eder
+    {
+        foreach (LightSource source in litSources)
+        {
+            bool counts = !restoringOnly || source.RestoresSanity;
+
+            if (counts && source.Contains(point))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool Contains(Vector3 point) // nokta bu ışığın yarıçapında mı
+    {
+        float sqrDistance = (point - Position).sqrMagnitude;
+        return sqrDistance <= radius * radius;
+    }
+
+    protected abstract bool ShouldBeLit(); // ışığın ne zaman yanacağına alt sınıf karar verir
+
+    protected virtual void Awake() // başta ışığı ve alevi kapatır
+    {
+        ApplyVisuals(false);
+    }
+
+    protected virtual void Update() // ışığı alt sınıfın kararına göre yakar/söndürür
+    {
+        SetLit(ShouldBeLit());
+    }
+
+    protected virtual void OnDisable() // obje kapanınca ışığı söndürür
+    {
+        SetLit(false);
+    }
+
+    private void SetLit(bool lit) // ışığı yanan ışıklar listesine ekler/çıkarır
+    {
+        if (isLit == lit)
+        {
+            return;
+        }
+
+        isLit = lit;
+
+        if (lit)
+        {
+            litSources.Add(this);
+        }
+        else
+        {
+            litSources.Remove(this);
+        }
+
+        ApplyVisuals(lit);
+    }
+
+    private void ApplyVisuals(bool lit) // ışık bileşeni ve alev efekti buradan açılıp kapanıyor
+    {
+        lightComponent.enabled = lit;
+
+        if (flameEffect == null)
+        {
+            return;
+        }
+
+        if (lit)
+        {
+            flameEffect.Play();
+        }
+        else
+        {
+            flameEffect.Stop();
+        }
+    }
+}

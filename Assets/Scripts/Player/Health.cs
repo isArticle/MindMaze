@@ -1,0 +1,51 @@
+using System;
+using UnityEngine;
+
+public class Health : MonoBehaviour, IDamageable
+{
+    [SerializeField] private float max = 100f;
+
+    private float current;
+    private bool isDead;
+
+    public event Action<float, float> OnHealthChanged;
+    public event Action OnDied;
+
+    private void Awake() // canı doldurur
+    {
+        current = max;
+    }
+
+    private void Start() // başlangıç canını HUD'a bildirir
+    {
+        OnHealthChanged?.Invoke(current, max);
+    }
+
+    public void TakeDamage(float amount) // hasar alır, can biterse ölümü bildirir
+    {
+        if (isDead || amount <= 0f)
+        {
+            return;
+        }
+
+        current = Mathf.Max(0f, current - amount);
+        OnHealthChanged?.Invoke(current, max);
+
+        if (current <= 0f)
+        {
+            isDead = true;
+            OnDied?.Invoke();
+        }
+    }
+
+    public void Heal(float amount) // canı artırır
+    {
+        if (isDead || amount <= 0f)
+        {
+            return;
+        }
+
+        current = Mathf.Min(max, current + amount);
+        OnHealthChanged?.Invoke(current, max);
+    }
+}
