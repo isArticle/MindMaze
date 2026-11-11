@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-[RequireComponent(typeof(Volume))]
 public class SanityVignette : MonoBehaviour
 {
+    [SerializeField] private Volume volume;
     [SerializeField] private float minIntensity = 0.15f;
     [SerializeField] private float maxIntensity = 0.6f;
 
@@ -12,7 +12,6 @@ public class SanityVignette : MonoBehaviour
 
     private void Awake() // Volume'dan Vignette efektini alır
     {
-        Volume volume = GetComponent<Volume>();
         volume.profile.TryGet(out vignette);
     }
 

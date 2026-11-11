@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(NavMeshAgent))]
 public class Creature : MonoBehaviour
 {
+    [SerializeField] private NavMeshAgent agent;
     [SerializeField] private float spawnDuration = 0.8f;
     [SerializeField] private float attackRange = 1.6f;
     [SerializeField] private float attackInterval = 1.2f;
@@ -11,7 +11,6 @@ public class Creature : MonoBehaviour
     [SerializeField] private float retreatDistance = 10f;
     [SerializeField] private float retreatSafeTime = 1.5f;
 
-    private NavMeshAgent agent;
     private Transform target;
     private IDamageable targetDamageable;
     private State currentState;
@@ -34,9 +33,8 @@ public class Creature : MonoBehaviour
     public float DistanceToTarget => Vector3.Distance(transform.position, target.position);
     public bool HasReachedDestination => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance;
 
-    private void Awake() // agent'ı alır, dört state'i bir kez oluşturur
+    private void Awake() // dört state'i bir kez oluşturur
     {
-        agent = GetComponent<NavMeshAgent>();
         SpawnState = new SpawnState(this);
         ChaseState = new ChaseState(this);
         AttackState = new AttackState(this);

@@ -245,6 +245,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a10a046cb09849488f5ded9c3308178, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Creature
+  agent: {fileID: 5814411284912102292}
   spawnDuration: 0.8
   attackRange: 1.6
   attackInterval: 1.2
@@ -263,6 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3729ec741c88f554da5e0ecfd084483d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAudio
+  agent: {fileID: 5814411284912102292}
   footstepSource: {fileID: 7412603972606506688}
   growlSource: {fileID: 8512463282162934002}
   movingSpeedThreshold: 0.2
@@ -283,7 +285,7 @@ AudioSource:
   m_PlayOnAwake: 0
   m_Volume: 0.5
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0

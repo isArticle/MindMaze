@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class HotbarSlotUI : MonoBehaviour
+public class InventorySlotUI : MonoBehaviour
 {
     [SerializeField] private Image icon;
     [SerializeField] private Image selectionFrame;

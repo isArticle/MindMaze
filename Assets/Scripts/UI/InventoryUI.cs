@@ -1,15 +1,9 @@
 using UnityEngine;
 
-public class HotbarUI : MonoBehaviour
+public class InventoryUI : MonoBehaviour
 {
     [SerializeField] private Inventory inventory;
-
-    private HotbarSlotUI[] slots;
-
-    private void Awake() // child slotları bulur
-    {
-        slots = GetComponentsInChildren<HotbarSlotUI>();
-    }
+    [SerializeField] private InventorySlotUI[] slots;
 
     private void OnEnable() // envanter event'lerine abone olur
     {

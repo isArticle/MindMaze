@@ -1,17 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Inventory))]
 public class InventoryInput : MonoBehaviour
 {
-    private Inventory inventory;
+    [SerializeField] private Inventory inventory;
 
-    private void Awake() // envanter bileşenini alır
-    {
-        inventory = GetComponent<Inventory>();
-    }
-
-    private void Update() // her karede hotbar girdilerini okur
+    private void Update() // her karede envanter girdilerini okur
     {
         ReadScroll();
         ReadNumberKeys();

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
@@ -6,16 +7,14 @@ using UnityEngine.AI;
 
 public class MazeBuilderWindow : EditorWindow
 {
-    private const char WallChar = '#';
-
     [SerializeField] private TextAsset layout;
     [SerializeField] private Material wallMaterial;
     [SerializeField] private Material floorMaterial;
-    [SerializeField] private float cellSize = 3f;
+    [SerializeField] private float wallThickness = 3f;
+    [SerializeField] private float pathWidth = 6f;
     [SerializeField] private float wallHeight = 4f;
 
-    private int width;
-    private int height;
+    private string[] rows;
 
     [MenuItem("Tools/Maze Builder")]
     private static void Open() // Tools > Maze Builder penceresini açar
@@ -28,67 +27,104 @@ public class MazeBuilderWindow : EditorWindow
         layout = (TextAsset)EditorGUILayout.ObjectField("Layout", layout, typeof(TextAsset), false);
         wallMaterial = (Material)EditorGUILayout.ObjectField("Wall Material", wallMaterial, typeof(Material), false);
         floorMaterial = (Material)EditorGUILayout.ObjectField("Floor Material", floorMaterial, typeof(Material), false);
-        cellSize = EditorGUILayout.FloatField("Cell Size", cellSize);
+        wallThickness = EditorGUILayout.FloatField("Wall Thickness", wallThickness);
+        pathWidth = EditorGUILayout.FloatField("Path Width", pathWidth);
         wallHeight = EditorGUILayout.FloatField("Wall Height", wallHeight);
 
-        GUI.enabled = layout != null;
-
-        if (GUILayout.Button("Build Maze"))
+        if (GUILayout.Button("Build Maze") && layout != null)
         {
             Build();
         }
-
-        GUI.enabled = true;
     }
 
-    private void Build() // haritayı okuyup labirenti sahnede oluşturur
+    private void Build() // haritayı okuyup zemini, duvarları ve kareleri oluşturur
     {
-        string[] rows = layout.text.Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
-        height = rows.Length;
-        width = rows[0].Length;
+        rows = layout.text.Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
         GameObject root = new GameObject("Maze");
         Undo.RegisterCreatedObjectUndo(root, "Build Maze");
 
-        CreateFloor(root.transform);
+        int last = rows.Length - 1;
+        CreateBox("Floor", root.transform, 0, last, 0, last, -1f, floorMaterial);
 
-        for (int row = 0; row < height; row++)
+        Dictionary<char, RectInt> rooms = new Dictionary<char, RectInt>();
+
+        for (int row = 0; row < rows.Length; row++)
         {
-            BuildRow(root.transform, rows[row], row);
+            for (int col = 0; col < rows[row].Length; col++)
+            {
+                char cell = rows[row][col];
+
+                if (cell == '#')
+                {
+                    GameObject wall = CreateBox("Wall", root.transform, row, row, col, col, wallHeight, wallMaterial);
+                    MakeNotWalkable(wall);
+                }
+                else if (cell != '.')
+                {
+                    rooms[cell] = Grow(rooms, cell, row, col);
+                }
+            }
+        }
+
+        foreach (KeyValuePair<char, RectInt> room in rooms)
+        {
+            CreateRoom(root.transform, room.Key, room.Value);
         }
     }
 
-    private void BuildRow(Transform parent, string line, int row) // bir satırdaki yan yana duvarları tek küpte birleştirir
+    private RectInt Grow(Dictionary<char, RectInt> rooms, char letter, int row, int col) // karenin sınırlarını yeni hücreyi içine alacak kadar büyütür
     {
-        int col = 0;
-
-        while (col < line.Length)
+        if (!rooms.TryGetValue(letter, out RectInt area))
         {
-            if (line[col] != WallChar)
-            {
-                col++;
-                continue;
-            }
-
-            int start = col;
-
-            while (col < line.Length && line[col] == WallChar)
-            {
-                col++;
-            }
-
-            CreateWall(parent, row, start, col - start);
+            return new RectInt(col, row, 0, 0);
         }
+
+        int minX = Mathf.Min(area.xMin, col);
+        int minY = Mathf.Min(area.yMin, row);
+        int maxX = Mathf.Max(area.xMax, col);
+        int maxY = Mathf.Max(area.yMax, row);
+        return new RectInt(minX, minY, maxX - minX, maxY - minY);
     }
 
-    private void CreateWall(Transform parent, int row, int startCol, int length) // bir duvar küpü oluşturur
+    private void CreateRoom(Transform parent, char letter, RectInt area) // kare için sis trigger'ı oluşturur
     {
-        float centerCol = startCol + (length - 1) / 2f;
-        Vector3 position = CellToWorld(row, centerCol) + Vector3.up * (wallHeight / 2f);
-        Vector3 scale = new Vector3(length * cellSize, wallHeight, cellSize);
+        GameObject room = CreateBox("Room_" + letter, parent, area.yMin, area.yMax, area.xMin, area.xMax, wallHeight, null);
+        DestroyImmediate(room.GetComponent<MeshRenderer>());
+        DestroyImmediate(room.GetComponent<MeshFilter>());
+        room.GetComponent<BoxCollider>().isTrigger = true;
+        room.isStatic = false;
+        room.AddComponent<FogZone>();
+    }
 
-        GameObject wall = CreateCube("Wall", parent, position, scale, wallMaterial);
-        MakeNotWalkable(wall);
+    private GameObject CreateBox(string name, Transform parent, int rowStart, int rowEnd, int colStart, int colEnd, float height, Material material) // hücre aralığını kaplayan küp oluşturur; eksi yükseklik zemin demek
+    {
+        float left = Offset(colStart);
+        float right = Offset(colEnd + 1);
+        float top = Offset(rowStart);
+        float bottom = Offset(rowEnd + 1);
+        float half = Offset(rows.Length) / 2f;
+
+        GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        box.name = name;
+        box.isStatic = true;
+        box.transform.SetParent(parent);
+        box.transform.localPosition = new Vector3((left + right) / 2f - half, height / 2f, half - (top + bottom) / 2f);
+        box.transform.localScale = new Vector3(right - left, Mathf.Abs(height), bottom - top);
+
+        if (material != null)
+        {
+            box.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        return box;
+    }
+
+    private float Offset(int index) // indeksin başladığı mesafeyi verir; çift indeks duvar, tek indeks yol
+    {
+        int walls = (index + 1) / 2;
+        int paths = index / 2;
+        return walls * wallThickness + paths * pathWidth;
     }
 
     private void MakeNotWalkable(GameObject wall) // duvarın tepesini NavMesh'ten çıkarır
@@ -96,37 +132,5 @@ public class MazeBuilderWindow : EditorWindow
         NavMeshModifier modifier = wall.AddComponent<NavMeshModifier>();
         modifier.overrideArea = true;
         modifier.area = NavMesh.GetAreaFromName("Not Walkable");
-    }
-
-    private void CreateFloor(Transform parent) // labirentin zeminini oluşturur
-    {
-        Vector3 position = Vector3.down * 0.5f;
-        Vector3 scale = new Vector3(width * cellSize, 1f, height * cellSize);
-
-        CreateCube("Floor", parent, position, scale, floorMaterial);
-    }
-
-    private GameObject CreateCube(string name, Transform parent, Vector3 position, Vector3 scale, Material material) // verilen boyut ve materyalle küp oluşturur
-    {
-        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cube.name = name;
-        cube.transform.SetParent(parent);
-        cube.transform.localPosition = position;
-        cube.transform.localScale = scale;
-        cube.isStatic = true;
-
-        if (material != null)
-        {
-            cube.GetComponent<MeshRenderer>().sharedMaterial = material;
-        }
-
-        return cube;
-    }
-
-    private Vector3 CellToWorld(int row, float col) // harita hücresini dünya konumuna çevirir
-    {
-        float x = (col - (width - 1) / 2f) * cellSize;
-        float z = ((height - 1) / 2f - row) * cellSize;
-        return new Vector3(x, 0f, z);
     }
 }

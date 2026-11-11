@@ -2,19 +2,18 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Inventory))]
 public class PlayerInteractor : MonoBehaviour
 {
     public static event Action<string> OnPromptChanged;
     public static event Action<float> OnHoldProgressChanged;
 
+    [SerializeField] private Inventory inventory;
     [SerializeField] private InputActionReference interactAction;
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private float reach = 3f;
     [SerializeField] private float holdDuration = 0.5f;
     [SerializeField] private LayerMask interactMask = ~0;
 
-    private Inventory inventory;
     private Collider lastCollider;
     private IInteractable target;
     private string lastPrompt;
@@ -22,11 +21,6 @@ public class PlayerInteractor : MonoBehaviour
     private bool waitForRelease;
 
     public Inventory Inventory => inventory;
-
-    private void Awake() // envanteri alır
-    {
-        inventory = GetComponent<Inventory>();
-    }
 
     private void OnEnable() // E tuşunu açar
     {

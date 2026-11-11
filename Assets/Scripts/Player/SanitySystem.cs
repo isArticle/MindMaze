@@ -9,12 +9,10 @@ public class SanitySystem : MonoBehaviour
     [SerializeField] private float max = 100f;
     [SerializeField] private float checkInterval = 0.25f;
     [SerializeField] private float regenInLight = 5f;
-    [SerializeField] private float drainPerSecondDay = 1f;
-    [SerializeField] private float drainPerSecondNight = 3f;
+    [SerializeField] private float drainPerSecond = 2f;
 
     private float current;
     private float ceiling;
-    private DayPhase phase = DayPhase.Day;
 
     private void Awake() // akıl sağlığını doldurur
     {
@@ -22,25 +20,14 @@ public class SanitySystem : MonoBehaviour
         ceiling = max;
     }
 
-    private void OnEnable() // gece/gündüz event'ine abone olur, kontrol döngüsünü başlatır
+    private void OnEnable() // kontrol döngüsünü başlatır
     {
-        DayNightCycle.OnPhaseChanged += HandlePhaseChanged;
         StartCoroutine(CheckRoutine());
-    }
-
-    private void OnDisable() // event aboneliklerini bırakır
-    {
-        DayNightCycle.OnPhaseChanged -= HandlePhaseChanged;
     }
 
     private void Start() // başlangıç değerini bildirir
     {
         OnSanityChanged?.Invoke(current, max);
-    }
-
-    private void HandlePhaseChanged(DayPhase newPhase) // gece mi gündüz mü olduğunu kaydeder
-    {
-        phase = newPhase;
     }
 
     private IEnumerator CheckRoutine() // belirli aralıklarla akıl sağlığını günceller
@@ -80,11 +67,6 @@ public class SanitySystem : MonoBehaviour
             return 0f;
         }
 
-        return -CurrentDrain();
-    }
-
-    private float CurrentDrain() // gece/gündüze göre düşüş hızını verir
-    {
-        return phase == DayPhase.Night ? drainPerSecondNight : drainPerSecondDay;
+        return -drainPerSecond;
     }
 }

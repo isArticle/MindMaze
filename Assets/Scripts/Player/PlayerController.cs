@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(CharacterController))]
-[RequireComponent(typeof(Stamina))]
 public class PlayerController : MonoBehaviour
 {
+    [SerializeField] private CharacterController controller;
+    [SerializeField] private Stamina stamina;
     [SerializeField] private InputActionReference moveAction;
     [SerializeField] private InputActionReference sprintAction;
     [SerializeField] private float walkSpeed = 3.5f;
@@ -12,17 +12,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float gravity = -20f;
     [SerializeField] private float groundedVerticalSpeed = -2f;
 
-    private CharacterController controller;
-    private Stamina stamina;
     private float verticalSpeed;
     private bool movementEnabled = true;
     private bool isSprinting;
-
-    private void Awake() // bileşenleri alır
-    {
-        controller = GetComponent<CharacterController>();
-        stamina = GetComponent<Stamina>();
-    }
 
     private void OnEnable() // hareket tuşlarını açar
     {

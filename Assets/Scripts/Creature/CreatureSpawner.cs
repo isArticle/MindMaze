@@ -2,9 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(CreatureSpawnPointFinder))]
 public class CreatureSpawner : MonoBehaviour
 {
+    [SerializeField] private CreatureSpawnPointFinder spawnPointFinder;
     [SerializeField] private Creature creaturePrefab;
     [SerializeField] private Transform player;
     [SerializeField] private ParticleEffectPool smokeEffect;
@@ -20,14 +20,12 @@ public class CreatureSpawner : MonoBehaviour
     };
 
     private readonly List<Creature> activeCreatures = new List<Creature>();
-    private CreatureSpawnPointFinder spawnPointFinder;
     private ObjectPool<Creature> pool;
     private IDamageable playerDamageable;
     private SpawnTier currentTier;
 
     private void Awake() // havuzu kurar, oyuncunun can bileşenini alır
     {
-        spawnPointFinder = GetComponent<CreatureSpawnPointFinder>();
         playerDamageable = player.GetComponent<IDamageable>();
         pool = new ObjectPool<Creature>(creaturePrefab, poolSize, transform);
         currentTier = tiers[0];

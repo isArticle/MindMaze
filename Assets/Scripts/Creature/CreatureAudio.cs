@@ -2,24 +2,14 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(NavMeshAgent))]
 public class CreatureAudio : MonoBehaviour
 {
+    [SerializeField] private NavMeshAgent agent;
     [SerializeField] private AudioSource footstepSource;
     [SerializeField] private AudioSource growlSource;
     [SerializeField] private float movingSpeedThreshold = 0.2f;
     [SerializeField] private float minGrowlInterval = 3f;
     [SerializeField] private float maxGrowlInterval = 7f;
-
-    private NavMeshAgent agent;
-
-    private void Awake() // sesleri 3D yapar, ayak sesini döngüye ayarlar
-    {
-        agent = GetComponent<NavMeshAgent>();
-        footstepSource.spatialBlend = 1f;
-        growlSource.spatialBlend = 1f;
-        footstepSource.loop = true;
-    }
 
     private void OnEnable() // hırıltı döngüsünü başlatır
     {
