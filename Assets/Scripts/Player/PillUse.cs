@@ -23,6 +23,12 @@ public class PillUse : MonoBehaviour
         rightHandAction.action.Enable();
     }
 
+    private void OnDisable() // sol ve sağ tık tuşlarını kapatır
+    {
+        leftHandAction.action.Disable();
+        rightHandAction.action.Disable();
+    }
+
     private void Update() // hap tutan elin tıkı basılı tutuldukça çemberi doldurur, dolunca hapı içer
     {
         Hand? hand = PressedPillHand();

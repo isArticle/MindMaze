@@ -19,6 +19,11 @@ public class PlayerLook : MonoBehaviour
         Cursor.visible = false;
     }
 
+    private void OnDisable() // bakış girdisini kapatır
+    {
+        lookAction.action.Disable();
+    }
+
     public void SetLookEnabled(bool enabled) // bakışı açıp kapatır
     {
         lookEnabled = enabled;

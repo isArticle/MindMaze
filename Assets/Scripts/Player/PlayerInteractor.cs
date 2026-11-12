@@ -29,6 +29,12 @@ public class PlayerInteractor : MonoBehaviour
         leftHandAction.action.Enable();
     }
 
+    private void OnDisable() // E ve Q tuşlarını kapatır
+    {
+        rightHandAction.action.Disable();
+        leftHandAction.action.Disable();
+    }
+
     private void Update() // hedefi bulur, yazıyı ve girdiyi işler
     {
         FindTarget();

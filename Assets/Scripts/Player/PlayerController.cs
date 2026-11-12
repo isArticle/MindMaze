@@ -22,6 +22,12 @@ public class PlayerController : MonoBehaviour
         sprintAction.action.Enable();
     }
 
+    private void OnDisable() // hareket tuşlarını kapatır
+    {
+        moveAction.action.Disable();
+        sprintAction.action.Disable();
+    }
+
     public void SetMovementEnabled(bool enabled) // hareketi açıp kapatır
     {
         movementEnabled = enabled;

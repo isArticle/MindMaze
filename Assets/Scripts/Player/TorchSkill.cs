@@ -24,6 +24,12 @@ public class TorchSkill : MonoBehaviour
         rightHandAction.action.Enable();
     }
 
+    private void OnDisable() // sol ve sağ tık tuşlarını kapatır
+    {
+        leftHandAction.action.Disable();
+        rightHandAction.action.Disable();
+    }
+
     private void Update() // sol tık sol eldeki, sağ tık sağ eldeki meşaleyi kullanır
     {
         if (leftHandAction.action.WasPressedThisFrame())

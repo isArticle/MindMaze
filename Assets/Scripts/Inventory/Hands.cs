@@ -41,6 +41,11 @@ public class Hands : MonoBehaviour
         dropAction.action.Enable();
     }
 
+    private void OnDisable() // G tuşunu kapatır
+    {
+        dropAction.action.Disable();
+    }
+
     private void Update() // G'ye basılınca iki eldekini de bırakır
     {
         if (dropAction.action.WasPressedThisFrame())
