@@ -2,73 +2,55 @@ using UnityEngine;
 
 public class HeldItemView : MonoBehaviour
 {
-    [SerializeField] private Inventory inventory;
-    [SerializeField] private Transform handAnchor;
+    [SerializeField] private Hands hands;
+    [SerializeField] private Transform leftAnchor;
+    [SerializeField] private Transform rightAnchor;
 
-    private ItemData[] shownItems;
-    private GameObject[] models;
+    private readonly GameObject[] models = new GameObject[2];
 
-    private void Awake() // slot başına model dizilerini hazırlar
+    private void OnEnable() // el event'ine abone olur
     {
-        shownItems = new ItemData[inventory.SlotCount];
-        models = new GameObject[inventory.SlotCount];
+        hands.OnHandChanged += HandleHandChanged;
     }
 
-    private void OnEnable() // envanter event'lerine abone olur
+    private void OnDisable() // event aboneliğini bırakır
     {
-        inventory.OnSlotsChanged += Refresh;
-        inventory.OnSelectedChanged += HandleSelectedChanged;
+        hands.OnHandChanged -= HandleHandChanged;
     }
 
-    private void OnDisable() // event aboneliklerini bırakır
+    private void HandleHandChanged(Hand hand, ItemData item) // eldeki model buradan değişiyor
     {
-        inventory.OnSlotsChanged -= Refresh;
-        inventory.OnSelectedChanged -= HandleSelectedChanged;
-    }
-
-    private void HandleSelectedChanged(int index) // seçim değişince eldeki modeli yeniler
-    {
-        Refresh();
-    }
-
-    private void Refresh() // eldeki eşya görüntüsü buradan değişiyor
-    {
-        for (int i = 0; i < models.Length; i++)
-        {
-            UpdateSlotModel(i);
-
-            if (models[i] != null)
-            {
-                models[i].SetActive(i == inventory.SelectedIndex);
-            }
-        }
-    }
-
-    private void UpdateSlotModel(int index) // slottaki eşya değiştiyse modelini yeniler
-    {
-        ItemData item = inventory.GetItem(index);
-
-        if (item == shownItems[index])
-        {
-            return;
-        }
+        int index = (int)hand;
 
         if (models[index] != null)
         {
             Destroy(models[index]);
         }
 
-        shownItems[index] = item;
-        models[index] = CreateModel(item);
+        models[index] = CreateModel(item, AnchorOf(hand));
+        BindTorch(models[index], hand);
     }
 
-    private GameObject CreateModel(ItemData item) // eşyanın elde görünen modelini oluşturur
+    private void BindTorch(GameObject model, Hand hand) // model meşaleyse dayanıklılığını okuyacağı ele bağlar
+    {
+        if (model != null && model.TryGetComponent(out Torch torch))
+        {
+            torch.Bind(hands, hand);
+        }
+    }
+
+    private Transform AnchorOf(Hand hand) // elin model bağlantı noktasını verir
+    {
+        return hand == Hand.Left ? leftAnchor : rightAnchor;
+    }
+
+    private GameObject CreateModel(ItemData item, Transform anchor) // eşyanın elde görünen modelini oluşturur
     {
         if (item == null || item.HeldPrefab == null)
         {
             return null;
         }
 
-        return Instantiate(item.HeldPrefab, handAnchor);
+        return Instantiate(item.HeldPrefab, anchor);
     }
 }

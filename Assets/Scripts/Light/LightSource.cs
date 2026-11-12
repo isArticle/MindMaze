@@ -15,6 +15,7 @@ public abstract class LightSource : MonoBehaviour, ILightSource
     public float Radius => radius;
     public Vector3 Position => transform.position;
     public virtual bool RestoresSanity => true;
+    protected Light LightComponent => lightComponent;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() // Play'e girerken yanan ışık listesini temizler

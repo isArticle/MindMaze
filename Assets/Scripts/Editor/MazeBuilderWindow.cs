@@ -11,7 +11,7 @@ public class MazeBuilderWindow : EditorWindow
     [SerializeField] private Material wallMaterial;
     [SerializeField] private Material floorMaterial;
     [SerializeField] private float wallThickness = 3f;
-    [SerializeField] private float pathWidth = 6f;
+    [SerializeField] private float pathWidth = 3f;
     [SerializeField] private float wallHeight = 4f;
 
     private string[] rows;
@@ -87,14 +87,13 @@ public class MazeBuilderWindow : EditorWindow
         return new RectInt(minX, minY, maxX - minX, maxY - minY);
     }
 
-    private void CreateRoom(Transform parent, char letter, RectInt area) // kare için sis trigger'ı oluşturur
+    private void CreateRoom(Transform parent, char letter, RectInt area) // kare alanını işaretleyen trigger oluşturur
     {
         GameObject room = CreateBox("Room_" + letter, parent, area.yMin, area.yMax, area.xMin, area.xMax, wallHeight, null);
         DestroyImmediate(room.GetComponent<MeshRenderer>());
         DestroyImmediate(room.GetComponent<MeshFilter>());
         room.GetComponent<BoxCollider>().isTrigger = true;
         room.isStatic = false;
-        room.AddComponent<FogZone>();
     }
 
     private GameObject CreateBox(string name, Transform parent, int rowStart, int rowEnd, int colStart, int colEnd, float height, Material material) // hücre aralığını kaplayan küp oluşturur; eksi yükseklik zemin demek

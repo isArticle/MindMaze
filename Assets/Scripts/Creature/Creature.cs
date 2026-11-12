@@ -1,12 +1,15 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class Creature : MonoBehaviour
 {
+    public static event Action<Creature> OnKilled;
+
     [SerializeField] private NavMeshAgent agent;
-    [SerializeField] private float spawnDuration = 0.8f;
     [SerializeField] private float attackRange = 1.6f;
-    [SerializeField] private float attackInterval = 1.2f;
+    [Tooltip("Bir vuruştan sonra tekrar vurabilmek için geçmesi gereken süre.")]
+    [SerializeField] private float attackCooldown = 2f;
     [SerializeField] private float attackDamage = 15f;
     [SerializeField] private float retreatDistance = 10f;
     [SerializeField] private float retreatSafeTime = 1.5f;
@@ -14,41 +17,53 @@ public class Creature : MonoBehaviour
     private Transform target;
     private IDamageable targetDamageable;
     private State currentState;
+    private float nextAttackTime;
 
-    public SpawnState SpawnState { get; private set; }
     public ChaseState ChaseState { get; private set; }
     public AttackState AttackState { get; private set; }
     public RetreatState RetreatState { get; private set; }
 
     public NavMeshAgent Agent => agent;
     public Transform Target => target;
-    public IDamageable TargetDamageable => targetDamageable;
-    public float SpawnDuration => spawnDuration;
     public float AttackRange => attackRange;
-    public float AttackInterval => attackInterval;
-    public float AttackDamage => attackDamage;
     public float RetreatDistance => retreatDistance;
     public float RetreatSafeTime => retreatSafeTime;
     public bool IsInLight => LightSource.IsPointLit(transform.position);
     public float DistanceToTarget => Vector3.Distance(transform.position, target.position);
     public bool HasReachedDestination => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance;
 
-    private void Awake() // dört state'i bir kez oluşturur
+    private void Awake() // üç state'i bir kez oluşturur
     {
-        SpawnState = new SpawnState(this);
-        ChaseState = new ChaseState(this);
-        AttackState = new AttackState(this);
-        RetreatState = new RetreatState(this);
+        ChaseState = new ChaseState();
+        AttackState = new AttackState();
+        RetreatState = new RetreatState();
     }
 
-    public void Activate(Transform newTarget, IDamageable damageable, float speed) // havuzdan çıkan yaratığı oyuncuya kilitler ve doğuş state'ine sokar
+    public void Activate(Transform newTarget, IDamageable damageable, float speed) // havuzdan çıkan yaratığı oyuncuya kilitler ve kovalamaya başlatır
     {
         target = newTarget;
         targetDamageable = damageable;
         agent.Warp(transform.position);
         agent.ResetPath();
         SetSpeed(speed);
-        ChangeState(SpawnState);
+        nextAttackTime = 0f;
+        ChangeState(ChaseState);
+    }
+
+    public void TryAttack() // bekleme süresi dolduysa oyuncuya hasar verir ve süreyi yeniden başlatır
+    {
+        if (Time.time < nextAttackTime)
+        {
+            return;
+        }
+
+        targetDamageable.TakeDamage(attackDamage);
+        nextAttackTime = Time.time + attackCooldown;
+    }
+
+    public void Kill() // yaratığın öldüğünü bildirir, spawner dumanla havuza geri alır
+    {
+        OnKilled?.Invoke(this);
     }
 
     public void SetSpeed(float speed) // yaratığın yürüme hızı buradan değişiyor
@@ -56,11 +71,10 @@ public class Creature : MonoBehaviour
         agent.speed = speed;
     }
 
-    public void ChangeState(State nextState) // eski state'ten çıkıp yenisine geçer
+    public void ChangeState(State nextState) // yeni state'e geçer
     {
-        currentState?.Exit();
         currentState = nextState;
-        currentState.Enter();
+        currentState.Enter(this);
     }
 
     public void FaceTarget() // yaratığı oyuncuya döndürür
@@ -76,7 +90,7 @@ public class Creature : MonoBehaviour
 
     private void Update() // aktif state'i her karede çalıştırır
     {
-        currentState?.Tick();
+        currentState?.Tick(this);
     }
 
     private void OnDisable() // havuza dönerken state'i sıfırlar

@@ -1,14 +1,17 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class PlayerInteractor : MonoBehaviour
 {
     public static event Action<string> OnPromptChanged;
     public static event Action<float> OnHoldProgressChanged;
 
-    [SerializeField] private Inventory inventory;
-    [SerializeField] private InputActionReference interactAction;
+    [SerializeField] private Hands hands;
+    [FormerlySerializedAs("interactAction")]
+    [SerializeField] private InputActionReference rightHandAction;
+    [SerializeField] private InputActionReference leftHandAction;
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private float reach = 3f;
     [SerializeField] private float holdDuration = 0.5f;
@@ -20,11 +23,10 @@ public class PlayerInteractor : MonoBehaviour
     private float holdTimer;
     private bool waitForRelease;
 
-    public Inventory Inventory => inventory;
-
-    private void OnEnable() // E tuşunu açar
+    private void OnEnable() // E ve Q tuşlarını açar
     {
-        interactAction.action.Enable();
+        rightHandAction.action.Enable();
+        leftHandAction.action.Enable();
     }
 
     private void Update() // hedefi bulur, yazıyı ve girdiyi işler
@@ -49,12 +51,12 @@ public class PlayerInteractor : MonoBehaviour
         target = hitCollider != null ? hitCollider.GetComponentInParent<IInteractable>() : null;
         ResetHold();
 
-        waitForRelease = interactAction.action.IsPressed();
+        waitForRelease = PressedHand() != null;
     }
 
     private void UpdatePrompt() // ekrandaki etkileşim yazısını günceller
     {
-        string prompt = target != null ? target.GetPrompt(this) : string.Empty;
+        string prompt = target != null ? target.GetPrompt(hands) : string.Empty;
 
         if (prompt != lastPrompt)
         {
@@ -63,11 +65,26 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
-    private void HandleInput() // E'ye basmayı ve basılı tutmayı işler
+    private Hand? PressedHand() // basılı tutulan elin tuşunu verir, ikisi de basılı değilse null
     {
-        InputAction action = interactAction.action;
+        if (rightHandAction.action.IsPressed())
+        {
+            return Hand.Right;
+        }
 
-        if (!action.IsPressed())
+        if (leftHandAction.action.IsPressed())
+        {
+            return Hand.Left;
+        }
+
+        return null;
+    }
+
+    private void HandleInput() // E/Q'ya basmayı ve basılı tutmayı işler
+    {
+        Hand? hand = PressedHand();
+
+        if (hand == null)
         {
             waitForRelease = false;
             ResetHold();
@@ -85,9 +102,9 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        if (!target.RequiresHold(this))
+        if (!target.RequiresHold(hand.Value, hands))
         {
-            Complete();
+            Complete(hand.Value);
             return;
         }
 
@@ -96,13 +113,13 @@ public class PlayerInteractor : MonoBehaviour
 
         if (holdTimer >= holdDuration)
         {
-            Complete();
+            Complete(hand.Value);
         }
     }
 
-    private void Complete() // etkileşimi tamamlar, E bırakılana kadar bekler
+    private void Complete(Hand hand) // etkileşimi o elle tamamlar, tuş bırakılana kadar bekler
     {
-        target.Interact(this);
+        target.Interact(hand, hands);
         waitForRelease = true;
         ResetHold();
     }

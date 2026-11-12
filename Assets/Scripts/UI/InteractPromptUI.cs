@@ -13,16 +13,18 @@ public class InteractPromptUI : MonoBehaviour
         ShowHoldProgress(0f);
     }
 
-    private void OnEnable() // etkileşim event'lerine abone olur
+    private void OnEnable() // etkileşim ve hap içme event'lerine abone olur
     {
         PlayerInteractor.OnPromptChanged += ShowPrompt;
         PlayerInteractor.OnHoldProgressChanged += ShowHoldProgress;
+        PillUse.OnHoldProgressChanged += ShowHoldProgress;
     }
 
     private void OnDisable() // event aboneliklerini bırakır
     {
         PlayerInteractor.OnPromptChanged -= ShowPrompt;
         PlayerInteractor.OnHoldProgressChanged -= ShowHoldProgress;
+        PillUse.OnHoldProgressChanged -= ShowHoldProgress;
     }
 
     private void ShowPrompt(string text) // ortadaki etkileşim yazısı buradan değişiyor

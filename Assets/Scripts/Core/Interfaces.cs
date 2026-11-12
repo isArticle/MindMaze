@@ -14,7 +14,7 @@ public interface IDamageable
 
 public interface IInteractable
 {
-    string GetPrompt(PlayerInteractor interactor); // bakınca ekranda çıkacak yazı
-    bool RequiresHold(PlayerInteractor interactor); // E'yi basılı tutmak gerekiyor mu
-    void Interact(PlayerInteractor interactor); // E ile etkileşim olunca çalışır
+    string GetPrompt(Hands hands); // bakınca ekranda çıkacak yazı
+    bool RequiresHold(Hand hand, Hands hands); // o elin tuşunu basılı tutmak gerekiyor mu
+    void Interact(Hand hand, Hands hands); // E (sağ el) veya Q (sol el) ile etkileşim olunca çalışır
 }

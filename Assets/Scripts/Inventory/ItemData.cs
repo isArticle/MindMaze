@@ -8,10 +8,13 @@ public class ItemData : ScriptableObject
     [SerializeField] private Sprite icon;
     [SerializeField] private GameObject heldPrefab;
     [SerializeField] private WorldItem worldPrefab;
+    [Tooltip("0 ise eşyanın dayanıklılığı yoktur. Meşale için 100.")]
+    [SerializeField] private float maxDurability;
 
     public string Id => id;
     public string DisplayName => displayName;
     public Sprite Icon => icon;
     public GameObject HeldPrefab => heldPrefab;
     public WorldItem WorldPrefab => worldPrefab;
+    public float MaxDurability => maxDurability;
 }

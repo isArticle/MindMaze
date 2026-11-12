@@ -3,45 +3,46 @@ using UnityEngine;
 public class WorldItem : MonoBehaviour, IInteractable
 {
     [SerializeField] private ItemData item;
-    [Tooltip("{0} yerine eşyanın adı yazılır.")]
-    [SerializeField] private string pickupPrompt = "E - {0} al";
-    [SerializeField] private string swapPrompt = "Değiştirmek için E'yi basılı tut";
+    [Tooltip("{0} tuş, {1} eşyanın adı.")]
+    [SerializeField] private string pickupFormat = "{0} - Pick up {1}";
+    [SerializeField] private string handsFullPrompt = "Hands full (G to drop)";
 
-    public string GetPrompt(PlayerInteractor interactor) // ekrandaki "al" veya "değiştir" yazısını belirler
+    private float durability;
+
+    public ItemData Item => item;
+
+    private void Awake() // yerdeki eşya tam dayanıklılıkla başlar
     {
-        if (RequiresHold(interactor))
-        {
-            return swapPrompt;
-        }
-
-        return string.Format(pickupPrompt, item.DisplayName);
+        durability = item.MaxDurability;
     }
 
-    public bool RequiresHold(PlayerInteractor interactor) // envanter doluysa basılı tutma ister
+    public void SetDurability(float value) // elden bırakılan eşyanın kalan dayanıklılığını saklar
     {
-        return !interactor.Inventory.HasEmptySlot;
+        durability = value;
     }
 
-    public void Interact(PlayerInteractor interactor) // eşyayı envantere alır veya seçili eşyayla değiştirir
+    public string GetPrompt(Hands hands) // boş ellere göre "al" yazısını belirler
     {
-        Inventory inventory = interactor.Inventory;
+        string keys = Hands.KeyLabel(hands.IsEmpty(Hand.Right), hands.IsEmpty(Hand.Left));
 
-        if (!inventory.TryAdd(item))
+        if (keys == null)
         {
-            ItemData dropped = inventory.ReplaceSelected(item);
-            DropInWorld(dropped);
+            return handsFullPrompt;
         }
 
-        Destroy(gameObject);
+        return string.Format(pickupFormat, keys, item.DisplayName);
     }
 
-    private void DropInWorld(ItemData dropped) // değiştirilen eşyayı yere bırakır
+    public bool RequiresHold(Hand hand, Hands hands) // eşya almak basılı tutma istemez
     {
-        if (dropped == null || dropped.WorldPrefab == null)
-        {
-            return;
-        }
+        return false;
+    }
 
-        Instantiate(dropped.WorldPrefab, transform.position, transform.rotation);
+    public void Interact(Hand hand, Hands hands) // el boşsa eşyayı o ele alır, yerdeki obje yok olur
+    {
+        if (hands.TryPut(hand, item, durability))
+        {
+            Destroy(gameObject);
+        }
     }
 }

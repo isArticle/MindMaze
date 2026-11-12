@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed0a7fe91534d094b9b60424e7620825, type: 3}
+  m_Name: Pill
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: pill
+  displayName: Pill
+  icon: {fileID: 0}
+  heldPrefab: {fileID: 5948109507353171953, guid: 369bf810783a2764abd8e67474544379, type: 3}
+  worldPrefab: {fileID: 5365168168091251504, guid: 783eae40f7a5fae409abc578198941f2, type: 3}
+  maxDurability: 0

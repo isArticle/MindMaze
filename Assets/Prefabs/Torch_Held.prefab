@@ -50,7 +50,11 @@ MonoBehaviour:
   radius: 5
   lightComponent: {fileID: 1696495655127067366}
   flameEffect: {fileID: 8682377609011247553}
-  maxFuelSeconds: 10
+  drainPerSecond: 2
+  brightnessSteps: 5
+  thrustDistance: 0.4
+  thrustDuration: 1.5
+  thrustBrightness: 3
 --- !u!1 &5352657347439680611
 GameObject:
   m_ObjectHideFlags: 0

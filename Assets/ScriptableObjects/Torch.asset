@@ -17,3 +17,4 @@ MonoBehaviour:
   icon: {fileID: -8553596595128423742, guid: 82ad3bcc9310f584b91a10484e19dedd, type: 3}
   heldPrefab: {fileID: 4221400558752578716, guid: 25be325cd7262a043a6659e0ee2eac37, type: 3}
   worldPrefab: {fileID: 2991571620237537640, guid: 1fa1046fec1cfbe4eae6f8dec74d2f88, type: 3}
+  maxDurability: 100
