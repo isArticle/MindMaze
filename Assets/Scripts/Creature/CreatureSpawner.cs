@@ -10,14 +10,6 @@ public struct SpawnTier
     public int maxCreatures;
     public float speed;
     public float spawnInterval;
-
-    public SpawnTier(float minSanity, int maxCreatures, float speed, float spawnInterval) // kademe satırını değerleriyle oluşturur
-    {
-        this.minSanity = minSanity;
-        this.maxCreatures = maxCreatures;
-        this.speed = speed;
-        this.spawnInterval = spawnInterval;
-    }
 }
 
 public class CreatureSpawner : MonoBehaviour
@@ -29,13 +21,7 @@ public class CreatureSpawner : MonoBehaviour
     [SerializeField] private int poolSize = 5;
     [SerializeField] private float idleCheckInterval = 1f;
     [Tooltip("Yüksekten alçağa sıralı olmalı. Akıl sağlığı minSanity'nin üstündeyse o kademe geçerlidir. Hız, oyuncunun yürüme hızından fazla olmalı.")]
-    [SerializeField] private SpawnTier[] tiers =
-    {
-        new SpawnTier(70f, 0, 0f, 0f),
-        new SpawnTier(40f, 1, 4f, 8f),
-        new SpawnTier(15f, 3, 4.5f, 5f),
-        new SpawnTier(0f, 5, 5.5f, 3f),
-    };
+    [SerializeField] private SpawnTier[] tiers;
 
     private readonly List<Creature> activeCreatures = new List<Creature>();
     private ObjectPool<Creature> pool;
@@ -52,22 +38,12 @@ public class CreatureSpawner : MonoBehaviour
     private void OnEnable() // akıl sağlığı event'ine abone olur, doğurma döngüsünü başlatır
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
-        Creature.OnKilled += HandleCreatureKilled;
         StartCoroutine(SpawnRoutine());
     }
 
     private void OnDisable() // event aboneliklerini bırakır
     {
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
-        Creature.OnKilled -= HandleCreatureKilled;
-    }
-
-    private void HandleCreatureKilled(Creature creature) // meşaleyle öldürülen yaratık dumanla kayboluyor
-    {
-        if (activeCreatures.Remove(creature))
-        {
-            Despawn(creature);
-        }
     }
 
     private void HandleSanityChanged(float current, float max) // akıl sağlığına göre kademe, hız ve yaratık sayısı burada güncelleniyor

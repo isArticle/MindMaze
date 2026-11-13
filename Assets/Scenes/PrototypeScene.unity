@@ -41200,7 +41200,6 @@ MonoBehaviour:
   maxDistance: 28
   maxAttempts: 10
   navMeshSampleRange: 3
-  maxHeightDifference: 2
   visibilityCheckHeight: 1
   visionBlockers:
     serializedVersion: 2
@@ -64260,7 +64259,6 @@ GameObject:
   m_Component:
   - component: {fileID: 832575519}
   - component: {fileID: 832575521}
-  - component: {fileID: 832575520}
   m_Layer: 0
   m_Name: SanityVolume
   m_TagString: Untagged
@@ -64283,21 +64281,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 120388684}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &832575520
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 832575517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 08f1dcaa7bfc8d847943ed7411d30736, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SanityVignette
-  volume: {fileID: 832575521}
-  minIntensity: 0.15
-  maxIntensity: 0.6
 --- !u!114 &832575521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73231,7 +73214,6 @@ GameObject:
   - component: {fileID: 952581194}
   - component: {fileID: 952581193}
   - component: {fileID: 952581197}
-  - component: {fileID: 952581198}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -73343,20 +73325,11 @@ MonoBehaviour:
   healthFill: {fileID: 356607108}
   staminaFill: {fileID: 166923837}
   sanityFill: {fileID: 1935122696}
---- !u!114 &952581198
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 952581191}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a1a0142f5cd9c8947974d890a67d3232, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InteractPromptUI
-  label: {fileID: 729534302}
+  promptLabel: {fileID: 729534302}
   holdCircle: {fileID: 1893674519}
+  volume: {fileID: 832575521}
+  minVignette: 0.15
+  maxVignette: 0.6
 --- !u!1 &952706273
 GameObject:
   m_ObjectHideFlags: 0
@@ -139406,7 +139379,6 @@ GameObject:
   - component: {fileID: 1748077891}
   - component: {fileID: 1748077893}
   - component: {fileID: 1748077892}
-  - component: {fileID: 1748077894}
   - component: {fileID: 1748077895}
   m_Layer: 0
   m_Name: Player1
@@ -139590,29 +139562,6 @@ MonoBehaviour:
   dropAction: {fileID: 6941163211044120999, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   dropPoint: {fileID: 2068562754}
   dropSpacing: 0.4
---- !u!114 &1748077894
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1748077882}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 921b2f32d7193f04990df4baaeafd42d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TorchSkill
-  hands: {fileID: 1748077893}
-  torchItem: {fileID: 11400000, guid: 22aea5bdb7d9c7c41be8bd9f48277fda, type: 2}
-  leftHandAction: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  rightHandAction: {fileID: -9086570085282849669, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  cameraTransform: {fileID: 330585546}
-  range: 4
-  durabilityCost: 20
-  cooldown: 10
-  hitMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
 --- !u!114 &1748077895
 MonoBehaviour:
   m_ObjectHideFlags: 0

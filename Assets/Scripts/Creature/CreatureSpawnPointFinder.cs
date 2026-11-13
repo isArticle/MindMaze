@@ -8,8 +8,6 @@ public class CreatureSpawnPointFinder : MonoBehaviour
     [SerializeField] private float maxDistance = 20f;
     [SerializeField] private int maxAttempts = 10;
     [SerializeField] private float navMeshSampleRange = 3f;
-    [Tooltip("Duvar üstü gibi oyuncudan çok yüksek/alçak noktaları reddeder.")]
-    [SerializeField] private float maxHeightDifference = 2f;
     [Tooltip("Görünürlük kontrolünde yaratığın hangi yüksekliğine bakılacağı.")]
     [SerializeField] private float visibilityCheckHeight = 1f;
     [SerializeField] private LayerMask visionBlockers = ~0;
@@ -18,7 +16,7 @@ public class CreatureSpawnPointFinder : MonoBehaviour
     {
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            if (TrySample(center, out point) && IsValid(center, point))
+            if (TrySample(center, out point) && IsValid(point))
             {
                 return true;
             }
@@ -39,15 +37,8 @@ public class CreatureSpawnPointFinder : MonoBehaviour
         return found;
     }
 
-    private bool IsValid(Vector3 center, Vector3 point) // noktayı ışıkta, duvar üstünde veya görünürse reddeder
+    private bool IsValid(Vector3 point) // noktayı ışıktaysa veya kameradan görünüyorsa reddeder
     {
-        bool tooHighOrLow = Mathf.Abs(point.y - center.y) > maxHeightDifference;
-
-        if (tooHighOrLow)
-        {
-            return false;
-        }
-
         if (LightSource.IsPointLit(point))
         {
             return false;

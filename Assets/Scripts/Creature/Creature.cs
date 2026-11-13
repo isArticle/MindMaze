@@ -1,11 +1,8 @@
-using System;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class Creature : MonoBehaviour
 {
-    public static event Action<Creature> OnKilled;
-
     [SerializeField] private NavMeshAgent agent;
     [SerializeField] private float attackRange = 1.6f;
     [Tooltip("Bir vuruştan sonra tekrar vurabilmek için geçmesi gereken süre.")]
@@ -59,11 +56,6 @@ public class Creature : MonoBehaviour
 
         targetDamageable.TakeDamage(attackDamage);
         nextAttackTime = Time.time + attackCooldown;
-    }
-
-    public void Kill() // yaratığın öldüğünü bildirir, spawner dumanla havuza geri alır
-    {
-        OnKilled?.Invoke(this);
     }
 
     public void SetSpeed(float speed) // yaratığın yürüme hızı buradan değişiyor
