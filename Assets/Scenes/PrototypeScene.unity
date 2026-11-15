@@ -139380,6 +139380,7 @@ GameObject:
   - component: {fileID: 1748077893}
   - component: {fileID: 1748077892}
   - component: {fileID: 1748077895}
+  - component: {fileID: 1748077896}
   m_Layer: 0
   m_Name: Player1
   m_TagString: Player
@@ -139581,6 +139582,29 @@ MonoBehaviour:
   rightHandAction: {fileID: -9086570085282849669, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   holdDuration: 0.5
   sanityAmount: 25
+--- !u!114 &1748077896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748077882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c65c98ccd4560164a9af9b95c5c6dc60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TorchSkill
+  hands: {fileID: 1748077893}
+  torchItem: {fileID: 11400000, guid: 22aea5bdb7d9c7c41be8bd9f48277fda, type: 2}
+  leftHandAction: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  rightHandAction: {fileID: -9086570085282849669, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  cameraTransform: {fileID: 1748077887}
+  range: 4
+  durabilityCost: 20
+  cooldown: 10
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &1748535530
 GameObject:
   m_ObjectHideFlags: 0
