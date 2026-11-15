@@ -37,4 +37,15 @@ public class Health : MonoBehaviour, IDamageable
             OnDied?.Invoke();
         }
     }
+
+    public void Heal(float amount) // canı artırır
+    {
+        if (isDead || amount <= 0f)
+        {
+            return;
+        }
+
+        current = Mathf.Min(max, current + amount);
+        OnHealthChanged?.Invoke(current, max);
+    }
 }

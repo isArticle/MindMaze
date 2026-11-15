@@ -12,10 +12,12 @@ public class SanitySystem : MonoBehaviour
     [SerializeField] private float drainPerSecond = 1.5f;
 
     private float current;
+    private float ceiling;
 
-    private void Awake() // akıl sağlığını doldurur
+    private void Awake() // akıl sağlığını doldurur, tavanı maks'a eşitler
     {
         current = max;
+        ceiling = max;
     }
 
     private void OnEnable() // kontrol döngüsünü başlatır
@@ -28,9 +30,9 @@ public class SanitySystem : MonoBehaviour
         OnSanityChanged?.Invoke(current, max);
     }
 
-    public void Restore(float amount) // akıl sağlığını maks'ı aşmadan artırıp bildirir (hap)
+    public void Restore(float amount) // akıl sağlığını tavanı aşmadan artırıp bildirir (hap)
     {
-        current = Mathf.Min(current + amount, max);
+        current = Mathf.Min(current + amount, ceiling);
         OnSanityChanged?.Invoke(current, max);
     }
 
@@ -49,7 +51,7 @@ public class SanitySystem : MonoBehaviour
     {
         float previous = current;
 
-        current = Mathf.Clamp(current + CurrentRate() * elapsed, 0f, max);
+        current = Mathf.Clamp(current + CurrentRate() * elapsed, 0f, ceiling);
 
         if (current != previous)
         {

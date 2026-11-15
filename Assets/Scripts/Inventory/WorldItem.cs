@@ -5,7 +5,8 @@ public class WorldItem : MonoBehaviour, IInteractable
     [SerializeField] private ItemData item;
     [Tooltip("{0} tuş, {1} eşyanın adı.")]
     [SerializeField] private string pickupFormat = "{0} - Pick up {1}";
-    [SerializeField] private string handsFullPrompt = "Hands full (G to drop)";
+    [Tooltip("{0} tuş, {1} eşyanın adı.")]
+    [SerializeField] private string swapFormat = "Hold {0} - Swap for {1}";
 
     private float durability;
 
@@ -21,28 +22,30 @@ public class WorldItem : MonoBehaviour, IInteractable
         durability = value;
     }
 
-    public string GetPrompt(Hands hands) // boş ellere göre "al" yazısını belirler
+    public string GetPrompt(Hands hands) // boş el varsa "al", eller doluysa "takas" yazısını belirler
     {
-        string keys = Hands.KeyLabel(hands.IsEmpty(Hand.Right), hands.IsEmpty(Hand.Left));
+        string emptyKeys = Hands.KeyLabel(hands.IsEmpty(Hand.Right), hands.IsEmpty(Hand.Left));
 
-        if (keys == null)
+        if (emptyKeys != null)
         {
-            return handsFullPrompt;
+            return string.Format(pickupFormat, emptyKeys, item.DisplayName);
         }
 
-        return string.Format(pickupFormat, keys, item.DisplayName);
+        return string.Format(swapFormat, Hands.KeyLabel(true, true), item.DisplayName);
     }
 
-    public bool RequiresHold(Hand hand, Hands hands) // eşya almak basılı tutma istemez
+    public bool RequiresHold(Hand hand, Hands hands) // o el doluysa takas için tuş basılı tutulur
     {
-        return false;
+        return !hands.IsEmpty(hand);
     }
 
-    public void Interact(Hand hand, Hands hands) // el boşsa eşyayı o ele alır, yerdeki obje yok olur
+    public void Interact(Hand hand, Hands hands) // el boşsa eşyayı alır, doluysa eldekini buraya bırakıp takas eder
     {
-        if (hands.TryPut(hand, item, durability))
+        if (!hands.TryPut(hand, item, durability))
         {
-            Destroy(gameObject);
+            hands.Swap(hand, item, durability, transform.position);
         }
+
+        Destroy(gameObject);
     }
 }

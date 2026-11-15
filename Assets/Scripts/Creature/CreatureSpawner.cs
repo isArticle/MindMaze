@@ -38,12 +38,22 @@ public class CreatureSpawner : MonoBehaviour
     private void OnEnable() // akıl sağlığı event'ine abone olur, doğurma döngüsünü başlatır
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
+        Creature.OnKilled += HandleCreatureKilled;
         StartCoroutine(SpawnRoutine());
     }
 
     private void OnDisable() // event aboneliklerini bırakır
     {
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
+        Creature.OnKilled -= HandleCreatureKilled;
+    }
+
+    private void HandleCreatureKilled(Creature creature) // meşaleyle öldürülen yaratık dumanla kayboluyor
+    {
+        if (activeCreatures.Remove(creature))
+        {
+            Despawn(creature);
+        }
     }
 
     private void HandleSanityChanged(float current, float max) // akıl sağlığına göre kademe, hız ve yaratık sayısı burada güncelleniyor

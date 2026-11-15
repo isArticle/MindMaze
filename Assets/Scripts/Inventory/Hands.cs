@@ -20,6 +20,7 @@ public class Hands : MonoBehaviour
     private readonly float[] durabilities = new float[2];
 
     public event Action<Hand, ItemData> OnHandChanged;
+    public event Action<Hand, float, float> OnDurabilityChanged;
 
     public static string KeyLabel(bool right, bool left) // E/Q tuş yazısını verir, iki el de uymuyorsa null
     {
@@ -85,7 +86,13 @@ public class Hands : MonoBehaviour
         Set(hand, null, 0f);
     }
 
-    public void SetDurability(Hand hand, float value) // dayanıklılığı sınırlar içinde değiştirir
+    public void Swap(Hand hand, ItemData item, float durability, Vector3 dropPosition) // eldeki eşyayı verilen noktaya bırakır, yeni eşyayı o ele koyar
+    {
+        SpawnWorldItem(Get(hand), GetDurability(hand), dropPosition);
+        Set(hand, item, durability);
+    }
+
+    public void SetDurability(Hand hand, float value) // dayanıklılığı sınırlar içinde değiştirip bildirir
     {
         ItemData item = Get(hand);
 
@@ -95,6 +102,7 @@ public class Hands : MonoBehaviour
         }
 
         durabilities[(int)hand] = Mathf.Clamp(value, 0f, item.MaxDurability);
+        OnDurabilityChanged?.Invoke(hand, durabilities[(int)hand], item.MaxDurability);
     }
 
     private void Set(Hand hand, ItemData item, float durability) // eli değiştirip bildirir
@@ -102,6 +110,9 @@ public class Hands : MonoBehaviour
         items[(int)hand] = item;
         durabilities[(int)hand] = durability;
         OnHandChanged?.Invoke(hand, item);
+
+        float max = item != null ? item.MaxDurability : 0f;
+        OnDurabilityChanged?.Invoke(hand, durability, max);
     }
 
     private void DropAll() // iki eldeki eşyayı önüne yere bırakır
@@ -110,7 +121,7 @@ public class Hands : MonoBehaviour
         Drop(Hand.Right, dropSpacing);
     }
 
-    private void Drop(Hand hand, float sideOffset) // tek eldeki eşyayı dayanıklılığıyla birlikte yere bırakır, prefab'ın kendi duruşunu oyuncunun yönüne çevirir
+    private void Drop(Hand hand, float sideOffset) // tek eldeki eşyayı dayanıklılığıyla birlikte önüne bırakır
     {
         ItemData item = Get(hand);
 
@@ -120,9 +131,14 @@ public class Hands : MonoBehaviour
         }
 
         Vector3 position = dropPoint.position + transform.right * sideOffset;
+        SpawnWorldItem(item, GetDurability(hand), position);
+        Clear(hand);
+    }
+
+    private void SpawnWorldItem(ItemData item, float durability, Vector3 position) // eşyanın yerdeki modelini oyuncunun yönüne çevirip dayanıklılığıyla oluşturur
+    {
         Quaternion rotation = transform.rotation * item.WorldPrefab.transform.rotation;
         WorldItem dropped = Instantiate(item.WorldPrefab, position, rotation);
-        dropped.SetDurability(GetDurability(hand));
-        Clear(hand);
+        dropped.SetDurability(durability);
     }
 }
