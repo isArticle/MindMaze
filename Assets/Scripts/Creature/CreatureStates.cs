@@ -26,7 +26,7 @@ public abstract class State
 
 public class ChaseState : State
 {
-    public override void Tick(Creature creature) // oyuncuyu kovalar; ışıktaysa kaçar, yakınsa saldırır
+    public override void Tick(Creature creature) // oyuncuyu labirent yollarından kovalar; ışıktaysa ya da base kapısına dayanıp giremiyorsa geri çekilir, yakınsa saldırır
     {
         if (RetreatIfInLight(creature))
         {
@@ -36,6 +36,12 @@ public class ChaseState : State
         if (creature.DistanceToTarget <= creature.AttackRange)
         {
             creature.ChangeState(creature.AttackState);
+            return;
+        }
+
+        if (creature.IsBlockedFromTarget)
+        {
+            creature.ChangeState(creature.RetreatState);
             return;
         }
 
@@ -92,14 +98,14 @@ public class RetreatState : State
         }
     }
 
-    private void MoveAwayFromTarget(Creature creature) // oyuncunun ters yönündeki bir noktaya yürür
+    private void MoveAwayFromTarget(Creature creature) // oyuncunun ters yönünde, yaratığın girebildiği alanlarda bir noktaya yürür
     {
         Vector3 awayDirection = creature.transform.position - creature.Target.position;
         awayDirection.y = 0f;
 
         Vector3 desiredPoint = creature.transform.position + awayDirection.normalized * creature.RetreatDistance;
 
-        if (NavMesh.SamplePosition(desiredPoint, out NavMeshHit hit, creature.RetreatDistance, NavMesh.AllAreas))
+        if (NavMesh.SamplePosition(desiredPoint, out NavMeshHit hit, creature.RetreatDistance, creature.Agent.areaMask))
         {
             creature.Agent.SetDestination(hit.position);
         }

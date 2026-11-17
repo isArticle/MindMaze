@@ -31,6 +31,7 @@ public class Creature : MonoBehaviour
     public bool IsInLight => LightSource.IsPointLit(transform.position);
     public float DistanceToTarget => Vector3.Distance(transform.position, target.position);
     public bool HasReachedDestination => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance;
+    public bool IsBlockedFromTarget => HasReachedDestination && agent.pathStatus == NavMeshPathStatus.PathPartial;
 
     private void Awake() // üç state'i bir kez oluşturur
     {

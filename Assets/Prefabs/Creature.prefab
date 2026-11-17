@@ -231,7 +231,7 @@ NavMeshAgent:
   m_AutoRepath: 1
   m_Height: 2
   m_BaseOffset: 1
-  m_WalkableMask: 4294967295
+  m_WalkableMask: 4294967287
   m_ObstacleAvoidanceType: 4
 --- !u!114 &1485117378952279463
 MonoBehaviour:
@@ -246,9 +246,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Creature
   agent: {fileID: 5814411284912102292}
-  spawnDuration: 0.8
   attackRange: 1.6
-  attackInterval: 1.2
+  attackCooldown: 2
   attackDamage: 15
   retreatDistance: 10
   retreatSafeTime: 1.5

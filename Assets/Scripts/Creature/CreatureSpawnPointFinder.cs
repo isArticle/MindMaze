@@ -12,11 +12,11 @@ public class CreatureSpawnPointFinder : MonoBehaviour
     [SerializeField] private float visibilityCheckHeight = 1f;
     [SerializeField] private LayerMask visionBlockers = ~0;
 
-    public bool TryFind(Vector3 center, out Vector3 point) // uygun doğuş noktası bulana kadar birkaç kez dener
+    public bool TryFind(Vector3 center, int areaMask, out Vector3 point) // yaratığın girebildiği alanlarda uygun doğuş noktası bulana kadar birkaç kez dener
     {
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            if (TrySample(center, out point) && IsValid(point))
+            if (TrySample(center, areaMask, out point) && IsValid(point))
             {
                 return true;
             }
@@ -26,13 +26,13 @@ public class CreatureSpawnPointFinder : MonoBehaviour
         return false;
     }
 
-    private bool TrySample(Vector3 center, out Vector3 point) // oyuncunun etrafındaki çemberden rastgele bir NavMesh noktası seçer
+    private bool TrySample(Vector3 center, int areaMask, out Vector3 point) // oyuncunun etrafındaki çemberden, yaratığın girebildiği alanlarda rastgele bir nokta seçer
     {
         float angle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
         float distance = Random.Range(minDistance, maxDistance);
         Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
 
-        bool found = NavMesh.SamplePosition(center + offset, out NavMeshHit hit, navMeshSampleRange, NavMesh.AllAreas);
+        bool found = NavMesh.SamplePosition(center + offset, out NavMeshHit hit, navMeshSampleRange, areaMask);
         point = hit.position;
         return found;
     }

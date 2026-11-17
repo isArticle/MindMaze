@@ -1,7 +1,10 @@
+using System;
 using UnityEngine;
 
 public class WallTorch : MonoBehaviour, IInteractable
 {
+    public static event Action OnRelit;
+
     [SerializeField] private ItemData torchItem;
     [Tooltip("{0} yerine meşaleyi tutan elin tuşu yazılır.")]
     [SerializeField] private string relightFormat = "Hold {0} - Light torch";
@@ -28,6 +31,7 @@ public class WallTorch : MonoBehaviour, IInteractable
         if (HoldsTorch(hand, hands))
         {
             hands.SetDurability(hand, torchItem.MaxDurability);
+            OnRelit?.Invoke();
         }
     }
 

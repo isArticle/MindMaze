@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1954865758318061015}
   - component: {fileID: 9140774607949691219}
   - component: {fileID: 7301041927625663059}
+  - component: {fileID: 4477418380908532856}
   m_Layer: 0
   m_Name: Seal_World
   m_TagString: Untagged
@@ -129,4 +130,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   item: {fileID: 11400000, guid: a77a602a3395f8640b4c528712d0b7d3, type: 2}
   pickupFormat: '{0} - Pick up {1}'
-  handsFullPrompt: Hands full (G to drop)
+  swapFormat: Hold {0} - Swap for {1}
+--- !u!114 &4477418380908532856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4883556768629040950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ca89223e6b6dc408dbe0f9d9aa17c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CompassTarget
+  kind: 0

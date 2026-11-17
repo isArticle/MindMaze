@@ -9,6 +9,7 @@ public class Health : MonoBehaviour, IDamageable
     private bool isDead;
 
     public event Action<float, float> OnHealthChanged;
+    public event Action<float> OnDamaged;
     public event Action OnDied;
 
     private void Awake() // canı doldurur
@@ -30,6 +31,7 @@ public class Health : MonoBehaviour, IDamageable
 
         current = Mathf.Max(0f, current - amount);
         OnHealthChanged?.Invoke(current, max);
+        OnDamaged?.Invoke(amount);
 
         if (current <= 0f)
         {

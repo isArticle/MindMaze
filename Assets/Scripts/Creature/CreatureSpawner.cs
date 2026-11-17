@@ -14,6 +14,8 @@ public struct SpawnTier
 
 public class CreatureSpawner : MonoBehaviour
 {
+    public static event Action<Vector3> OnCreatureVanished;
+
     [SerializeField] private CreatureSpawnPointFinder spawnPointFinder;
     [SerializeField] private Creature creaturePrefab;
     [SerializeField] private Transform player;
@@ -87,7 +89,7 @@ public class CreatureSpawner : MonoBehaviour
         {
             bool canSpawnMore = activeCreatures.Count < currentTier.maxCreatures;
 
-            if (canSpawnMore && spawnPointFinder.TryFind(player.position, out Vector3 point))
+            if (canSpawnMore && spawnPointFinder.TryFind(player.position, creaturePrefab.Agent.areaMask, out Vector3 point))
             {
                 Spawn(point);
             }
@@ -109,7 +111,7 @@ public class CreatureSpawner : MonoBehaviour
         smokeEffect.Play(point);
     }
 
-    private void DespawnExcess() // fazla yaratıkları dumanla birlikte havuza geri gönderir
+    private void DespawnExcess() // akıl sağlığı yükselince fazla yaratıkları dumanla havuza gönderir, yok oluşlarını bildirir
     {
         while (activeCreatures.Count > currentTier.maxCreatures)
         {
@@ -117,6 +119,7 @@ public class CreatureSpawner : MonoBehaviour
             Creature creature = activeCreatures[lastIndex];
 
             activeCreatures.RemoveAt(lastIndex);
+            OnCreatureVanished?.Invoke(creature.transform.position);
             Despawn(creature);
         }
     }

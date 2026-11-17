@@ -28,14 +28,14 @@ public class HeldItemView : MonoBehaviour
         }
 
         models[index] = CreateModel(item, AnchorOf(hand));
-        BindTorch(models[index], hand);
+        BindHeldItem(models[index], hand);
     }
 
-    private void BindTorch(GameObject model, Hand hand) // model meşaleyse dayanıklılığını okuyacağı ele bağlar
+    private void BindHeldItem(GameObject model, Hand hand) // model ele bağlanması gereken bir eşyaysa (meşale, pusula) onu ele bağlar
     {
-        if (model != null && model.TryGetComponent(out Torch torch))
+        if (model != null && model.TryGetComponent(out IHeldItem heldItem))
         {
-            torch.Bind(hands, hand);
+            heldItem.Bind(hands, hand);
         }
     }
 

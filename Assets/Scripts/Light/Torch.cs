@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class Torch : LightSource
+public class Torch : LightSource, IHeldItem
 {
     [SerializeField] private float drainPerSecond = 2f;
     [Tooltip("Dayanıklılık bu kadar eşit dilime bölünür; her dilimde parlaklık bir kademe düşer.")]

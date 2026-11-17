@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class PillUse : MonoBehaviour
 {
     public static event Action<float> OnHoldProgressChanged;
+    public static event Action OnPillConsumed;
 
     [SerializeField] private Hands hands;
     [SerializeField] private SanitySystem sanity;
@@ -69,6 +70,7 @@ public class PillUse : MonoBehaviour
     {
         hands.Clear(hand);
         sanity.Restore(sanityAmount);
+        OnPillConsumed?.Invoke();
     }
 
     private void ResetHold() // basılı tutma çemberini sıfırlar

@@ -21,6 +21,7 @@ public class Hands : MonoBehaviour
 
     public event Action<Hand, ItemData> OnHandChanged;
     public event Action<Hand, float, float> OnDurabilityChanged;
+    public event Action OnItemDropped;
 
     public static string KeyLabel(bool right, bool left) // E/Q tuş yazısını verir, iki el de uymuyorsa null
     {
@@ -140,5 +141,6 @@ public class Hands : MonoBehaviour
         Quaternion rotation = transform.rotation * item.WorldPrefab.transform.rotation;
         WorldItem dropped = Instantiate(item.WorldPrefab, position, rotation);
         dropped.SetDurability(durability);
+        OnItemDropped?.Invoke();
     }
 }

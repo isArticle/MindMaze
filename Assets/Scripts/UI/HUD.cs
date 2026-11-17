@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -18,23 +19,31 @@ public class HUD : MonoBehaviour
     [SerializeField] private TMP_Text promptLabel;
     [SerializeField] private Image holdCircle;
 
+    [Header("Hasar flaşı")]
+    [SerializeField] private Image damageFlash;
+    [SerializeField] private float flashAlpha = 0.4f;
+    [SerializeField] private float flashDuration = 0.4f;
+
     [Header("Akıl sağlığı kararması")]
     [SerializeField] private Volume volume;
     [SerializeField] private float minVignette = 0.15f;
     [SerializeField] private float maxVignette = 0.6f;
 
     private Vignette vignette;
+    private Coroutine flashRoutine;
 
     private void Awake() // Vignette efektini alır, yazıyı ve çemberi gizler
     {
         volume.profile.TryGet(out vignette);
         ShowPrompt(string.Empty);
         ShowHoldProgress(0f);
+        SetFlashAlpha(0f);
     }
 
     private void OnEnable() // can, enerji, akıl sağlığı ve etkileşim event'lerine abone olur
     {
         health.OnHealthChanged += HandleHealthChanged;
+        health.OnDamaged += HandleDamaged;
         stamina.OnStaminaChanged += HandleStaminaChanged;
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         PlayerInteractor.OnPromptChanged += ShowPrompt;
@@ -45,6 +54,7 @@ public class HUD : MonoBehaviour
     private void OnDisable() // event aboneliklerini bırakır
     {
         health.OnHealthChanged -= HandleHealthChanged;
+        health.OnDamaged -= HandleDamaged;
         stamina.OnStaminaChanged -= HandleStaminaChanged;
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
         PlayerInteractor.OnPromptChanged -= ShowPrompt;
@@ -55,6 +65,37 @@ public class HUD : MonoBehaviour
     private void HandleHealthChanged(float current, float max) // can barı görüntüsü buradan değişiyor
     {
         healthFill.fillAmount = current / max;
+    }
+
+    private void HandleDamaged(float amount) // hasar alınca ekran kırmızı yanıp söner
+    {
+        if (flashRoutine != null)
+        {
+            StopCoroutine(flashRoutine);
+        }
+
+        flashRoutine = StartCoroutine(FlashRoutine());
+    }
+
+    private IEnumerator FlashRoutine() // kırmızı flaş buradan yavaşça kayboluyor
+    {
+        float elapsed = 0f;
+
+        while (elapsed < flashDuration)
+        {
+            elapsed += Time.deltaTime;
+            SetFlashAlpha(Mathf.Lerp(flashAlpha, 0f, elapsed / flashDuration));
+            yield return null;
+        }
+
+        SetFlashAlpha(0f);
+    }
+
+    private void SetFlashAlpha(float alpha) // kırmızı flaş görüntüsünün saydamlığını ayarlar
+    {
+        Color color = damageFlash.color;
+        color.a = alpha;
+        damageFlash.color = color;
     }
 
     private void HandleStaminaChanged(float current, float max) // stamina bar görüntüsü buradan değişiyor

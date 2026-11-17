@@ -1,0 +1,8 @@
+Ses kaynakları
+=============
+
+CreatureDeath_01.wav, CreatureDeath_02.wav
+  Kaynak: "Voice_Monster_Rattle_Mono.wav" - Nox_Sound
+  https://freesound.org/people/Nox_Sound/sounds/496080/
+  Lisans: CC0 (atıf gerekmez)
+  Düzenleme: iki hırıltı ayrı dosyalara bölündü, sessizlik kırpıldı, ses seviyesi yükseltildi.

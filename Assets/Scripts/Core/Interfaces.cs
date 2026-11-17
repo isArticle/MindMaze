@@ -12,6 +12,11 @@ public interface IDamageable
     void TakeDamage(float amount); // hasar alabilen her şey bunu uygular
 }
 
+public interface IHeldItem
+{
+    void Bind(Hands owner, Hand heldIn); // elde modeli oluşunca hangi elde ve kimde tutulduğunu öğrenir
+}
+
 public interface IInteractable
 {
     string GetPrompt(Hands hands); // bakınca ekranda çıkacak yazı

@@ -1,9 +1,12 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
+    public static event Action<bool> OnGameOver;
+
     [SerializeField] private Health playerHealth;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PlayerLook playerLook;
@@ -13,10 +16,13 @@ public class GameManager : MonoBehaviour
     [SerializeField] private SealSocket[] sockets;
     [SerializeField] private float restartDelay = 3f;
 
-    private void Awake() // oyun başında ölüm ve kazanma ekranlarını gizler
+    private bool isOver;
+
+    private void Awake() // oyun başında ölüm ve kazanma ekranlarını gizler, zamanı ve sesi normale döndürür
     {
         deathScreen.SetActive(false);
         winScreen.SetActive(false);
+        SetWorldFrozen(false);
     }
 
     private void OnEnable() // ölüm ve mühür event'lerine abone olur
@@ -33,7 +39,7 @@ public class GameManager : MonoBehaviour
 
     private void HandlePlayerDied() // oyuncu ölünce ölüm ekranıyla oyunu bitirir
     {
-        EndGame(deathScreen);
+        EndGame(deathScreen, false);
     }
 
     private void HandleSealPlaced(SealSocket socket) // tüm yuvalar dolduysa kazanma ekranıyla oyunu bitirir
@@ -46,21 +52,36 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        EndGame(winScreen);
+        EndGame(winScreen, true);
     }
 
-    private void EndGame(GameObject screen) // kontrolleri kapatır, ekranı açar, sahneyi yeniden başlatır
+    private void EndGame(GameObject screen, bool won) // kontrolleri kapatır, dünyayı dondurur, ekranı açar, oyunun bittiğini bildirir, sahneyi yeniden başlatır
     {
+        if (isOver)
+        {
+            return;
+        }
+
+        isOver = true;
+        SetWorldFrozen(true);
         playerController.SetMovementEnabled(false);
         playerLook.SetLookEnabled(false);
         screen.SetActive(true);
+        OnGameOver?.Invoke(won);
 
         StartCoroutine(RestartAfterDelay());
     }
 
-    private IEnumerator RestartAfterDelay() // birkaç saniye bekleyip sahneyi yeniden yükler
+    private void SetWorldFrozen(bool frozen) // zamanı durdurur (yaratıklar, efektler donar) ve tüm sesleri duraklatır; müzik kaynağı bundan etkilenmez
     {
-        yield return new WaitForSeconds(restartDelay);
+        Time.timeScale = frozen ? 0f : 1f;
+        AudioListener.pause = frozen;
+    }
+
+    private IEnumerator RestartAfterDelay() // zaman durmuşken gerçek saniyelerle bekleyip sahneyi yeniden yükler
+    {
+        yield return new WaitForSecondsRealtime(restartDelay);
+        SetWorldFrozen(false);
 
         int sceneIndex = SceneManager.GetActiveScene().buildIndex;
         SceneManager.LoadScene(sceneIndex);
