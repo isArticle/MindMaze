@@ -5,7 +5,8 @@ using UnityEngine;
 public static class AudioSetup
 {
     private static readonly string[] AudioFolder = { "Assets/Audio" };
-    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace" };
+    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace", "Whisper", "PhantomStep", "PhantomGrowl", "CreatureStep", "CreatureGrowl", "CreatureAttack" };
+    private const string CreaturePrefabPath = "Assets/Prefabs/Creature.prefab";
 
     public static void Run() // Assets/Audio altındaki sesleri dosya adının önekine göre ilgili alanlara bağlar
     {
@@ -26,6 +27,7 @@ public static class AudioSetup
             FillArray(serialized, "torchRelight", clips, "TorchIgnite");
             FillArray(serialized, "creatureDeath", clips, "CreatureDeath");
             FillArray(serialized, "creatureVanish", clips, "CreatureVanish");
+            FillArray(serialized, "jumpscare", clips, "Jumpscare");
             FillArray(serialized, "sealPlaced", clips, "SealPlace");
             FillArray(serialized, "deathSting", clips, "DeathSting");
             FillArray(serialized, "winSting", clips, "WinSting");
@@ -33,6 +35,17 @@ public static class AudioSetup
 
             SetSourceClip(manager.transform.Find("Ambience"), clips, "Ambience");
             SetSourceClip(manager.transform.Find("Heartbeat"), clips, "Heartbeat");
+        }
+
+        HallucinationSounds hallucinations = Object.FindFirstObjectByType<HallucinationSounds>();
+
+        if (hallucinations != null)
+        {
+            SerializedObject serialized = new SerializedObject(hallucinations);
+            FillArray(serialized, "whispers", clips, "Whisper");
+            FillArray(serialized, "phantomSteps", clips, "PhantomStep");
+            FillArray(serialized, "phantomGrowls", clips, "PhantomGrowl");
+            serialized.ApplyModifiedProperties();
         }
 
         PlayerFootsteps footsteps = Object.FindFirstObjectByType<PlayerFootsteps>();
@@ -43,6 +56,35 @@ public static class AudioSetup
             FillArray(serialized, "steps", clips, "Step");
             serialized.ApplyModifiedProperties();
         }
+
+        SetupCreaturePrefab(clips);
+    }
+
+    private static void SetupCreaturePrefab(List<AudioClip> clips) // gerçek yaratık prefab'ına yaratık bağlantısını, ayak sesi loop'unu, hırıltı ve saldırı seslerini bağlar
+    {
+        GameObject contents = PrefabUtility.LoadPrefabContents(CreaturePrefabPath);
+        CreatureAudio creatureAudio = contents.GetComponentInChildren<CreatureAudio>();
+
+        if (creatureAudio != null)
+        {
+            SerializedObject serialized = new SerializedObject(creatureAudio);
+            serialized.FindProperty("creature").objectReferenceValue = contents.GetComponent<Creature>();
+            FillArray(serialized, "growls", clips, "CreatureGrowl");
+            FillArray(serialized, "attacks", clips, "CreatureAttack");
+            serialized.ApplyModifiedProperties();
+
+            List<AudioClip> steps = Matching(clips, "CreatureStep");
+            AudioSource footstepSource = (AudioSource)serialized.FindProperty("footstepSource").objectReferenceValue;
+
+            if (footstepSource != null && steps.Count > 0)
+            {
+                footstepSource.clip = steps[0];
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(contents, CreaturePrefabPath);
+        }
+
+        PrefabUtility.UnloadPrefabContents(contents);
     }
 
     private static void EnsureStingSource(AudioManager manager) // ölüm/kazanma müziği için duraklatmadan etkilenmeyen ayrı 2D kaynağı kurar

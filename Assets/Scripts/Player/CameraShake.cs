@@ -6,6 +6,8 @@ public class CameraShake : MonoBehaviour
     [SerializeField] private Health health;
     [SerializeField] private float duration = 0.25f;
     [SerializeField] private float magnitude = 0.08f;
+    [SerializeField] private float jumpscareDuration = 0.45f;
+    [SerializeField] private float jumpscareMagnitude = 0.2f;
 
     private Vector3 restPosition;
     private Coroutine shakeRoutine;
@@ -15,28 +17,40 @@ public class CameraShake : MonoBehaviour
         restPosition = transform.localPosition;
     }
 
-    private void OnEnable() // hasar event'ine abone olur
+    private void OnEnable() // hasar ve jumpscare event'lerine abone olur
     {
         health.OnDamaged += HandleDamaged;
+        PhantomCreature.OnJumpscare += HandleJumpscare;
     }
 
     private void OnDisable() // aboneliği bırakır, kamerayı yerine koyar
     {
         health.OnDamaged -= HandleDamaged;
+        PhantomCreature.OnJumpscare -= HandleJumpscare;
         transform.localPosition = restPosition;
     }
 
-    private void HandleDamaged(float amount) // hasar alınca sarsıntıyı baştan başlatır
+    private void HandleDamaged(float amount) // hasar alınca kısa sarsıntı
+    {
+        Shake(duration, magnitude);
+    }
+
+    private void HandleJumpscare() // hayalet üstüne atılınca daha sert ve uzun sarsıntı
+    {
+        Shake(jumpscareDuration, jumpscareMagnitude);
+    }
+
+    private void Shake(float shakeDuration, float shakeMagnitude) // sarsıntıyı verilen süre ve güçle baştan başlatır
     {
         if (shakeRoutine != null)
         {
             StopCoroutine(shakeRoutine);
         }
 
-        shakeRoutine = StartCoroutine(ShakeRoutine());
+        shakeRoutine = StartCoroutine(ShakeRoutine(shakeDuration, shakeMagnitude));
     }
 
-    private IEnumerator ShakeRoutine() // kamera buradan giderek azalan şekilde sarsılıyor
+    private IEnumerator ShakeRoutine(float duration, float magnitude) // kamera buradan giderek azalan şekilde sarsılıyor
     {
         float elapsed = 0f;
 

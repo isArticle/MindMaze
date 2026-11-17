@@ -23,6 +23,8 @@ public class HUD : MonoBehaviour
     [SerializeField] private Image damageFlash;
     [SerializeField] private float flashAlpha = 0.4f;
     [SerializeField] private float flashDuration = 0.4f;
+    [SerializeField] private float jumpscareFlashAlpha = 0.75f;
+    [SerializeField] private float jumpscareFlashDuration = 0.7f;
 
     [Header("Akıl sağlığı kararması")]
     [SerializeField] private Volume volume;
@@ -44,6 +46,7 @@ public class HUD : MonoBehaviour
     {
         health.OnHealthChanged += HandleHealthChanged;
         health.OnDamaged += HandleDamaged;
+        PhantomCreature.OnJumpscare += HandleJumpscare;
         stamina.OnStaminaChanged += HandleStaminaChanged;
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         PlayerInteractor.OnPromptChanged += ShowPrompt;
@@ -55,6 +58,7 @@ public class HUD : MonoBehaviour
     {
         health.OnHealthChanged -= HandleHealthChanged;
         health.OnDamaged -= HandleDamaged;
+        PhantomCreature.OnJumpscare -= HandleJumpscare;
         stamina.OnStaminaChanged -= HandleStaminaChanged;
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
         PlayerInteractor.OnPromptChanged -= ShowPrompt;
@@ -69,22 +73,32 @@ public class HUD : MonoBehaviour
 
     private void HandleDamaged(float amount) // hasar alınca ekran kırmızı yanıp söner
     {
+        Flash(flashAlpha, flashDuration);
+    }
+
+    private void HandleJumpscare() // hayalet üstüne atılınca ekran sert ve uzun kızarır
+    {
+        Flash(jumpscareFlashAlpha, jumpscareFlashDuration);
+    }
+
+    private void Flash(float alpha, float duration) // flaşı verilen güç ve süreyle baştan başlatır
+    {
         if (flashRoutine != null)
         {
             StopCoroutine(flashRoutine);
         }
 
-        flashRoutine = StartCoroutine(FlashRoutine());
+        flashRoutine = StartCoroutine(FlashRoutine(alpha, duration));
     }
 
-    private IEnumerator FlashRoutine() // kırmızı flaş buradan yavaşça kayboluyor
+    private IEnumerator FlashRoutine(float alpha, float duration) // kırmızı flaş buradan yavaşça kayboluyor
     {
         float elapsed = 0f;
 
-        while (elapsed < flashDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            SetFlashAlpha(Mathf.Lerp(flashAlpha, 0f, elapsed / flashDuration));
+            SetFlashAlpha(Mathf.Lerp(alpha, 0f, elapsed / duration));
             yield return null;
         }
 

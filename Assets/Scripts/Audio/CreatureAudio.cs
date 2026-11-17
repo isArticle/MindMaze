@@ -1,19 +1,34 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 
 public class CreatureAudio : MonoBehaviour
 {
+    [SerializeField] private Creature creature;
     [SerializeField] private NavMeshAgent agent;
+    [Tooltip("Loop çalan ayak sesi kaynağı (CreatureStep sesi buraya konur).")]
     [SerializeField] private AudioSource footstepSource;
-    [SerializeField] private AudioSource growlSource;
+    [Tooltip("Hırıltı ve saldırı seslerinin çaldığı 3D kaynak.")]
+    [FormerlySerializedAs("growlSource")]
+    [SerializeField] private AudioSource voiceSource;
     [SerializeField] private float movingSpeedThreshold = 0.2f;
     [SerializeField] private float minGrowlInterval = 3f;
     [SerializeField] private float maxGrowlInterval = 7f;
 
-    private void OnEnable() // hırıltı döngüsünü başlatır
+    [Header("Sesler")]
+    [SerializeField] private SoundGroup growls = new SoundGroup(0.8f, 0.1f);
+    [SerializeField] private SoundGroup attacks = new SoundGroup(1f, 0.08f);
+
+    private void OnEnable() // saldırı event'ine abone olur, hırıltı döngüsünü başlatır
     {
+        creature.OnAttacked += HandleAttacked;
         StartCoroutine(GrowlRoutine());
+    }
+
+    private void OnDisable() // aboneliği bırakır
+    {
+        creature.OnAttacked -= HandleAttacked;
     }
 
     private void Update() // yaratık yürüyorsa ayak sesini çalar, durunca keser
@@ -30,13 +45,18 @@ public class CreatureAudio : MonoBehaviour
         }
     }
 
-    private IEnumerator GrowlRoutine() // rastgele aralıklarla hırıltı çalar
+    private void HandleAttacked() // yaratık oyuncuya vurduğu an saldırı sesi çalar
+    {
+        attacks.Play(voiceSource);
+    }
+
+    private IEnumerator GrowlRoutine() // rastgele aralıklarla hırıltılardan birini çalar
     {
         while (true)
         {
             float wait = Random.Range(minGrowlInterval, maxGrowlInterval);
             yield return new WaitForSeconds(wait);
-            growlSource.Play();
+            growls.Play(voiceSource);
         }
     }
 }

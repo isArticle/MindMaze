@@ -10,9 +10,12 @@ public class SanitySystem : MonoBehaviour
     [SerializeField] private float checkInterval = 0.25f;
     [SerializeField] private float regenInLight = 5f;
     [SerializeField] private float drainPerSecond = 1.5f;
+    [SerializeField] private float jumpscareLoss = 5f;
 
     private float current;
     private float ceiling;
+
+    public float Ratio => current / max;
 
     private void Awake() // akıl sağlığını doldurur, tavanı maks'a eşitler
     {
@@ -20,9 +23,21 @@ public class SanitySystem : MonoBehaviour
         ceiling = max;
     }
 
-    private void OnEnable() // kontrol döngüsünü başlatır
+    private void OnEnable() // kontrol döngüsünü başlatır, jumpscare event'ine abone olur
     {
         StartCoroutine(CheckRoutine());
+        PhantomCreature.OnJumpscare += HandleJumpscare;
+    }
+
+    private void OnDisable() // event aboneliğini bırakır
+    {
+        PhantomCreature.OnJumpscare -= HandleJumpscare;
+    }
+
+    private void HandleJumpscare() // hayalet üstüne atılınca akıl sağlığı biraz düşer
+    {
+        current = Mathf.Max(0f, current - jumpscareLoss);
+        OnSanityChanged?.Invoke(current, max);
     }
 
     private void Start() // başlangıç değerini bildirir

@@ -27,6 +27,9 @@ public class AudioManager : MonoBehaviour
     [Header("Dünya sesleri (3D)")]
     [SerializeField] private SoundGroup creatureDeath = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup creatureVanish = new SoundGroup(0.8f, 0.05f);
+
+    [Header("Jumpscare (2D, yüksek)")]
+    [SerializeField] private SoundGroup jumpscare = new SoundGroup(1f, 0.05f);
     [SerializeField] private SoundGroup sealPlaced = new SoundGroup(1f, 0f);
 
     [Header("Oyun sonu (2D)")]
@@ -49,6 +52,8 @@ public class AudioManager : MonoBehaviour
         WallTorch.OnRelit += HandleRelit;
         Creature.OnKilled += HandleCreatureKilled;
         CreatureSpawner.OnCreatureVanished += HandleCreatureVanished;
+        PhantomCreature.OnPhantomVanished += HandleCreatureVanished;
+        PhantomCreature.OnJumpscare += HandleJumpscare;
         SealSocket.OnSealPlaced += HandleSealPlaced;
         GameManager.OnGameOver += HandleGameOver;
     }
@@ -64,6 +69,8 @@ public class AudioManager : MonoBehaviour
         WallTorch.OnRelit -= HandleRelit;
         Creature.OnKilled -= HandleCreatureKilled;
         CreatureSpawner.OnCreatureVanished -= HandleCreatureVanished;
+        PhantomCreature.OnPhantomVanished -= HandleCreatureVanished;
+        PhantomCreature.OnJumpscare -= HandleJumpscare;
         SealSocket.OnSealPlaced -= HandleSealPlaced;
         GameManager.OnGameOver -= HandleGameOver;
     }
@@ -124,9 +131,14 @@ public class AudioManager : MonoBehaviour
         creatureDeath.PlayAt(creature.transform.position);
     }
 
-    private void HandleCreatureVanished(Vector3 position) // akıl sağlığı yükselince kaybolan yaratığın sesini yerinde 3D çalar
+    private void HandleCreatureVanished(Vector3 position) // kaybolan yaratığın ya da bakınca kaybolan hayaletin sesini yerinde 3D çalar
     {
         creatureVanish.PlayAt(position);
+    }
+
+    private void HandleJumpscare() // hayalet üstüne atılınca yüksek çığlık çalar
+    {
+        jumpscare.Play(effectsSource);
     }
 
     private void HandleSealPlaced(SealSocket socket) // mühür takılınca sesi yuvanın yerinde 3D çalar

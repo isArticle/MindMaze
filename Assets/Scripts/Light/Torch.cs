@@ -1,8 +1,11 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 public class Torch : LightSource, IHeldItem
 {
+    public static event Action OnBurnedOut;
+
     [SerializeField] private float drainPerSecond = 2f;
     [Tooltip("Dayanıklılık bu kadar eşit dilime bölünür; her dilimde parlaklık bir kademe düşer.")]
     [SerializeField] private int brightnessSteps = 5;
@@ -49,9 +52,18 @@ public class Torch : LightSource, IHeldItem
             float durability = hands.GetDurability(hand);
             hands.SetDurability(hand, durability - drainPerSecond * Time.deltaTime);
             UpdateBrightness();
+            NotifyIfBurnedOut();
         }
 
         base.Update();
+    }
+
+    private void NotifyIfBurnedOut() // yanarken dayanıklılık bittiyse meşalenin söndüğünü bir kez bildirir
+    {
+        if (hands.GetDurability(hand) <= 0f)
+        {
+            OnBurnedOut?.Invoke();
+        }
     }
 
     protected override bool ShouldBeLit() // ele bağlıysa ve dayanıklılık varsa yanar

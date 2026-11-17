@@ -26,6 +26,8 @@ public class CreatureSpawner : MonoBehaviour
     [SerializeField] private SpawnTier[] tiers;
 
     private readonly List<Creature> activeCreatures = new List<Creature>();
+
+    public int ActiveCount => activeCreatures.Count;
     private ObjectPool<Creature> pool;
     private IDamageable playerDamageable;
     private SpawnTier currentTier;

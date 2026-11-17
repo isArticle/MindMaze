@@ -27,6 +27,8 @@ public static class SceneOrganizer
         OrganizeEnvironment(scene);
         AtmosphereSetup.Run(scene);
         CreatureNavSetup.Run(scene);
+        HallucinationSetup.Run();
+        BalanceSetup.Run();
         OrganizeItems(scene);
         OrganizeObjectives(scene);
         OrganizeUI(scene);

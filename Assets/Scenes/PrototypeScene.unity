@@ -41539,6 +41539,7 @@ GameObject:
   - component: {fileID: 514205850}
   - component: {fileID: 514205851}
   - component: {fileID: 514205853}
+  - component: {fileID: 514205854}
   m_Layer: 0
   m_Name: CreatureSpawner
   m_TagString: Untagged
@@ -41565,22 +41566,22 @@ MonoBehaviour:
   poolSize: 5
   idleCheckInterval: 1
   tiers:
-  - minSanity: 70
-    maxCreatures: 0
-    speed: 3.5
-    spawnInterval: 0
   - minSanity: 40
+    maxCreatures: 0
+    speed: 4
+    spawnInterval: 0
+  - minSanity: 25
     maxCreatures: 1
     speed: 4
     spawnInterval: 8
-  - minSanity: 15
-    maxCreatures: 3
+  - minSanity: 10
+    maxCreatures: 2
     speed: 4.5
-    spawnInterval: 5
+    spawnInterval: 6
   - minSanity: 0
-    maxCreatures: 5
-    speed: 5.5
-    spawnInterval: 3
+    maxCreatures: 4
+    speed: 5
+    spawnInterval: 4
 --- !u!114 &514205851
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41631,6 +41632,60 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParticleEffectPool
   effectPrefab: {fileID: 8124100192030947530, guid: 9cccebe4b3fbd564988c89ff2cbb4189, type: 3}
   poolSize: 5
+--- !u!114 &514205854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 514205849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d63bb98175f25594a9105b81995edbd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PhantomSpawner
+  playerCamera: {fileID: 330585545}
+  phantomPrefab: {fileID: 968758992488094276, guid: 30e7a1e01625ec74caaa69c2330a1e4b, type: 3}
+  creatureSpawner: {fileID: 514205850}
+  poolSize: 2
+  visionBlockers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  stopSanity: 40
+  startSanity: 85
+  glimpseStopSanity: 70
+  minGlimpseInterval: 15
+  maxGlimpseInterval: 25
+  minDistance: 4
+  maxDistance: 14
+  minSideAngle: 10
+  maxSideAngle: 25
+  wallMargin: 1
+  maxAttempts: 6
+  jumpscareStartSanity: 70
+  minJumpscareCooldown: 60
+  maxJumpscareCooldown: 90
+  retryInterval: 3
+  behind:
+    enabled: 1
+    lifetime: 6
+    reactDelay: 0
+    distance: 1.6
+    wallMargin: 0.5
+  corner:
+    enabled: 1
+    lifetime: 12
+    reactDelay: 0
+    minWallDistance: 4
+    maxWallDistance: 12
+    minOpening: 3
+    aroundDistance: 2.5
+  torchOut:
+    enabled: 1
+    lifetime: 3
+    reactDelay: 0.4
+    distance: 1.6
+    wallMargin: 0.3
 --- !u!1 &515218825
 GameObject:
   m_ObjectHideFlags: 0
@@ -73808,6 +73863,8 @@ MonoBehaviour:
   damageFlash: {fileID: 100619720}
   flashAlpha: 0.4
   flashDuration: 0.4
+  jumpscareFlashAlpha: 0.75
+  jumpscareFlashDuration: 0.7
   volume: {fileID: 832575521}
   minVignette: 0.15
   maxVignette: 0.6
@@ -78718,6 +78775,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1017082509}
   - component: {fileID: 1017082508}
+  - component: {fileID: 1017082510}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Untagged
@@ -78742,7 +78800,7 @@ MonoBehaviour:
   stingSource: {fileID: 1719973079}
   playerHealth: {fileID: 1748077889}
   hands: {fileID: 1748077893}
-  heartbeatStartSanity: 70
+  heartbeatStartSanity: 85
   heartbeatMinVolume: 0.2
   heartbeatMaxVolume: 1
   heartbeatMinPitch: 0.8
@@ -78792,6 +78850,12 @@ MonoBehaviour:
     - {fileID: 8300000, guid: a6cabaf2874dd9147b79c8efe2df9100, type: 3}
     volume: 0.8
     pitchVariation: 0.05
+  jumpscare:
+    clips:
+    - {fileID: 8300000, guid: e25704e93a9acfe448c4e1f7802195f5, type: 3}
+    - {fileID: 8300000, guid: 4f1c462435b9ad746bfbd06e3f6409b9, type: 3}
+    volume: 1
+    pitchVariation: 0.05
   sealPlaced:
     clips:
     - {fileID: 8300000, guid: 419b60f79e5e64245a4b2dfa4ee3c767, type: 3}
@@ -78826,6 +78890,45 @@ Transform:
   - {fileID: 1719973078}
   m_Father: {fileID: 1073908846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1017082510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017082504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 643d298545051da468d0777587353c44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HallucinationSounds
+  player: {fileID: 1748077887}
+  startSanity: 70
+  minDistance: 3
+  maxDistance: 8
+  calmInterval: 18
+  panicInterval: 6
+  whispers:
+    clips:
+    - {fileID: 8300000, guid: bdb20c95843c60948a1718901ad03fc6, type: 3}
+    - {fileID: 8300000, guid: 193dcca07ad101d4fb27b91f0a56a579, type: 3}
+    - {fileID: 8300000, guid: dda82b0a0f21a0148a547e75b6509e7a, type: 3}
+    - {fileID: 8300000, guid: 5f9a41bd59e542d45892f143a2ae92b3, type: 3}
+    volume: 1
+    pitchVariation: 0.1
+  phantomSteps:
+    clips:
+    - {fileID: 8300000, guid: d1ee7203309536e4196a15a8537cd44c, type: 3}
+    - {fileID: 8300000, guid: c34caadb6dbb93541a4e3f2f2572fbc7, type: 3}
+    - {fileID: 8300000, guid: d2a4cb8f646a21645bb8b7731c083009, type: 3}
+    volume: 0.8
+    pitchVariation: 0.1
+  phantomGrowls:
+    clips:
+    - {fileID: 8300000, guid: 5681baeb4edd3fa49879cdfe8050856c, type: 3}
+    - {fileID: 8300000, guid: 92b839d1ddcd879489f673580e279f4e, type: 3}
+    volume: 0.7
+    pitchVariation: 0.1
 --- !u!1 &1018407477
 GameObject:
   m_ObjectHideFlags: 0
@@ -140143,7 +140246,8 @@ MonoBehaviour:
   max: 100
   checkInterval: 0.25
   regenInLight: 5
-  drainPerSecond: 1.5
+  drainPerSecond: 1
+  jumpscareLoss: 5
 --- !u!114 &1748077889
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143171,6 +143275,7 @@ GameObject:
   - component: {fileID: 1773903296}
   - component: {fileID: 1773903294}
   - component: {fileID: 1773903298}
+  - component: {fileID: 1773903299}
   m_Layer: 0
   m_Name: PlayerCam
   m_TagString: Untagged
@@ -143208,6 +143313,8 @@ MonoBehaviour:
   health: {fileID: 1748077889}
   duration: 0.25
   magnitude: 0.08
+  jumpscareDuration: 0.45
+  jumpscareMagnitude: 0.2
 --- !u!114 &1773903296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143290,6 +143397,29 @@ MonoBehaviour:
   calmFrequency: 0.5
   pantAmplitude: 1.2
   pantFrequency: 2.2
+--- !u!114 &1773903299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1773903292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8362b27563fbeb747a905e6a18c575f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SanityCameraEffects
+  virtualCamera: {fileID: 1773903297}
+  driftStartSanity: 70
+  maxDrift: 2
+  driftSpeed: 0.1
+  tremorStartSanity: 40
+  maxTremor: 0.3
+  tremorSpeed: 12
+  pulseStartSanity: 25
+  maxPulseFov: 2.5
+  calmBeatsPerSecond: 1
+  panicBeatsPerSecond: 2.2
 --- !u!1 &1775240452
 GameObject:
   m_ObjectHideFlags: 0

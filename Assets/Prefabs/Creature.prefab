@@ -263,12 +263,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3729ec741c88f554da5e0ecfd084483d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAudio
+  creature: {fileID: 1485117378952279463}
   agent: {fileID: 5814411284912102292}
   footstepSource: {fileID: 7412603972606506688}
-  growlSource: {fileID: 8512463282162934002}
+  voiceSource: {fileID: 8512463282162934002}
   movingSpeedThreshold: 0.2
   minGrowlInterval: 3
   maxGrowlInterval: 7
+  growls:
+    clips:
+    - {fileID: 8300000, guid: 4f920c4ac7bb8574d8d7f8265baab3ae, type: 3}
+    - {fileID: 8300000, guid: 1d17107d784bd554487514b5904c8c17, type: 3}
+    volume: 0.8
+    pitchVariation: 0.1
+  attacks:
+    clips:
+    - {fileID: 8300000, guid: 79ac110a27e8f754e98197d24cc3fc3b, type: 3}
+    - {fileID: 8300000, guid: 7e401a53836c1824ab722dd440f43c8b, type: 3}
+    - {fileID: 8300000, guid: c0cb80aba93cc7249bddf2c8ac5e7c36, type: 3}
+    - {fileID: 8300000, guid: eee6e13985d2e684da58b2c013fde4b9, type: 3}
+    - {fileID: 8300000, guid: 26003ffaf49e58446bcba9cb9960a83e, type: 3}
+    volume: 1
+    pitchVariation: 0.08
 --- !u!82 &7412603972606506688
 AudioSource:
   m_ObjectHideFlags: 0
@@ -280,7 +296,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 2a0ec361bbd31f741886f471a306dcc1, type: 3}
+  m_Resource: {fileID: 8300000, guid: 9a4fcd4b2ed643f47aedc1d8310cd3f9, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.5
   m_Pitch: 1
@@ -377,7 +393,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: d7cb11e13f864fc40a1444015c2fb9b4, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 0.8
   m_Pitch: 1

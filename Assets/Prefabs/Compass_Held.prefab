@@ -138,6 +138,11 @@ MonoBehaviour:
   needle: {fileID: 1444242998442108048}
   turnSpeed: 6
   idleSpinSpeed: 90
+  jitterBelow: 0.6
+  maxJitter: 25
+  jitterSpeed: 3
+  confuseBelow: 0.15
+  confusedSpinSpeed: 400
 --- !u!1 &5025307262806856399
 GameObject:
   m_ObjectHideFlags: 0

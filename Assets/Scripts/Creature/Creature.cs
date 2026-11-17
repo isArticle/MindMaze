@@ -5,6 +5,7 @@ using UnityEngine.AI;
 public class Creature : MonoBehaviour
 {
     public static event Action<Creature> OnKilled;
+    public event Action OnAttacked;
 
     [SerializeField] private NavMeshAgent agent;
     [SerializeField] private float attackRange = 1.6f;
@@ -59,6 +60,7 @@ public class Creature : MonoBehaviour
         }
 
         targetDamageable.TakeDamage(attackDamage);
+        OnAttacked?.Invoke();
         nextAttackTime = Time.time + attackCooldown;
     }
 
