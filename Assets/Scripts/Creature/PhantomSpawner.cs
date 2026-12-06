@@ -29,9 +29,13 @@ public class PhantomSpawner : MonoBehaviour
     [Header("Jumpscare")]
     [Tooltip("Akıl sağlığı bunun altına her inişte ilk jumpscare bekleme süresi baştan başlar.")]
     [SerializeField] private float jumpscareStartSanity = 70f;
+    [Tooltip("Akıl sağlığı eşiğin altına inince ilk jumpscare bu kadar saniye sonra gelir (70-40 aralığı kısa sürer, bekleme ondan kısa olmalı).")]
+    [SerializeField] private float minFirstJumpscareDelay = 12f;
+    [SerializeField] private float maxFirstJumpscareDelay = 22f;
     [SerializeField] private float minJumpscareCooldown = 60f;
     [SerializeField] private float maxJumpscareCooldown = 90f;
     [SerializeField] private float retryInterval = 3f;
+    [SerializeField] private FrontJumpscare front = new FrontJumpscare();
     [SerializeField] private BehindJumpscare behind = new BehindJumpscare();
     [SerializeField] private CornerJumpscare corner = new CornerJumpscare();
     [SerializeField] private TorchOutJumpscare torchOut = new TorchOutJumpscare();
@@ -74,7 +78,7 @@ public class PhantomSpawner : MonoBehaviour
 
         if (belowStart && !isJumpscareArmed)
         {
-            ResetJumpscareCooldown();
+            nextJumpscareTime = Time.time + Random.Range(minFirstJumpscareDelay, maxFirstJumpscareDelay);
         }
 
         isJumpscareArmed = belowStart;
@@ -127,7 +131,7 @@ public class PhantomSpawner : MonoBehaviour
     {
         List<JumpscareType> types = new List<JumpscareType>();
 
-        foreach (JumpscareType type in new JumpscareType[] { behind, corner })
+        foreach (JumpscareType type in new JumpscareType[] { front, behind, corner })
         {
             if (type.Enabled)
             {
@@ -149,6 +153,31 @@ public class PhantomSpawner : MonoBehaviour
                 return;
             }
         }
+    }
+
+    public bool ForceJumpscare(int kind) // test için seçilen jumpscare türünü şimdi dener (0 önünde, 1 köşe, 2 arkada); yer bulunamazsa false
+    {
+        JumpscareType[] types = { front, corner, behind };
+
+        if (!types[kind].TryFindSpot(playerCamera.transform, visionBlockers, out Vector3 spot))
+        {
+            return false;
+        }
+
+        Take(spot).ShowAmbush(playerCamera.transform, types[kind]);
+        ResetJumpscareCooldown();
+        return true;
+    }
+
+    public bool ForceGlimpse() // test için göz ucu siluetini şimdi gösterir; yer bulunamazsa false
+    {
+        if (!TryFindGlimpseSpot(out Vector3 spot))
+        {
+            return false;
+        }
+
+        Take(spot).ShowGlimpse(playerCamera.transform);
+        return true;
     }
 
     private void ResetJumpscareCooldown() // bir sonraki jumpscare'e kadar rastgele bekleme süresi belirler

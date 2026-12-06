@@ -47,7 +47,7 @@ public class CameraShake : MonoBehaviour
             StopCoroutine(shakeRoutine);
         }
 
-        shakeRoutine = StartCoroutine(ShakeRoutine(shakeDuration, shakeMagnitude));
+        shakeRoutine = StartCoroutine(ShakeRoutine(shakeDuration, shakeMagnitude * GameSettings.CameraEffects));
     }
 
     private IEnumerator ShakeRoutine(float duration, float magnitude) // kamera buradan giderek azalan şekilde sarsılıyor

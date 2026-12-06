@@ -23,18 +23,36 @@ public class NightmareRoom : MonoBehaviour
     private void OnEnable() // mührün alınmasını dinler
     {
         WorldItem.OnPickedUp += HandlePickedUp;
+        GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // dinlemeyi bırakır
     {
         WorldItem.OnPickedUp -= HandlePickedUp;
+        GameManager.OnRespawned -= HandleRespawned;
+    }
+
+    private void HandleRespawned() // oyuncu yeniden doğunca kâbus yarıda kesilir, kapı açılır, istenirse mühürle tekrar denenir
+    {
+        StopAllCoroutines();
+        spawner.EndSiege();
+        gate.Release();
+        isTriggered = false;
     }
 
     private void HandlePickedUp(ItemData item, Vector3 at) // anı mührü odadan alınınca kâbus başlar
     {
         bool isMemory = item == memory && (at - center.position).sqrMagnitude < triggerRadius * triggerRadius;
 
-        if (isMemory && !isTriggered)
+        if (isMemory)
+        {
+            Begin();
+        }
+    }
+
+    public void Begin() // kâbusu başlatır (mühür alınınca ya da test modundan); bir kez çalışır
+    {
+        if (!isTriggered)
         {
             isTriggered = true;
             StartCoroutine(NightmareRoutine());

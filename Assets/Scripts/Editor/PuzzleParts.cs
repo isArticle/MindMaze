@@ -102,7 +102,7 @@ public static class PuzzleParts
         return brazier;
     }
 
-    public static void NoteStand(Transform parent, Vector3 position, string key) // üstünde not kağıdı duran küçük taş kaide kurar, okunacak metnin anahtarını verir
+    public static GameObject NoteStand(Transform parent, Vector3 position, string key) // üstünde not kağıdı duran küçük taş kaide kurar, okunacak metnin anahtarını verir, kaideyi döndürür
     {
         GameObject root = new GameObject("Note_" + key);
         root.transform.SetParent(parent, false);
@@ -115,6 +115,7 @@ public static class PuzzleParts
         SerializedObject serialized = new SerializedObject(note);
         serialized.FindProperty("textKey").stringValue = key;
         serialized.ApplyModifiedPropertiesWithoutUndo();
+        return root;
     }
 
     public static void Accent(Transform parent, Vector3 position, Color color) // odayı kendi renginde hafifçe aydınlatan, akıl sağlığını etkilemeyen ışık koyar

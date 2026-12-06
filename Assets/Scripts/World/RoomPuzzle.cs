@@ -17,6 +17,14 @@ public abstract class RoomPuzzle : MonoBehaviour
 
     protected abstract bool CheckSolved(); // çözüm koşulunu her bulmaca kendi belirler
 
+    protected abstract void ApplySolution(); // bulmacayı doğru çözümüne getirir (test modu)
+
+    public void ForceSolve() // bulmacayı çözdürür ve çözüldü olarak bildirir (test modu)
+    {
+        ApplySolution();
+        Evaluate();
+    }
+
     protected void ReportProgress(Vector3 at) // doğru bir adım atılınca sesi çalsın diye bildirir
     {
         OnProgress?.Invoke(at);

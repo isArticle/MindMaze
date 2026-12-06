@@ -34,6 +34,7 @@ public class TorchSkill : MonoBehaviour
         rightHandAction.action.Enable();
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
         GameManager.OnGameOver += HandleGameOver;
+        GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // sol ve sağ tık tuşlarını kapatır, aboneliği bırakır
@@ -42,10 +43,16 @@ public class TorchSkill : MonoBehaviour
         rightHandAction.action.Disable();
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
         GameManager.OnGameOver -= HandleGameOver;
+        GameManager.OnRespawned -= HandleRespawned;
     }
 
     private void Update() // göstergeyi bildirir; sol tık sol eldeki, sağ tık sağ eldeki meşaleyi kullanır
     {
+        if (PauseMenu.IsPaused)
+        {
+            return;
+        }
+
         ReportReadiness(Hand.Left);
         ReportReadiness(Hand.Right);
         ReportAim(Hand.Left);
@@ -114,6 +121,11 @@ public class TorchSkill : MonoBehaviour
     {
         Creature overlapping = FindOverlapping();
         return overlapping != null ? overlapping : FindAhead();
+    }
+
+    private void HandleRespawned() // yeniden doğunca meşale savurma tekrar açılır
+    {
+        isGameOver = false;
     }
 
     private void HandleGameOver(bool won) // oyun bitince meşale savrulamaz

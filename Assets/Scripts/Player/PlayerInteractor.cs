@@ -34,6 +34,7 @@ public class PlayerInteractor : MonoBehaviour
         leftHandAction.action.Enable();
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
         GameManager.OnGameOver += HandleGameOver;
+        GameManager.OnRespawned += HandleRespawned;
         NotePanel.OnReadingChanged += HandleReadingChanged;
     }
 
@@ -43,12 +44,13 @@ public class PlayerInteractor : MonoBehaviour
         leftHandAction.action.Disable();
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
         GameManager.OnGameOver -= HandleGameOver;
+        GameManager.OnRespawned -= HandleRespawned;
         NotePanel.OnReadingChanged -= HandleReadingChanged;
     }
 
     private void Update() // hedefi bulur, yazıyı ve girdiyi işler
     {
-        if (isGameOver || isReading)
+        if (isGameOver || isReading || PauseMenu.IsPaused)
         {
             return;
         }
@@ -65,6 +67,12 @@ public class PlayerInteractor : MonoBehaviour
         lastPrompt = string.Empty;
         OnPromptChanged?.Invoke(lastPrompt);
         OnTargetChanged?.Invoke(null);
+    }
+
+    private void HandleRespawned() // yeniden doğunca etkileşim tekrar açılır
+    {
+        isGameOver = false;
+        lastCollider = null;
     }
 
     private void HandleReadingChanged(bool reading) // not okunurken etkileşim durur, kapanınca basılı tuş yeni etkileşim sayılmaz

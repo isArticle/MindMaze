@@ -39,7 +39,7 @@ public class SoundGroup
 
         if (clip != null)
         {
-            AudioSource.PlayClipAtPoint(clip, position, volume);
+            SpatialAudio.PlayAt(clip, position, volume, 1f + UnityEngine.Random.Range(-pitchVariation, pitchVariation));
         }
     }
 

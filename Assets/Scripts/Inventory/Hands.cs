@@ -17,6 +17,9 @@ public class Hands : MonoBehaviour
     [SerializeField] private float dropSpacing = 0.4f;
     [Tooltip("Eşya duvarın ya da parmaklığın içine düşmesin diye bırakma yolu bu kalınlıkta kontrol edilir.")]
     [SerializeField] private float dropCheckRadius = 0.2f;
+    [Tooltip("G ile bırakılan eşya bu hızla öne fırlar (fizik).")]
+    [SerializeField] private float tossSpeed = 1.2f;
+    [SerializeField] private float tossLift = 0.8f;
 
     private readonly ItemData[] items = new ItemData[2];
     private readonly float[] durabilities = new float[2];
@@ -47,6 +50,7 @@ public class Hands : MonoBehaviour
         dropAction.action.Enable();
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
         GameManager.OnGameOver += HandleGameOver;
+        GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // G tuşunu kapatır, aboneliği bırakır
@@ -54,11 +58,12 @@ public class Hands : MonoBehaviour
         dropAction.action.Disable();
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
         GameManager.OnGameOver -= HandleGameOver;
+        GameManager.OnRespawned -= HandleRespawned;
     }
 
     private void Update() // G'ye basılınca iki eldekini de bırakır
     {
-        if (canDrop && !isGameOver && dropAction.action.WasPressedThisFrame())
+        if (canDrop && !isGameOver && !PauseMenu.IsPaused && dropAction.action.WasPressedThisFrame())
         {
             DropAll();
         }
@@ -67,6 +72,16 @@ public class Hands : MonoBehaviour
     private void HandleGameOver(bool won) // oyun bitince eşya bırakılamaz
     {
         isGameOver = true;
+    }
+
+    private void HandleRespawned() // yeniden doğunca eşya bırakma tekrar açılır
+    {
+        isGameOver = false;
+    }
+
+    public void DropEverything() // iki eldekini de önüne bırakır (ölünce eşyalar düştüğü yerde kalır)
+    {
+        DropAll();
     }
 
     private void HandleHidingChanged(HidingSpot spot) // dolabın içindeyken eşya bırakılamaz
@@ -107,7 +122,7 @@ public class Hands : MonoBehaviour
 
     public void Swap(Hand hand, ItemData item, float durability, Vector3 dropPosition) // eldeki eşyayı verilen noktaya bırakır, yeni eşyayı o ele koyar
     {
-        SpawnWorldItem(Get(hand), GetDurability(hand), dropPosition);
+        SpawnWorldItem(Get(hand), GetDurability(hand), dropPosition, Vector3.zero);
         Set(hand, item, durability);
     }
 
@@ -150,7 +165,8 @@ public class Hands : MonoBehaviour
         }
 
         Vector3 position = dropPoint.position + transform.right * sideOffset;
-        SpawnWorldItem(item, GetDurability(hand), ReachablePoint(position));
+        Vector3 toss = transform.forward * tossSpeed + Vector3.up * tossLift;
+        SpawnWorldItem(item, GetDurability(hand), ReachablePoint(position), toss);
         Clear(hand);
     }
 
@@ -170,12 +186,18 @@ public class Hands : MonoBehaviour
         return point;
     }
 
-    private void SpawnWorldItem(ItemData item, float durability, Vector3 position) // eşyanın yerdeki modelini oyuncunun yönüne çevirip dayanıklılığıyla oluşturur
+    private void SpawnWorldItem(ItemData item, float durability, Vector3 position, Vector3 toss) // eşyanın yerdeki modelini oyuncunun yönüne çevirip dayanıklılığıyla oluşturur, istenirse fırlatır
     {
         Quaternion rotation = transform.rotation * item.WorldPrefab.transform.rotation;
         WorldItem dropped = Instantiate(item.WorldPrefab, position, rotation);
         dropped.SetDurability(durability);
         dropped.Settle();
+
+        if (toss != Vector3.zero)
+        {
+            dropped.Toss(toss);
+        }
+
         OnItemDropped?.Invoke();
     }
 }

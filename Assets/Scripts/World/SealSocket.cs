@@ -92,6 +92,26 @@ public class SealSocket : MonoBehaviour, IInteractable
         OnSealPlaced?.Invoke(this);
     }
 
+    public static void ForcePlaceAll() // tüm yuvaları dolu sayar (sunum modu)
+    {
+        foreach (SealSocket socket in all.ToArray())
+        {
+            socket.ForcePlace();
+        }
+    }
+
+    public void ForcePlace() // mührü elde aramadan yuvaya takılı sayar (sunum modu)
+    {
+        if (isFilled)
+        {
+            return;
+        }
+
+        isFilled = true;
+        placedVisual.SetActive(true);
+        OnSealPlaced?.Invoke(this);
+    }
+
     private bool HoldsSeal(Hand hand, Hands hands) // o elde bu yuvanın mührü var mı
     {
         return hands.Get(hand) == requiredSeal;

@@ -35,6 +35,16 @@ public class SymbolPuzzle : RoomPuzzle
         return true;
     }
 
+    protected override void ApplySolution() // taşları doğru simgelere getirip kilitler
+    {
+        for (int i = 0; i < stones.Length; i++)
+        {
+            stones[i].SetIndex(solution[i]);
+        }
+
+        LockStones();
+    }
+
     private void HandleTurned(RotatingStone stone) // taş çevrilince tık sesi çalar, hepsi doğruysa bulmaca çözülüp taşlar kilitlenir
     {
         ReportProgress(stone.transform.position);
@@ -42,10 +52,15 @@ public class SymbolPuzzle : RoomPuzzle
 
         if (IsSolved)
         {
-            foreach (RotatingStone each in stones)
-            {
-                each.Lock();
-            }
+            LockStones();
+        }
+    }
+
+    private void LockStones() // tüm taşları kilitler
+    {
+        foreach (RotatingStone each in stones)
+        {
+            each.Lock();
         }
     }
 }

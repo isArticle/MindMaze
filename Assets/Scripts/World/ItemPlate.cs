@@ -37,6 +37,13 @@ public class ItemPlate : MonoBehaviour, IInteractable
         return keys == null ? string.Format(plateFormat, label) : string.Format(placeFormat, keys, label);
     }
 
+    public void ForceFill() // eşya aramadan plakayı doldurur (test modu)
+    {
+        isFilled = true;
+        placedVisual.SetActive(true);
+        glow.SetActive(true);
+    }
+
     public bool RequiresHold(Hand hand, Hands hands) // eşya tek basışla konur
     {
         return false;

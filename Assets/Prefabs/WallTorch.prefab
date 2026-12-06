@@ -2678,6 +2678,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WallTorch
   torchItem: {fileID: 11400000, guid: 22aea5bdb7d9c7c41be8bd9f48277fda, type: 2}
+  maxUses: 3
+  unlimited: 0
+  burningParts:
+  - {fileID: 1481034743583414775}
+  - {fileID: 6387937358281502027}
   relightFormat: Hold {0} - Light torch
 --- !u!114 &1444137984538173752
 MonoBehaviour:
@@ -2719,3 +2724,4 @@ MonoBehaviour:
   scaleStart: 1
   scaleEnd: 1.8
   hideAtZero: 0
+  keepBottom: 0

@@ -35,6 +35,14 @@ public class PressurePlatePuzzle : RoomPuzzle
         return true;
     }
 
+    protected override void ApplySolution() // tüm plakaları doldurur
+    {
+        foreach (ItemPlate plate in plates)
+        {
+            plate.ForceFill();
+        }
+    }
+
     private void HandlePlaced(ItemPlate plate) // doğru eşya konunca ilerleme sesi çalar, tüm plakalar doluysa bulmaca çözülür
     {
         ReportProgress(plate.transform.position);

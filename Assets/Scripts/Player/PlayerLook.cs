@@ -43,7 +43,7 @@ public class PlayerLook : MonoBehaviour
             return;
         }
 
-        Vector2 delta = lookAction.action.ReadValue<Vector2>() * sensitivity;
+        Vector2 delta = lookAction.action.ReadValue<Vector2>() * sensitivity * GameSettings.MouseSensitivity;
 
         transform.Rotate(Vector3.up, delta.x);
 

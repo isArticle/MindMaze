@@ -33,6 +33,11 @@ public class PillUse : MonoBehaviour
 
     private void Update() // hap tutan elin tıkı basılı tutuldukça çemberi doldurur, dolunca hapı içer
     {
+        if (PauseMenu.IsPaused)
+        {
+            return;
+        }
+
         Hand? hand = PressedPillHand();
 
         if (hand == null || hand != holdingHand)

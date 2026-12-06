@@ -81,7 +81,6 @@ public static class PuzzleSetup
             CreateSockets(existing[0], objectives, room, seals);
         }
 
-        WireWinCondition(Object.FindObjectsByType<SealSocket>());
     }
 
     private static void CreateSockets(SealSocket template, Transform objectives, RoomInfo room, SealData[] seals) // yuvaları batı duvarı boyunca sıralar, her birine mührünü ve rengini verir
@@ -116,27 +115,6 @@ public static class PuzzleSetup
                 renderer.sharedMaterial = material;
             }
         }
-    }
-
-    private static void WireWinCondition(SealSocket[] sockets) // kazanma için tüm yuvaların dolması gerektiğini yöneticiye bildirir
-    {
-        GameManager manager = Object.FindAnyObjectByType<GameManager>();
-
-        if (manager == null)
-        {
-            return;
-        }
-
-        SerializedObject serialized = new SerializedObject(manager);
-        SerializedProperty list = serialized.FindProperty("sockets");
-        list.arraySize = sockets.Length;
-
-        for (int i = 0; i < sockets.Length; i++)
-        {
-            list.GetArrayElementAtIndex(i).objectReferenceValue = sockets[i];
-        }
-
-        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void BuildLightRoom(Transform maze, Transform rooms, SealData seal, ItemData torch) // 1. anı odası: dört mangal doğru sırayla meşaleyle yakılınca mühür ortaya çıkar

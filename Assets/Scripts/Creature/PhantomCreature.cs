@@ -6,6 +6,7 @@ public class PhantomCreature : MonoBehaviour
 {
     public static event Action<Vector3> OnPhantomVanished;
     public static event Action OnJumpscare;
+    public static event Action<Vector3> OnAmbushStarted;
     public event Action<PhantomCreature> OnVanished;
 
     [SerializeField] private float lookAngle = 7f;
@@ -17,6 +18,10 @@ public class PhantomCreature : MonoBehaviour
     [SerializeField] private float ambushLookAngle = 35f;
     [SerializeField] private LayerMask visionBlockers = ~0;
     [SerializeField] private float lungeDuration = 0.2f;
+    [Tooltip("Uzaktan atılırken hız; süre en az mesafe/hız kadar olur.")]
+    [SerializeField] private float lungeSpeed = 14f;
+    [Tooltip("Kameranın önüne varınca yüzünde bu kadar saniye kalır, sonra kaybolur.")]
+    [SerializeField] private float holdAfterLunge = 0.4f;
     [SerializeField] private float lungeStopDistance = 0.5f;
 
     private Transform viewer;
@@ -34,6 +39,7 @@ public class PhantomCreature : MonoBehaviour
     public void ShowAmbush(Transform cameraTransform, JumpscareType type) // pusuda bekleyen, görülünce üstüne atılan hayalet; süreleri türünden alır
     {
         Show(cameraTransform, true, type.Lifetime, type.ReactDelay);
+        OnAmbushStarted?.Invoke(transform.position);
     }
 
     private void Show(Transform cameraTransform, bool ambush, float duration, float delay) // hayaleti zeminden kaldırır, oyuncuya döndürüp görünür yapar
@@ -91,15 +97,18 @@ public class PhantomCreature : MonoBehaviour
 
         Vector3 start = transform.position;
         Vector3 end = viewer.position + viewer.forward * lungeStopDistance - Vector3.up * 0.3f;
+        float duration = Mathf.Max(lungeDuration, Vector3.Distance(start, end) / lungeSpeed);
         float elapsed = 0f;
 
-        while (elapsed < lungeDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            transform.position = Vector3.Lerp(start, end, elapsed / lungeDuration);
+            transform.position = Vector3.Lerp(start, end, elapsed / duration);
             yield return null;
         }
 
+        transform.position = end;
+        yield return new WaitForSeconds(holdAfterLunge);
         OnVanished?.Invoke(this);
     }
 

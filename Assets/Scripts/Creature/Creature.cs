@@ -190,6 +190,11 @@ public class Creature : MonoBehaviour
         lastSeenTime = Time.time;
     }
 
+    public void Hunt() // doğrudan kovalamaya başlatır (final kovalamacası)
+    {
+        ChangeState(ChaseState);
+    }
+
     public void PullTargetOut() // dolabı açıp oyuncuyu dışarı çeker
     {
         targetHiding.Leave();

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7686235594257915948}
   - component: {fileID: 7715232515944421005}
   - component: {fileID: 7887368802802428323}
+  - component: {fileID: 6680092658690978310}
   m_Layer: 0
   m_Name: Drawing_World
   m_TagString: Untagged
@@ -73,6 +74,12 @@ MonoBehaviour:
   pickupFormat: '{0} - Pick up {1}'
   swapFormat: Hold {0} - Swap for {1}
   settleDistance: 3
+  physicsBody: {fileID: 6680092658690978310}
+  impactSpeed: 1.5
+  noisePerSpeed: 3
+  maxNoiseRadius: 14
+  restSpeed: 0.25
+  maxFlightTime: 2.5
 --- !u!114 &7715232515944421005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,6 +120,33 @@ MonoBehaviour:
   greyboxRenderers:
   - {fileID: 7891944919842768336}
   modelInstance: {fileID: 0}
+--- !u!54 &6680092658690978310
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2870726228950804039}
+  serializedVersion: 5
+  m_Mass: 0.5
+  m_LinearDamping: 3
+  m_AngularDamping: 8
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 2
 --- !u!1 &6206454418809443316
 GameObject:
   m_ObjectHideFlags: 0

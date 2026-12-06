@@ -38,9 +38,9 @@ public abstract class JumpscareType
         return range;
     }
 
-    protected static bool TrySample(Vector3 desired, out Vector3 spot) // istenen noktaya en yakın yürünebilir zemini bulur
+    protected static bool TrySample(Vector3 desired, out Vector3 spot) // istenen noktaya en yakın yürünebilir zemini bulur (nokta kamera yüksekliğindedir, o yüzden arama yarıçapı kamera boyundan büyük olmalı)
     {
-        bool found = NavMesh.SamplePosition(desired, out NavMeshHit hit, 1.5f, NavMesh.AllAreas);
+        bool found = NavMesh.SamplePosition(desired, out NavMeshHit hit, 2.5f, NavMesh.AllAreas);
         spot = hit.position;
         return found;
     }
@@ -58,18 +58,54 @@ public abstract class JumpscareType
 }
 
 [Serializable]
+public class FrontJumpscare : JumpscareType
+{
+    [SerializeField] private float distance = 6f;
+    [SerializeField] private float minDistance = 3.5f;
+    [SerializeField] private float wallMargin = 0.8f;
+
+    public FrontJumpscare() : base(4f, 0.8f) // önünde belirir, 0.8 sn gözünün önünde durup üstüne atılır
+    {
+    }
+
+    public override bool TryFindSpot(Transform view, LayerMask blockers, out Vector3 spot) // oyuncunun baktığı yönde, duvara çarpmayan en uzak uygun noktaya
+    {
+        for (float tryDistance = distance; tryDistance >= minDistance; tryDistance -= 1f)
+        {
+            if (TryPlaceInFront(view, FlatForward(view), tryDistance, wallMargin, blockers, out spot))
+            {
+                return true;
+            }
+        }
+
+        spot = Vector3.zero;
+        return false;
+    }
+}
+
+[Serializable]
 public class BehindJumpscare : JumpscareType
 {
-    [SerializeField] private float distance = 1.6f;
-    [SerializeField] private float wallMargin = 0.5f;
+    [SerializeField] private float distance = 2f;
+    [SerializeField] private float minDistance = 1.2f;
+    [SerializeField] private float wallMargin = 0.2f;
 
     public BehindJumpscare() : base(6f, 0f) // arkada 6 sn bekler, dönünce anında atılır
     {
     }
 
-    public override bool TryFindSpot(Transform view, LayerMask blockers, out Vector3 spot) // oyuncunun tam arkasına, duvar yoksa
+    public override bool TryFindSpot(Transform view, LayerMask blockers, out Vector3 spot) // oyuncunun arkasına, duvar varsa daha yakına
     {
-        return TryPlaceInFront(view, -FlatForward(view), distance, wallMargin, blockers, out spot);
+        for (float tryDistance = distance; tryDistance >= minDistance; tryDistance -= 0.4f)
+        {
+            if (TryPlaceInFront(view, -FlatForward(view), tryDistance, wallMargin, blockers, out spot))
+            {
+                return true;
+            }
+        }
+
+        spot = Vector3.zero;
+        return false;
     }
 }
 

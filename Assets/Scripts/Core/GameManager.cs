@@ -6,56 +6,57 @@ using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
     public static event Action<bool> OnGameOver;
+    public static event Action OnRespawned;
 
     [SerializeField] private Health playerHealth;
+    [SerializeField] private Stamina stamina;
+    [SerializeField] private SanitySystem sanity;
+    [SerializeField] private Hands hands;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PlayerLook playerLook;
     [SerializeField] private GameObject deathScreen;
     [SerializeField] private GameObject winScreen;
-    [Tooltip("Hepsi dolunca oyun kazanılır.")]
-    [SerializeField] private SealSocket[] sockets;
     [SerializeField] private float restartDelay = 3f;
+    [Tooltip("Ölünce base'de doğarken akıl sağlığı bu değere yükselir.")]
+    [SerializeField] private float respawnSanity = 60f;
 
     private bool isOver;
+    private Vector3 spawnPosition;
+    private Quaternion spawnRotation;
 
-    private void Awake() // oyun başında ölüm ve kazanma ekranlarını gizler, zamanı ve sesi normale döndürür
+    private void Awake() // doğuş noktasını saklar, ölüm ve kazanma ekranlarını gizler, zamanı ve sesi normale döndürür
     {
+        spawnPosition = playerController.transform.position;
+        spawnRotation = playerController.transform.rotation;
         deathScreen.SetActive(false);
         winScreen.SetActive(false);
         SetWorldFrozen(false);
     }
 
-    private void OnEnable() // ölüm ve mühür event'lerine abone olur
+    private void OnEnable() // ölüm ve asansör inişi event'lerine abone olur
     {
         playerHealth.OnDied += HandlePlayerDied;
-        SealSocket.OnSealPlaced += HandleSealPlaced;
+        Elevator.OnDescended += HandleDescended;
     }
 
     private void OnDisable() // event aboneliklerini bırakır
     {
         playerHealth.OnDied -= HandlePlayerDied;
-        SealSocket.OnSealPlaced -= HandleSealPlaced;
+        Elevator.OnDescended -= HandleDescended;
     }
 
-    private void HandlePlayerDied() // oyuncu ölünce ölüm ekranıyla oyunu bitirir
+    private void HandlePlayerDied() // oyuncu ölünce elindekileri düşürüp ölüm ekranıyla oyunu bitirir
     {
+        hands.DropEverything();
         EndGame(deathScreen, false);
     }
 
-    private void HandleSealPlaced(SealSocket socket) // tüm yuvalar dolduysa kazanma ekranıyla oyunu bitirir
+    private void HandleDescended() // asansör inince kazanma ekranıyla oyunu bitirir
     {
-        foreach (SealSocket each in sockets)
-        {
-            if (!each.IsFilled)
-            {
-                return;
-            }
-        }
-
         EndGame(winScreen, true);
     }
 
-    private void EndGame(GameObject screen, bool won) // kontrolleri kapatır, dünyayı dondurur, ekranı açar, oyunun bittiğini bildirir, sahneyi yeniden başlatır
+    private void EndGame(GameObject screen, bool won) // kontrolleri kapatır, dünyayı dondurur, ekranı açar, oyunun bittiğini bildirir
     {
         if (isOver)
         {
@@ -69,7 +70,7 @@ public class GameManager : MonoBehaviour
         screen.SetActive(true);
         OnGameOver?.Invoke(won);
 
-        StartCoroutine(RestartAfterDelay());
+        StartCoroutine(FinishAfterDelay(won));
     }
 
     private void SetWorldFrozen(bool frozen) // zamanı durdurur (yaratıklar, efektler donar) ve tüm sesleri duraklatır; müzik kaynağı bundan etkilenmez
@@ -78,12 +79,31 @@ public class GameManager : MonoBehaviour
         AudioListener.pause = frozen;
     }
 
-    private IEnumerator RestartAfterDelay() // zaman durmuşken gerçek saniyelerle bekleyip sahneyi yeniden yükler
+    private IEnumerator FinishAfterDelay(bool won) // zaman durmuşken gerçek saniyelerle bekler; kazanınca sahne baştan, ölünce base'de doğma
     {
         yield return new WaitForSecondsRealtime(restartDelay);
         SetWorldFrozen(false);
 
-        int sceneIndex = SceneManager.GetActiveScene().buildIndex;
-        SceneManager.LoadScene(sceneIndex);
+        if (won)
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            yield break;
+        }
+
+        Respawn();
+    }
+
+    private void Respawn() // oyuncuyu canı ve enerjisiyle base'deki doğuş noktasına koyar; takılan mühürler ve çözülen bulmacalar kalır
+    {
+        deathScreen.SetActive(false);
+        playerHealth.Revive();
+        stamina.Refill();
+        sanity.Restore(respawnSanity);
+        playerController.Teleport(spawnPosition);
+        playerLook.Face(spawnRotation);
+        playerController.SetMovementEnabled(true);
+        playerLook.SetLookEnabled(true);
+        isOver = false;
+        OnRespawned?.Invoke();
     }
 }

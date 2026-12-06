@@ -5,7 +5,7 @@ using UnityEngine;
 public static class AudioSetup
 {
     private static readonly string[] AudioFolder = { "Assets/Audio" };
-    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace", "Whisper", "PhantomStep", "PhantomGrowl", "CreatureStep", "CreatureGrowl", "CreatureAttack", "CreatureAlert", "CreatureSniff", "GateMove", "PuzzleCorrect", "PuzzleWrong", "PuzzleSolved", "NightmareStart" };
+    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace", "Whisper", "PhantomStep", "PhantomGrowl", "CreatureStep", "CreatureGrowl", "CreatureAttack", "CreatureAlert", "CreatureSniff", "GateMove", "PuzzleCorrect", "PuzzleWrong", "PuzzleSolved", "NightmareStart", "ElevatorOpen", "ItemImpact", "ChalkDraw" };
     private const string CreaturePrefabPath = "Assets/Prefabs/Creature.prefab";
 
     public static void Run() // Assets/Audio altındaki sesleri dosya adının önekine göre ilgili alanlara bağlar
@@ -39,6 +39,10 @@ public static class AudioSetup
             FillArray(serialized, "puzzleSolved", clips, "PuzzleSolved");
             FillArray(serialized, "noteOpen", clips, "NoteOpen");
             FillArray(serialized, "nightmareStart", clips, "NightmareStart");
+            FillArray(serialized, "elevatorOpen", clips, "ElevatorOpen");
+            FillArray(serialized, "itemImpact", clips, "ItemImpact");
+            FillArray(serialized, "chalkDraw", clips, "ChalkDraw");
+            FillArray(serialized, "elevatorDescend", clips, "ElevatorDescend");
             FillArray(serialized, "skillReady", clips, "SkillReady");
             FillArray(serialized, "hideEnter", clips, "HideEnter");
             FillArray(serialized, "hideExit", clips, "HideExit");

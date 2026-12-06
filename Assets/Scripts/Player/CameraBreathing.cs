@@ -46,7 +46,7 @@ public class CameraBreathing : MonoBehaviour
         }
 
         float blend = blendSpeed * Time.deltaTime;
-        noise.AmplitudeGain = Mathf.Lerp(noise.AmplitudeGain, amplitude, blend);
+        noise.AmplitudeGain = Mathf.Lerp(noise.AmplitudeGain, amplitude * GameSettings.CameraEffects, blend);
         noise.FrequencyGain = Mathf.Lerp(noise.FrequencyGain, frequency, blend);
     }
 

@@ -28,6 +28,15 @@ public class CreatureSpawner : MonoBehaviour
     [Tooltip("Kâbus odasında doğan yaratıkların hızı.")]
     [SerializeField] private float siegeSpeed = 4.5f;
     [SerializeField] private float siegeSampleRadius = 3f;
+    [Header("Zorluk ilerlemesi (takılan her anı için)")]
+    [SerializeField] private float speedPerMemory = 0.4f;
+    [Range(0f, 0.3f)]
+    [SerializeField] private float intervalCutPerMemory = 0.12f;
+    [Tooltip("Bu kadar anıda bir, yaratık bulunan kademelere bir yaratık daha eklenir.")]
+    [SerializeField] private int memoriesPerExtraCreature = 2;
+    [Header("Final kovalamacası (asansör açılınca)")]
+    [SerializeField] private int finalChaseCount = 4;
+    [SerializeField] private float finalChaseGap = 1.5f;
     [Tooltip("Yüksekten alçağa sıralı olmalı. Akıl sağlığı minSanity'nin üstündeyse o kademe geçerlidir. Hız, oyuncunun yürüme hızından fazla olmalı.")]
     [SerializeField] private SpawnTier[] tiers;
 
@@ -39,6 +48,10 @@ public class CreatureSpawner : MonoBehaviour
     private IDamageable playerDamageable;
     private SpawnTier currentTier;
     private float blockedUntil;
+    private int memories;
+
+    private float TierSpeed => currentTier.speed + speedPerMemory * memories;
+    private int TierMaxCreatures => currentTier.maxCreatures > 0 ? currentTier.maxCreatures + memories / memoriesPerExtraCreature : 0;
 
     private void Awake() // havuzu kurar, oyuncunun can bileşenini alır
     {
@@ -51,6 +64,9 @@ public class CreatureSpawner : MonoBehaviour
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         Creature.OnKilled += HandleCreatureKilled;
+        SealSocket.OnSealPlaced += HandleSealPlaced;
+        Elevator.OnOpened += HandleElevatorOpened;
+        GameManager.OnRespawned += HandleRespawned;
         StartCoroutine(SpawnRoutine());
     }
 
@@ -58,6 +74,54 @@ public class CreatureSpawner : MonoBehaviour
     {
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
         Creature.OnKilled -= HandleCreatureKilled;
+        SealSocket.OnSealPlaced -= HandleSealPlaced;
+        Elevator.OnOpened -= HandleElevatorOpened;
+        GameManager.OnRespawned -= HandleRespawned;
+    }
+
+    private void HandleSealPlaced(SealSocket socket) // takılan her anı yaratıkları hızlandırır ve sıklaştırır
+    {
+        memories = SealSocket.CountFilled();
+
+        foreach (Creature creature in activeCreatures)
+        {
+            creature.SetSpeed(TierSpeed);
+        }
+    }
+
+    private void HandleElevatorOpened(Vector3 position) // asansör açılınca final kovalamacası başlar
+    {
+        StartCoroutine(FinalChaseRoutine());
+    }
+
+    private void HandleRespawned() // oyuncu base'de yeniden doğunca tüm yaratıklar dumanla kaybolur, kısa süre yenisi doğmaz
+    {
+        ClearCreatures();
+        blockedUntil = Time.time + killRespawnDelay;
+    }
+
+    public void ClearCreatures() // sahnedeki tüm yaratıkları dumanla havuza geri gönderir
+    {
+        foreach (Creature creature in activeCreatures)
+        {
+            Despawn(creature);
+        }
+
+        activeCreatures.Clear();
+        EndSiege();
+    }
+
+    private IEnumerator FinalChaseRoutine() // oyuncunun uzağında, onu doğrudan kovalayan yaratıklar peş peşe doğar
+    {
+        for (int i = 0; i < finalChaseCount; i++)
+        {
+            if (spawnPointFinder.TryFind(player.position, creaturePrefab.Agent.areaMask, out Vector3 point))
+            {
+                SpawnSiege(point)?.Hunt();
+            }
+
+            yield return new WaitForSeconds(finalChaseGap);
+        }
     }
 
     private void HandleCreatureKilled(Creature creature) // meşaleyle öldürülen yaratık dumanla kayboluyor
@@ -73,19 +137,20 @@ public class CreatureSpawner : MonoBehaviour
         }
     }
 
-    public void SpawnSiege(Vector3 point) // kâbus odasında akıl sağlığından bağımsız bir yaratık doğurur
+    public Creature SpawnSiege(Vector3 point) // akıl sağlığından bağımsız (kâbus odası, final) bir yaratık doğurur, doğamazsa null verir
     {
         if (!NavMesh.SamplePosition(point, out NavMeshHit hit, siegeSampleRadius, creaturePrefab.Agent.areaMask))
         {
-            return;
+            return null;
         }
 
         Vector3 toPlayer = player.position - hit.position;
         toPlayer.y = 0f;
         Creature creature = pool.Get(hit.position, Quaternion.LookRotation(toPlayer));
-        creature.Activate(player, playerDamageable, siegeSpeed);
+        creature.Activate(player, playerDamageable, siegeSpeed + speedPerMemory * memories);
         siegeCreatures.Add(creature);
         smokeEffect.Play(hit.position);
+        return creature;
     }
 
     public void EndSiege() // kâbus bitince oradaki yaratıkları dumanla kaybeder
@@ -105,7 +170,7 @@ public class CreatureSpawner : MonoBehaviour
 
         foreach (Creature creature in activeCreatures)
         {
-            creature.SetSpeed(currentTier.speed);
+            creature.SetSpeed(TierSpeed);
         }
 
         DespawnExcess();
@@ -128,14 +193,14 @@ public class CreatureSpawner : MonoBehaviour
     {
         while (true)
         {
-            bool canSpawnMore = activeCreatures.Count < currentTier.maxCreatures && Time.time >= blockedUntil;
+            bool canSpawnMore = activeCreatures.Count < TierMaxCreatures && Time.time >= blockedUntil;
 
             if (canSpawnMore && spawnPointFinder.TryFind(player.position, creaturePrefab.Agent.areaMask, out Vector3 point))
             {
                 Spawn(point);
             }
 
-            float wait = canSpawnMore ? currentTier.spawnInterval : idleCheckInterval;
+            float wait = canSpawnMore ? currentTier.spawnInterval * (1f - intervalCutPerMemory * memories) : idleCheckInterval;
             yield return new WaitForSeconds(wait);
         }
     }
@@ -147,14 +212,14 @@ public class CreatureSpawner : MonoBehaviour
 
         Creature creature = pool.Get(point, Quaternion.LookRotation(toPlayer));
 
-        creature.Activate(player, playerDamageable, currentTier.speed);
+        creature.Activate(player, playerDamageable, TierSpeed);
         activeCreatures.Add(creature);
         smokeEffect.Play(point);
     }
 
     private void DespawnExcess() // akıl sağlığı yükselince fazla yaratıkları dumanla havuza gönderir, yok oluşlarını bildirir
     {
-        while (activeCreatures.Count > currentTier.maxCreatures)
+        while (activeCreatures.Count > TierMaxCreatures)
         {
             int lastIndex = activeCreatures.Count - 1;
             Creature creature = activeCreatures[lastIndex];

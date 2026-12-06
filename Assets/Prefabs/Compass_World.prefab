@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 2567941080243156610}
   - component: {fileID: 4899682221394949012}
   - component: {fileID: 954623097353260216}
+  - component: {fileID: 526778887837293788}
   m_Layer: 0
   m_Name: Compass_World
   m_TagString: Untagged
@@ -163,6 +164,12 @@ MonoBehaviour:
   pickupFormat: '{0} - Pick up {1}'
   swapFormat: Hold {0} - Swap for {1}
   settleDistance: 3
+  physicsBody: {fileID: 526778887837293788}
+  impactSpeed: 1.5
+  noisePerSpeed: 3
+  maxNoiseRadius: 14
+  restSpeed: 0.25
+  maxFlightTime: 2.5
 --- !u!114 &4899682221394949012
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -203,6 +210,33 @@ MonoBehaviour:
   scaleEnd: 1.35
   hideAtZero: 0
   keepBottom: 1
+--- !u!54 &526778887837293788
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358023321485277958}
+  serializedVersion: 5
+  m_Mass: 0.5
+  m_LinearDamping: 3
+  m_AngularDamping: 8
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 2
 --- !u!1 &5505857707052988901
 GameObject:
   m_ObjectHideFlags: 0

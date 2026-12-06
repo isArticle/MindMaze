@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class WorldItem : MonoBehaviour, IInteractable
@@ -12,10 +13,20 @@ public class WorldItem : MonoBehaviour, IInteractable
     [Tooltip("Bırakılan eşyanın altında zemin en fazla bu kadar aşağıda aranır.")]
     [SerializeField] private float settleDistance = 3f;
 
+    [Header("Fizik (atılan eşya)")]
+    [SerializeField] private Rigidbody physicsBody;
+    [Tooltip("Bu hızdan sert çarpınca gürültü çıkar.")]
+    [SerializeField] private float impactSpeed = 1.5f;
+    [SerializeField] private float noisePerSpeed = 3f;
+    [SerializeField] private float maxNoiseRadius = 14f;
+    [SerializeField] private float restSpeed = 0.25f;
+    [SerializeField] private float maxFlightTime = 2.5f;
+
     private float durability;
     private Collider body;
 
     public static event Action<ItemData, Vector3> OnPickedUp;
+    public static event Action<Vector3> OnImpact;
 
     public ItemData Item => item;
 
@@ -23,6 +34,49 @@ public class WorldItem : MonoBehaviour, IInteractable
     {
         durability = item.MaxDurability;
         body = GetComponentInChildren<Collider>();
+    }
+
+    public void Toss(Vector3 velocity) // eşyayı fizikle fırlatır; durunca yine olduğu yerde kalır (alınabilir)
+    {
+        if (physicsBody == null)
+        {
+            return;
+        }
+
+        physicsBody.isKinematic = false;
+        physicsBody.linearVelocity = velocity;
+        StartCoroutine(WaitForRest());
+    }
+
+    private IEnumerator WaitForRest() // eşya neredeyse durana ya da süre dolana kadar bekleyip fiziği kapatır
+    {
+        float elapsed = 0f;
+
+        while (elapsed < maxFlightTime && (elapsed < 0.3f || physicsBody.linearVelocity.sqrMagnitude > restSpeed * restSpeed))
+        {
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        physicsBody.linearVelocity = Vector3.zero;
+        physicsBody.angularVelocity = Vector3.zero;
+        physicsBody.isKinematic = true;
+    }
+
+    private void OnCollisionEnter(Collision collision) // uçarken sert çarpınca yaratıkların duyacağı gürültü çıkarır
+    {
+        if (physicsBody == null || physicsBody.isKinematic)
+        {
+            return;
+        }
+
+        float speed = collision.relativeVelocity.magnitude;
+
+        if (speed >= impactSpeed)
+        {
+            NoiseEmitter.Emit(transform.position, Mathf.Min(speed * noisePerSpeed, maxNoiseRadius));
+            OnImpact?.Invoke(transform.position);
+        }
     }
 
     public void Settle() // bırakılan eşyayı altındaki zemine oturtur

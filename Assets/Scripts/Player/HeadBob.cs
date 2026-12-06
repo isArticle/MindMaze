@@ -108,9 +108,10 @@ public class HeadBob : MonoBehaviour
         float roll = Mathf.Lerp(walkRoll, runRoll, run) * jitter;
         float sine = Mathf.Sin(phase);
 
+        float effects = GameSettings.CameraEffects;
         Vector3 offset = new Vector3(width * sine, -height * sine * sine, 0f);
-        transform.localPosition = restPosition + offset * weight;
-        bobCamera.localRotation = Quaternion.Euler(lean, 0f, -roll * sine * weight);
+        transform.localPosition = restPosition + offset * weight * effects;
+        bobCamera.localRotation = Quaternion.Euler(lean * effects, 0f, -roll * sine * weight * effects);
     }
 
     private Vector3 HorizontalVelocity() // oyuncunun yerdeki yatay hızını verir, havadaysa sıfır

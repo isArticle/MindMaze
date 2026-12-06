@@ -37,6 +37,14 @@ public static class SceneOrganizer
         PuzzleSetup.Run(scene);
         NoteUiSetup.Run();
         DiegeticUiSetup.Run();
+        FinaleSetup.Run(scene);
+        MenuSetup.Run();
+        ChalkSetup.Run();
+        PhysicsSetup.Run();
+        WallTorchSetup.Run();
+        PresentationSetup.Run();
+        BaseDecorSetup.Run();
+        AudioEnvironmentSetup.Run();
         AssetHubSetup.Run(scene);
         OrganizeItems(scene);
         OrganizeObjectives(scene);

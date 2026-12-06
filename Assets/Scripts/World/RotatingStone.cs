@@ -51,6 +51,13 @@ public class RotatingStone : MonoBehaviour, IInteractable
         OnTurned?.Invoke(this);
     }
 
+    public void SetIndex(int index) // taşı doğrudan istenen simgeye getirir (test modu)
+    {
+        current = index;
+        label.text = symbols[current];
+        rotor.localRotation = Quaternion.Euler(0f, 90f * current, 0f);
+    }
+
     public void Lock() // bulmaca çözülünce taş kilitlenir
     {
         isLocked = true;

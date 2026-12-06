@@ -28,6 +28,16 @@ public class TorchSequencePuzzle : RoomPuzzle
         return nextIndex >= order.Length;
     }
 
+    protected override void ApplySolution() // tüm mangalları yakar
+    {
+        foreach (PuzzleBrazier brazier in order)
+        {
+            brazier.Ignite();
+        }
+
+        nextIndex = order.Length;
+    }
+
     private void HandleTouched(PuzzleBrazier brazier) // sıradaki mangal yakılırsa ilerler, yanlış mangal hepsini söndürür
     {
         if (IsSolved)

@@ -7,6 +7,7 @@ public class Health : MonoBehaviour, IDamageable
 
     private float current;
     private bool isDead;
+    private bool isInvincible;
 
     public event Action<float, float> OnHealthChanged;
     public event Action<float> OnDamaged;
@@ -22,9 +23,14 @@ public class Health : MonoBehaviour, IDamageable
         OnHealthChanged?.Invoke(current, max);
     }
 
+    public void SetInvincible(bool value) // ölümsüzlüğü açıp kapatır (sunum modu)
+    {
+        isInvincible = value;
+    }
+
     public void TakeDamage(float amount) // hasar alır, can biterse ölümü bildirir
     {
-        if (isDead || amount <= 0f)
+        if (isDead || isInvincible || amount <= 0f)
         {
             return;
         }
@@ -38,6 +44,13 @@ public class Health : MonoBehaviour, IDamageable
             isDead = true;
             OnDied?.Invoke();
         }
+    }
+
+    public void Revive() // ölümden sonra canı tamamen doldurup oyuncuyu yeniden canlandırır
+    {
+        isDead = false;
+        current = max;
+        OnHealthChanged?.Invoke(current, max);
     }
 
     public void Heal(float amount) // canı artırır

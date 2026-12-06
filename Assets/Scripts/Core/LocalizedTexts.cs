@@ -4,6 +4,21 @@ public static class LocalizedTexts
 {
     public static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
     {
+        { "menu_title", new[] { "Alex's sketchbook", "Alex'in eskiz defteri" } },
+        { "menu_mouse", new[] { "Mouse", "Fare" } },
+        { "menu_volume", new[] { "Volume", "Ses" } },
+        { "menu_brightness", new[] { "Brightness", "Parlaklık" } },
+        { "menu_camera", new[] { "Camera motion", "Kamera hareketi" } },
+        { "menu_language", new[] { "Language: English", "Dil: Türkçe" } },
+        { "menu_classic", new[] { "Classic HUD", "Klasik arayüz" } },
+        { "menu_on", new[] { "on", "açık" } },
+        { "menu_off", new[] { "off", "kapalı" } },
+        { "menu_resume", new[] { "Close the book", "Defteri kapat" } },
+        { "menu_main", new[] { "Main menu", "Ana menüye dön" } },
+        { "menu_quit", new[] { "Quit", "Çık" } },
+        { "menu_best", new[] { "Best", "En iyi" } },
+        { "menu_new_best", new[] { "New best time", "Yeni en iyi süre" } },
+        { "win_line", new[] { "You came.", "Geldin." } },
         { "chalk_left", new[] {
             "WASD - walk.  Shift - run.  G - drop.\nQ - left hand.  E - right hand.\nHold the key to swap or place.",
             "WASD - yürü.  Shift - koş.  G - bırak.\nQ - sol el.  E - sağ el.\nDeğiştirmek ya da koymak için tuşu basılı tut." } },

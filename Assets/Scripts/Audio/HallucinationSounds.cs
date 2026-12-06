@@ -22,12 +22,19 @@ public class HallucinationSounds : MonoBehaviour
     private void OnEnable() // akıl sağlığı event'ine abone olur, sahte ses döngüsünü başlatır
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
+        PhantomCreature.OnAmbushStarted += HandleAmbushStarted;
         StartCoroutine(HallucinationRoutine());
     }
 
     private void OnDisable() // event aboneliğini bırakır
     {
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
+        PhantomCreature.OnAmbushStarted -= HandleAmbushStarted;
+    }
+
+    private void HandleAmbushStarted(Vector3 position) // jumpscare hayaleti belirirken fısıltısı onun olduğu yerden 3D gelir (arkadaysa dönme ipucu olur)
+    {
+        whispers.PlayAt(position);
     }
 
     private void HandleSanityChanged(float current, float max) // akıl sağlığı eşiğin altına indikçe halüsinasyon şiddeti artar

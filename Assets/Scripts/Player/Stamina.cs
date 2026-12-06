@@ -26,6 +26,13 @@ public class Stamina : MonoBehaviour
         OnStaminaChanged?.Invoke(current, max);
     }
 
+    public void Refill() // enerjiyi doldurup tükenmişliği kaldırır (yeniden doğma)
+    {
+        current = max;
+        isExhausted = false;
+        OnStaminaChanged?.Invoke(current, max);
+    }
+
     public void SetSprinting(bool sprinting) // oyuncunun koşup koşmadığını kaydeder
     {
         isSprinting = sprinting;

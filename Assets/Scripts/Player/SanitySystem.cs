@@ -48,6 +48,12 @@ public class SanitySystem : MonoBehaviour
         OnSanityChanged?.Invoke(current, max);
     }
 
+    public void SetCurrent(float value) // akıl sağlığını doğrudan ayarlar (sunum modu)
+    {
+        current = Mathf.Clamp(value, 0f, ceiling);
+        OnSanityChanged?.Invoke(current, max);
+    }
+
     public void Restore(float amount) // akıl sağlığını tavanı aşmadan artırıp bildirir (hap)
     {
         current = Mathf.Min(current + amount, ceiling);

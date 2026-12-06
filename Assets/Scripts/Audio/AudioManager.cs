@@ -40,6 +40,10 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private SoundGroup creatureDeath = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup creatureVanish = new SoundGroup(0.8f, 0.05f);
     [SerializeField] private SoundGroup gateMove = new SoundGroup(1f, 0.05f);
+    [SerializeField] private SoundGroup itemImpact = new SoundGroup(0.8f, 0.1f);
+    [SerializeField] private SoundGroup chalkDraw = new SoundGroup(0.6f, 0.1f);
+    [SerializeField] private SoundGroup elevatorOpen = new SoundGroup(1f, 0f);
+    [SerializeField] private SoundGroup elevatorDescend = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup nightmareStart = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup puzzleCorrect = new SoundGroup(0.9f, 0.03f);
     [SerializeField] private SoundGroup puzzleWrong = new SoundGroup(0.9f, 0.03f);
@@ -87,6 +91,11 @@ public class AudioManager : MonoBehaviour
         MazeGate.OnMoved += HandleGateMoved;
         RoomPuzzle.OnProgress += HandlePuzzleProgress;
         NightmareRoom.OnStarted += HandleNightmareStarted;
+        Elevator.OnOpened += HandleElevatorOpened;
+        WorldItem.OnImpact += HandleItemImpact;
+        ChalkUse.OnDrawn += HandleChalkDrawn;
+        Elevator.OnDescentStarted += HandleElevatorDescent;
+        GameManager.OnRespawned += HandleRespawned;
         Note.OnRead += HandleNoteRead;
         RoomPuzzle.OnMistake += HandlePuzzleMistake;
         RoomPuzzle.OnSolved += HandlePuzzleSolved;
@@ -119,6 +128,11 @@ public class AudioManager : MonoBehaviour
         MazeGate.OnMoved -= HandleGateMoved;
         RoomPuzzle.OnProgress -= HandlePuzzleProgress;
         NightmareRoom.OnStarted -= HandleNightmareStarted;
+        Elevator.OnOpened -= HandleElevatorOpened;
+        WorldItem.OnImpact -= HandleItemImpact;
+        ChalkUse.OnDrawn -= HandleChalkDrawn;
+        Elevator.OnDescentStarted -= HandleElevatorDescent;
+        GameManager.OnRespawned -= HandleRespawned;
         Note.OnRead -= HandleNoteRead;
         RoomPuzzle.OnMistake -= HandlePuzzleMistake;
         RoomPuzzle.OnSolved -= HandlePuzzleSolved;
@@ -239,6 +253,31 @@ public class AudioManager : MonoBehaviour
     private void HandleGateMoved(Vector3 position) // kayan duvar hareket edince sesini yerinde 3D çalar
     {
         gateMove.PlayAt(position);
+    }
+
+    private void HandleItemImpact(Vector3 position) // atılan eşya sert çarpınca sesi yerinde 3D çalar
+    {
+        itemImpact.PlayAt(position);
+    }
+
+    private void HandleChalkDrawn(Vector3 position) // tebeşir çizilince sesi yerinde 3D çalar
+    {
+        chalkDraw.PlayAt(position);
+    }
+
+    private void HandleElevatorOpened(Vector3 position) // asansör açılınca sesi yerinde 3D çalar
+    {
+        elevatorOpen.PlayAt(position);
+    }
+
+    private void HandleElevatorDescent() // iniş başlayınca iniş sesini çalar
+    {
+        elevatorDescend.Play(effectsSource);
+    }
+
+    private void HandleRespawned() // yeniden doğunca ölüm müziği durur
+    {
+        stingSource.Stop();
     }
 
     private void HandleNightmareStarted(Vector3 position) // kâbus başlayınca sesi odada 3D çalar

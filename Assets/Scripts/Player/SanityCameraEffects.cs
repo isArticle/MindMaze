@@ -58,7 +58,8 @@ public class SanityCameraEffects : MonoBehaviour
         pulsePhase += Mathf.Lerp(calmBeatsPerSecond, panicBeatsPerSecond, pulse) * Time.deltaTime * Mathf.PI * 2f;
         float beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(pulsePhase)), 4f);
 
-        ApplyLens(slowTilt + shake, baseFov - beat * maxPulseFov * pulse);
+        float effects = GameSettings.CameraEffects;
+        ApplyLens((slowTilt + shake) * effects, baseFov - beat * maxPulseFov * pulse * effects);
     }
 
     private float Strength(float startSanity) // akıl sağlığı eşiğin altına indikçe 0'dan 1'e çıkan efekt gücü
