@@ -28,7 +28,13 @@ public static class SceneOrganizer
         AtmosphereSetup.Run(scene);
         CreatureNavSetup.Run(scene);
         HallucinationSetup.Run();
+        CreatureAISetup.Run();
+        CreatureGaitSetup.Run();
+        HidingSetup.Run();
+        TorchSetup.Run();
+        SkillUiSetup.Run();
         BalanceSetup.Run();
+        AssetHubSetup.Run(scene);
         OrganizeItems(scene);
         OrganizeObjectives(scene);
         OrganizeUI(scene);
@@ -41,7 +47,7 @@ public static class SceneOrganizer
 
     private static void OrganizeAudio(Scene scene, GameObject player) // AudioManager'ın kaynaklarını Ambience/Heartbeat/Effects alt objelerine taşır, SoundEffects objesini siler
     {
-        AudioManager manager = Object.FindFirstObjectByType<AudioManager>();
+        AudioManager manager = Object.FindAnyObjectByType<AudioManager>();
 
         if (manager == null || manager.transform.Find("Heartbeat") != null)
         {
@@ -135,7 +141,7 @@ public static class SceneOrganizer
         }
 
         Transform wallTorches = GetOrCreateChild(environment.transform, "WallTorches");
-        foreach (WallTorch torch in Object.FindObjectsByType<WallTorch>(FindObjectsSortMode.None))
+        foreach (WallTorch torch in Object.FindObjectsByType<WallTorch>())
         {
             Undo.SetTransformParent(torch.transform, wallTorches, "Group Wall Torches");
         }
@@ -156,7 +162,7 @@ public static class SceneOrganizer
     {
         Transform objectives = GetOrCreateRoot(scene, "Objectives").transform;
 
-        foreach (SealSocket socket in Object.FindObjectsByType<SealSocket>(FindObjectsSortMode.None))
+        foreach (SealSocket socket in Object.FindObjectsByType<SealSocket>())
         {
             Undo.SetTransformParent(socket.transform, objectives, "Move Socket");
         }
@@ -175,7 +181,7 @@ public static class SceneOrganizer
 
     private static void MoveItems(string prefix, Transform group) // adı bu önekle başlayan yerdeki eşyaları gruba taşır
     {
-        foreach (WorldItem item in Object.FindObjectsByType<WorldItem>(FindObjectsSortMode.None))
+        foreach (WorldItem item in Object.FindObjectsByType<WorldItem>())
         {
             if (item.name.StartsWith(prefix))
             {
@@ -212,7 +218,7 @@ public static class SceneOrganizer
 
     private static GameObject FindChildAnywhere(Scene scene, string name) // sahnenin her yerinde bu adlı objeyi bulur
     {
-        foreach (Transform each in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        foreach (Transform each in Object.FindObjectsByType<Transform>())
         {
             if (each.name == name && each.gameObject.scene == scene)
             {

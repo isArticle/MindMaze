@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class TorchSkill : MonoBehaviour
 {
     public static event Action<Hand> OnSkillUsed;
+    public static event Action<Hand, float> OnReadinessChanged;
 
     [SerializeField] private Hands hands;
     [SerializeField] private ItemData torchItem;
@@ -12,27 +13,39 @@ public class TorchSkill : MonoBehaviour
     [SerializeField] private InputActionReference rightHandAction;
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private float range = 4f;
+    [Tooltip("Yaratığın içindeyken ışın onu görmez; kameranın bu kadar yakınındaki yaratık da vurulur.")]
+    [SerializeField] private float insideRadius = 0.3f;
     [SerializeField] private float durabilityCost = 20f;
     [Tooltip("Her elin bekleme süresi ayrı sayılır.")]
     [SerializeField] private float cooldown = 10f;
     [SerializeField] private LayerMask hitMask = ~0;
 
     private readonly float[] readyTimes = new float[2];
+    private readonly float[] shownReadiness = { -1f, -1f };
+    private bool isHidden;
+    private bool isGameOver;
 
-    private void OnEnable() // sol ve sağ tık tuşlarını açar
+    private void OnEnable() // sol ve sağ tık tuşlarını açar, saklanmayı dinler
     {
         leftHandAction.action.Enable();
         rightHandAction.action.Enable();
+        PlayerHiding.OnHidingChanged += HandleHidingChanged;
+        GameManager.OnGameOver += HandleGameOver;
     }
 
-    private void OnDisable() // sol ve sağ tık tuşlarını kapatır
+    private void OnDisable() // sol ve sağ tık tuşlarını kapatır, aboneliği bırakır
     {
         leftHandAction.action.Disable();
         rightHandAction.action.Disable();
+        PlayerHiding.OnHidingChanged -= HandleHidingChanged;
+        GameManager.OnGameOver -= HandleGameOver;
     }
 
-    private void Update() // sol tık sol eldeki, sağ tık sağ eldeki meşaleyi kullanır
+    private void Update() // göstergeyi bildirir; sol tık sol eldeki, sağ tık sağ eldeki meşaleyi kullanır
     {
+        ReportReadiness(Hand.Left);
+        ReportReadiness(Hand.Right);
+
         if (leftHandAction.action.WasPressedThisFrame())
         {
             TryUse(Hand.Left);
@@ -47,9 +60,8 @@ public class TorchSkill : MonoBehaviour
     private void TryUse(Hand hand) // o elin beklemesi bittiyse ve elde yanan meşale varsa yeteneği kullanır
     {
         bool onCooldown = Time.time < readyTimes[(int)hand];
-        bool holdsTorch = hands.Get(hand) == torchItem;
 
-        if (onCooldown || !holdsTorch || hands.GetDurability(hand) <= 0f)
+        if (isGameOver || isHidden || onCooldown || !HoldsLitTorch(hand))
         {
             return;
         }
@@ -60,20 +72,76 @@ public class TorchSkill : MonoBehaviour
         HitCreature();
     }
 
-    private void HitCreature() // kameradan raycast atar, bakılan yaratığı öldürür
+    private bool HoldsLitTorch(Hand hand) // o elde yanabilen bir meşale var mı
     {
-        Ray ray = new Ray(cameraTransform.position, cameraTransform.forward);
+        return hands.Get(hand) == torchItem && hands.GetDurability(hand) > 0f;
+    }
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
+    private void ReportReadiness(Hand hand) // o elin yeteneğinin dolma oranını değişince bildirir; kullanılamıyorsa -1
+    {
+        float readiness = -1f;
+
+        if (!isGameOver && !isHidden && HoldsLitTorch(hand))
         {
-            return;
+            readiness = Mathf.Clamp01(1f - (readyTimes[(int)hand] - Time.time) / cooldown);
         }
 
-        Creature creature = hit.collider.GetComponentInParent<Creature>();
+        if (readiness != shownReadiness[(int)hand])
+        {
+            shownReadiness[(int)hand] = readiness;
+            OnReadinessChanged?.Invoke(hand, readiness);
+        }
+    }
+
+    private void HandleGameOver(bool won) // oyun bitince meşale savrulamaz
+    {
+        isGameOver = true;
+    }
+
+    private void HandleHidingChanged(HidingSpot spot) // dolabın içindeyken meşale savrulamaz
+    {
+        isHidden = spot != null;
+    }
+
+    private void HitCreature() // iç içe olunan, yoksa bakılan yaratığı öldürür
+    {
+        Creature creature = FindOverlapping();
+
+        if (creature == null)
+        {
+            creature = FindAhead();
+        }
 
         if (creature != null)
         {
             creature.Kill();
         }
+    }
+
+    private Creature FindOverlapping() // kameranın dibindeki (içinden geçilen) yaratığı verir
+    {
+        foreach (Collider each in Physics.OverlapSphere(cameraTransform.position, insideRadius, hitMask, QueryTriggerInteraction.Ignore))
+        {
+            Creature creature = each.GetComponentInParent<Creature>();
+
+            if (creature != null)
+            {
+                return creature;
+            }
+        }
+
+        return null;
+    }
+
+    private Creature FindAhead() // kameradan raycast ile bakılan yaratığı verir
+    {
+        Ray ray = new Ray(cameraTransform.position, cameraTransform.forward);
+
+        if (!Physics.Raycast(ray, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
+        {
+            return null;
+        }
+
+        return hit.collider.GetComponentInParent<Creature>();
     }
 }

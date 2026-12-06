@@ -29,6 +29,13 @@ public class PlayerLook : MonoBehaviour
         lookEnabled = enabled;
     }
 
+    public void Face(Quaternion rotation) // gövdeyi verilen yöne çevirir, bakışı düzler
+    {
+        transform.rotation = Quaternion.Euler(0f, rotation.eulerAngles.y, 0f);
+        pitch = 0f;
+        cameraPivot.localRotation = Quaternion.identity;
+    }
+
     private void Update() // fareyle gövdeyi ve kamerayı döndürür
     {
         if (!lookEnabled)

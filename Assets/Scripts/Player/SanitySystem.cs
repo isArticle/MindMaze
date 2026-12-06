@@ -11,6 +11,9 @@ public class SanitySystem : MonoBehaviour
     [SerializeField] private float regenInLight = 5f;
     [SerializeField] private float drainPerSecond = 1.5f;
     [SerializeField] private float jumpscareLoss = 5f;
+    [SerializeField] private Hands hands;
+    [Tooltip("Elde mühür varken ışıksız yerdeki düşüş bu kadar katına çıkar.")]
+    [SerializeField] private float sealDrainMultiplier = 2f;
 
     private float current;
     private float ceiling;
@@ -88,6 +91,16 @@ public class SanitySystem : MonoBehaviour
             return 0f;
         }
 
-        return -drainPerSecond;
+        return -drainPerSecond * DrainMultiplier();
+    }
+
+    private float DrainMultiplier() // elde mühür varsa düşüş katlanır
+    {
+        return HoldsSeal() ? sealDrainMultiplier : 1f;
+    }
+
+    private bool HoldsSeal() // iki elden birinde mühür var mı
+    {
+        return hands != null && (hands.Get(Hand.Left) is SealData || hands.Get(Hand.Right) is SealData);
     }
 }

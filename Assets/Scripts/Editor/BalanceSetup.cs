@@ -5,14 +5,15 @@ public static class BalanceSetup
 {
     private const string CompassHeldPath = "Assets/Prefabs/Compass_Held.prefab";
     private const string PhantomPath = "Assets/Prefabs/Phantom.prefab";
+    private const string TorchHeldPath = "Assets/Prefabs/Torch_Held.prefab";
 
     public static void Run() // akıl sağlığı aşamalarına göre (100-70 normal, 70-40 halüsinasyon, 40-0 tehlike) tüm değerleri yazar
     {
         ApplyCreatureTiers();
         Apply<HallucinationSounds>(("startSanity", 70f), ("calmInterval", 18f), ("panicInterval", 6f));
         Apply<PhantomSpawner>(
-            ("stopSanity", 40f), ("startSanity", 85f), ("glimpseStopSanity", 70f), ("minGlimpseInterval", 15f), ("maxGlimpseInterval", 25f),
-            ("jumpscareStartSanity", 70f), ("minJumpscareCooldown", 60f), ("maxJumpscareCooldown", 90f),
+            ("stopSanity", 40f), ("startSanity", 85f), ("glimpseStopSanity", 70f), ("minGlimpseInterval", 6f), ("maxGlimpseInterval", 10f),
+            ("jumpscareStartSanity", 70f), ("minJumpscareCooldown", 25f), ("maxJumpscareCooldown", 40f),
             ("minDistance", 4f), ("maxDistance", 14f), ("minSideAngle", 10f), ("maxSideAngle", 25f));
         ApplyToPrefab<PhantomCreature>(PhantomPath, ("lookAngle", 7f), ("lifetime", 2.5f), ("heightOffset", 1f));
         Apply<SanityCameraEffects>(
@@ -20,13 +21,30 @@ public static class BalanceSetup
             ("tremorStartSanity", 40f), ("maxTremor", 0.3f),
             ("pulseStartSanity", 25f), ("maxPulseFov", 2.5f));
         Apply<AudioManager>(("heartbeatStartSanity", 85f));
-        Apply<SanitySystem>(("jumpscareLoss", 5f));
+        Apply<SanitySystem>(("drainPerSecond", 1f), ("jumpscareLoss", 5f), ("sealDrainMultiplier", 2f));
+        WireSanityHands();
+        ApplyToPrefab<Torch>(TorchHeldPath, ("radius", 2.5f));
         ApplyToPrefab<Compass>(CompassHeldPath, ("jitterBelow", 0.6f), ("maxJitter", 25f), ("confuseBelow", 0.15f));
+    }
+
+    private static void WireSanityHands() // SanitySystem'in eller referansını oyuncunun Hands bileşenine bağlar
+    {
+        SanitySystem sanity = Object.FindAnyObjectByType<SanitySystem>();
+        Hands hands = Object.FindAnyObjectByType<Hands>();
+
+        if (sanity == null || hands == null)
+        {
+            return;
+        }
+
+        SerializedObject serialized = new SerializedObject(sanity);
+        serialized.FindProperty("hands").objectReferenceValue = hands;
+        serialized.ApplyModifiedProperties();
     }
 
     private static void ApplyCreatureTiers() // gerçek yaratıklar ancak 40'ın altında doğar; hızlar yürümeden (3.5) fazla
     {
-        CreatureSpawner spawner = Object.FindFirstObjectByType<CreatureSpawner>();
+        CreatureSpawner spawner = Object.FindAnyObjectByType<CreatureSpawner>();
 
         if (spawner == null)
         {
@@ -67,7 +85,7 @@ public static class BalanceSetup
 
     private static void Apply<T>(params (string field, float value)[] values) where T : Component // sahnedeki bileşene sayısal değerleri yazar
     {
-        T component = Object.FindFirstObjectByType<T>();
+        T component = Object.FindAnyObjectByType<T>();
 
         if (component != null)
         {

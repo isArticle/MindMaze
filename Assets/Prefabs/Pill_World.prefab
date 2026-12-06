@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1057703381085542651}
   - component: {fileID: 7735147534263694325}
   - component: {fileID: 5365168168091251504}
+  - component: {fileID: 6384105873851057552}
   m_Layer: 0
   m_Name: Pill_World
   m_TagString: Untagged
@@ -129,4 +130,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   item: {fileID: 11400000, guid: f45541ded517bce4eb05c1cd0b0a0cd5, type: 2}
   pickupFormat: '{0} - Pick up {1}'
-  handsFullPrompt: Hands full (G to drop)
+  swapFormat: Hold {0} - Swap for {1}
+--- !u!114 &6384105873851057552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2785371347834349188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
+  model: {fileID: 0}
+  autoFit: 1
+  scale: 1
+  offset: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  greyboxRenderers:
+  - {fileID: 1057703381085542651}
+  modelInstance: {fileID: 0}

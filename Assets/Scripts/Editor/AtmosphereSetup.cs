@@ -20,7 +20,7 @@ public static class AtmosphereSetup
 
     private static void LimitHandLightToHands() // el ışığı sadece Hands rendering layer'ındaki objeleri aydınlatır (URP bunu UniversalAdditionalLightData'dan okur), duvarları etkilemez
     {
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
         Transform handLight = player != null ? player.transform.Find("CameraPivot/HandLight") : null;
 
         if (handLight == null)
@@ -71,7 +71,7 @@ public static class AtmosphereSetup
 
     private static void CreateHandLight() // kamera pivotuna sadece elleri aydınlatan kısa menzilli, gölgesiz ışık ekler
     {
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
         Transform pivot = player != null ? player.transform.Find("CameraPivot") : null;
 
         if (pivot == null || pivot.Find("HandLight") != null)

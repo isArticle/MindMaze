@@ -19,6 +19,12 @@ public class HUD : MonoBehaviour
     [SerializeField] private TMP_Text promptLabel;
     [SerializeField] private Image holdCircle;
 
+    [Header("Meşale yeteneği göstergesi")]
+    [SerializeField] private Image leftSkillIcon;
+    [SerializeField] private Image rightSkillIcon;
+    [SerializeField] private Color skillReadyColor = new Color(1f, 0.6f, 0.15f, 0.9f);
+    [SerializeField] private Color skillChargingColor = new Color(1f, 1f, 1f, 0.3f);
+
     [Header("Hasar flaşı")]
     [SerializeField] private Image damageFlash;
     [SerializeField] private float flashAlpha = 0.4f;
@@ -40,6 +46,8 @@ public class HUD : MonoBehaviour
         ShowPrompt(string.Empty);
         ShowHoldProgress(0f);
         SetFlashAlpha(0f);
+        ShowSkillReadiness(Hand.Left, -1f);
+        ShowSkillReadiness(Hand.Right, -1f);
     }
 
     private void OnEnable() // can, enerji, akıl sağlığı ve etkileşim event'lerine abone olur
@@ -52,6 +60,7 @@ public class HUD : MonoBehaviour
         PlayerInteractor.OnPromptChanged += ShowPrompt;
         PlayerInteractor.OnHoldProgressChanged += ShowHoldProgress;
         PillUse.OnHoldProgressChanged += ShowHoldProgress;
+        TorchSkill.OnReadinessChanged += ShowSkillReadiness;
     }
 
     private void OnDisable() // event aboneliklerini bırakır
@@ -64,6 +73,7 @@ public class HUD : MonoBehaviour
         PlayerInteractor.OnPromptChanged -= ShowPrompt;
         PlayerInteractor.OnHoldProgressChanged -= ShowHoldProgress;
         PillUse.OnHoldProgressChanged -= ShowHoldProgress;
+        TorchSkill.OnReadinessChanged -= ShowSkillReadiness;
     }
 
     private void HandleHealthChanged(float current, float max) // can barı görüntüsü buradan değişiyor
@@ -126,6 +136,20 @@ public class HUD : MonoBehaviour
             float darkness = 1f - current / max;
             vignette.intensity.Override(Mathf.Lerp(minVignette, maxVignette, darkness));
         }
+    }
+
+    private void ShowSkillReadiness(Hand hand, float readiness) // meşale yeteneği göstergesi buradan doluyor, hazır olunca renk değiştiriyor
+    {
+        Image icon = hand == Hand.Left ? leftSkillIcon : rightSkillIcon;
+
+        if (icon == null)
+        {
+            return;
+        }
+
+        icon.enabled = readiness >= 0f;
+        icon.fillAmount = readiness;
+        icon.color = readiness >= 1f ? skillReadyColor : skillChargingColor;
     }
 
     private void ShowPrompt(string text) // ortadaki etkileşim yazısı buradan değişiyor

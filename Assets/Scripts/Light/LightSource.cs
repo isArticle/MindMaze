@@ -8,6 +8,10 @@ public abstract class LightSource : MonoBehaviour, ILightSource
     [SerializeField] private float radius = 10f;
     [SerializeField] private Light lightComponent;
     [SerializeField] private ParticleSystem flameEffect;
+    [Tooltip("Işıkla nokta arasında duvar olup olmadığı bu yükseklikte bakılır.")]
+    [SerializeField] private float wallCheckHeight = 1.2f;
+
+    private static readonly RaycastHit[] wallHits = new RaycastHit[16];
 
     private bool isLit;
 
@@ -16,6 +20,7 @@ public abstract class LightSource : MonoBehaviour, ILightSource
     public Vector3 Position => transform.position;
     public virtual bool RestoresSanity => true;
     protected Light LightComponent => lightComponent;
+    protected virtual Vector3 WallCheckOrigin => Position;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() // Play'e girerken yanan ışık listesini temizler
@@ -48,10 +53,41 @@ public abstract class LightSource : MonoBehaviour, ILightSource
         return false;
     }
 
-    private bool Contains(Vector3 point) // nokta bu ışığın yarıçapında mı
+    private bool Contains(Vector3 point) // nokta bu ışığın yarıçapında ve arada duvar yok mu
     {
         float sqrDistance = (point - Position).sqrMagnitude;
-        return sqrDistance <= radius * radius;
+        return sqrDistance <= radius * radius && !IsWallBetween(point);
+    }
+
+    private bool IsWallBetween(Vector3 point) // ışıkla nokta arasında duvar ya da kapalı kayan duvar var mı
+    {
+        Vector3 origin = WallCheckOrigin;
+        origin.y = wallCheckHeight;
+        point.y = wallCheckHeight;
+        Vector3 toPoint = point - origin;
+
+        if (toPoint == Vector3.zero)
+        {
+            return false;
+        }
+
+        int count = Physics.RaycastNonAlloc(origin, toPoint.normalized, wallHits, toPoint.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < count; i++)
+        {
+            if (IsWall(wallHits[i].collider))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsWall(Collider surface) // oyuncu, yaratık ve etkileşilebilen objeler ışığı kesmez
+    {
+        bool isActor = surface.GetComponentInParent<CharacterController>() != null || surface.GetComponentInParent<Creature>() != null;
+        return !isActor && surface.GetComponentInParent<IInteractable>() == null;
     }
 
     protected abstract bool ShouldBeLit(); // ışığın ne zaman yanacağına alt sınıf karar verir

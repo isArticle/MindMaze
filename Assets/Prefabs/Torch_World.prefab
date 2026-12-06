@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1676666094633948735}
   - component: {fileID: 5458277744993703129}
   - component: {fileID: 2991571620237537640}
+  - component: {fileID: 820742081594643766}
   m_Layer: 0
   m_Name: Torch_World
   m_TagString: Untagged
@@ -129,4 +130,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   item: {fileID: 11400000, guid: 22aea5bdb7d9c7c41be8bd9f48277fda, type: 2}
   pickupFormat: '{0} - Pick up {1}'
-  handsFullPrompt: Hands full (G to drop)
+  swapFormat: Hold {0} - Swap for {1}
+--- !u!114 &820742081594643766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1514234359187583331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
+  model: {fileID: 0}
+  autoFit: 1
+  scale: 1
+  offset: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  greyboxRenderers:
+  - {fileID: 1676666094633948735}
+  modelInstance: {fileID: 0}

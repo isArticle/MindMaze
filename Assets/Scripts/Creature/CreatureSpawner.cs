@@ -22,6 +22,8 @@ public class CreatureSpawner : MonoBehaviour
     [SerializeField] private ParticleEffectPool smokeEffect;
     [SerializeField] private int poolSize = 5;
     [SerializeField] private float idleCheckInterval = 1f;
+    [Tooltip("Meşaleyle öldürmeden sonra bu kadar saniye yeni yaratık doğmaz.")]
+    [SerializeField] private float killRespawnDelay = 20f;
     [Tooltip("Yüksekten alçağa sıralı olmalı. Akıl sağlığı minSanity'nin üstündeyse o kademe geçerlidir. Hız, oyuncunun yürüme hızından fazla olmalı.")]
     [SerializeField] private SpawnTier[] tiers;
 
@@ -31,6 +33,7 @@ public class CreatureSpawner : MonoBehaviour
     private ObjectPool<Creature> pool;
     private IDamageable playerDamageable;
     private SpawnTier currentTier;
+    private float blockedUntil;
 
     private void Awake() // havuzu kurar, oyuncunun can bileşenini alır
     {
@@ -56,6 +59,7 @@ public class CreatureSpawner : MonoBehaviour
     {
         if (activeCreatures.Remove(creature))
         {
+            blockedUntil = Time.time + killRespawnDelay;
             Despawn(creature);
         }
     }
@@ -89,7 +93,7 @@ public class CreatureSpawner : MonoBehaviour
     {
         while (true)
         {
-            bool canSpawnMore = activeCreatures.Count < currentTier.maxCreatures;
+            bool canSpawnMore = activeCreatures.Count < currentTier.maxCreatures && Time.time >= blockedUntil;
 
             if (canSpawnMore && spawnPointFinder.TryFind(player.position, creaturePrefab.Agent.areaMask, out Vector3 point))
             {

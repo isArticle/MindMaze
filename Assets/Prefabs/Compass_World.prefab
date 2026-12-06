@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 1633675948816799776}
   - component: {fileID: 8648044081816881416}
   - component: {fileID: 2567941080243156610}
+  - component: {fileID: 4899682221394949012}
   m_Layer: 0
   m_Name: Compass_World
   m_TagString: Untagged
@@ -160,6 +161,26 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 60a26154262c6584bb5ced9dbcd65632, type: 2}
   pickupFormat: '{0} - Pick up {1}'
   swapFormat: Hold {0} - Swap for {1}
+--- !u!114 &4899682221394949012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358023321485277958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
+  model: {fileID: 0}
+  autoFit: 1
+  scale: 1
+  offset: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  greyboxRenderers:
+  - {fileID: 928621240198226935}
+  modelInstance: {fileID: 0}
 --- !u!1 &5505857707052988901
 GameObject:
   m_ObjectHideFlags: 0

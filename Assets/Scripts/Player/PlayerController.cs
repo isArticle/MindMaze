@@ -22,6 +22,8 @@ public class PlayerController : MonoBehaviour
     private bool movementEnabled = true;
     private bool isSprinting;
 
+    public bool IsSprinting => isSprinting;
+
     private void OnEnable() // hareket tuşlarını açar
     {
         moveAction.action.Enable();
@@ -37,6 +39,14 @@ public class PlayerController : MonoBehaviour
     public void SetMovementEnabled(bool enabled) // hareketi açıp kapatır
     {
         movementEnabled = enabled;
+    }
+
+    public void Teleport(Vector3 position) // oyuncuyu kayma bırakmadan verilen noktaya taşır
+    {
+        currentSpeed = 0f;
+        verticalSpeed = 0f;
+        transform.position = position;
+        Physics.SyncTransforms();
     }
 
     private void Update() // oyuncuyu her karede hareket ettirir

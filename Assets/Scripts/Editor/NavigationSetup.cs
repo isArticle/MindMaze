@@ -10,6 +10,7 @@ public static class NavigationSetup
     private const string CompassHeldPath = "Assets/Prefabs/Compass_Held.prefab";
     private const string CompassWorldPath = "Assets/Prefabs/Compass_World.prefab";
     private const string SealWorldPath = "Assets/Prefabs/Seal_World.prefab";
+    private const float BeamHalfHeight = 150f;
     private static readonly Vector3 CompassSpot = new Vector3(0f, 0.05f, 18f);
 
     public static void Run(Scene scene) // yön bulma adımının asset'lerini ve sahne kurulumunu yapar, tekrar çalışınca var olanı bozmaz
@@ -22,6 +23,7 @@ public static class NavigationSetup
         AddTargetsToSockets();
         PlaceCompass(scene, compassItem);
         CreateLightBeam();
+        SizeLightBeam();
         AddBeamFader();
     }
 
@@ -92,7 +94,7 @@ public static class NavigationSetup
 
     private static void AddTargetsToSockets() // sahnedeki mühür yuvalarına pusula hedefi (yuva) ekler
     {
-        foreach (SealSocket socket in Object.FindObjectsByType<SealSocket>(FindObjectsSortMode.None))
+        foreach (SealSocket socket in Object.FindObjectsByType<SealSocket>())
         {
             if (socket.GetComponent<CompassTarget>() == null)
             {
@@ -104,7 +106,7 @@ public static class NavigationSetup
 
     private static void PlaceCompass(Scene scene, ItemData compassItem) // base'in kuzey kapısının hemen dışına bir pusula koyar
     {
-        foreach (WorldItem existing in Object.FindObjectsByType<WorldItem>(FindObjectsSortMode.None))
+        foreach (WorldItem existing in Object.FindObjectsByType<WorldItem>())
         {
             if (existing.Item == compassItem)
             {
@@ -120,7 +122,7 @@ public static class NavigationSetup
 
     private static void CreateLightBeam() // kamp ateşinden göğe uzanan, her yerden görünen ışık sütununu kurar
     {
-        BaseLight campfire = Object.FindFirstObjectByType<BaseLight>();
+        BaseLight campfire = Object.FindAnyObjectByType<BaseLight>();
 
         if (campfire == null || campfire.transform.Find("LightBeam") != null)
         {
@@ -144,11 +146,26 @@ public static class NavigationSetup
         Undo.RegisterCreatedObjectUndo(beam, "Light Beam");
     }
 
+    private static void SizeLightBeam() // sütunu 8 m'lik duvarların arasından da görülebilsin diye uzatır
+    {
+        BaseLight campfire = Object.FindAnyObjectByType<BaseLight>();
+        Transform beam = campfire != null ? campfire.transform.Find("LightBeam") : null;
+
+        if (beam == null)
+        {
+            return;
+        }
+
+        Undo.RecordObject(beam, "Light Beam");
+        beam.localPosition = Vector3.up * BeamHalfHeight;
+        beam.localScale = new Vector3(0.8f, BeamHalfHeight, 0.8f);
+    }
+
     private static void AddBeamFader() // ışık sütununa oyuncu base dışındayken açılıp içindeyken kapanan scripti ekler
     {
-        BaseLight campfire = Object.FindFirstObjectByType<BaseLight>();
+        BaseLight campfire = Object.FindAnyObjectByType<BaseLight>();
         Transform beam = campfire != null ? campfire.transform.Find("LightBeam") : null;
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
 
         if (beam == null || player == null || beam.GetComponent<LightBeam>() != null)
         {

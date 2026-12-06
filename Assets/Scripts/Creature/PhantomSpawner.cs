@@ -17,8 +17,8 @@ public class PhantomSpawner : MonoBehaviour
     [SerializeField] private float startSanity = 85f;
     [Tooltip("Bunun altında siluetler durur, sıra jumpscare'e geçer.")]
     [SerializeField] private float glimpseStopSanity = 70f;
-    [SerializeField] private float minGlimpseInterval = 15f;
-    [SerializeField] private float maxGlimpseInterval = 25f;
+    [SerializeField] private float minGlimpseInterval = 6f;
+    [SerializeField] private float maxGlimpseInterval = 10f;
     [SerializeField] private float minDistance = 4f;
     [SerializeField] private float maxDistance = 14f;
     [SerializeField] private float minSideAngle = 10f;
@@ -27,9 +27,10 @@ public class PhantomSpawner : MonoBehaviour
     [SerializeField] private int maxAttempts = 6;
 
     [Header("Jumpscare")]
+    [Tooltip("Akıl sağlığı bunun altına her inişte ilk jumpscare bekleme süresi baştan başlar.")]
     [SerializeField] private float jumpscareStartSanity = 70f;
-    [SerializeField] private float minJumpscareCooldown = 60f;
-    [SerializeField] private float maxJumpscareCooldown = 90f;
+    [SerializeField] private float minJumpscareCooldown = 25f;
+    [SerializeField] private float maxJumpscareCooldown = 40f;
     [SerializeField] private float retryInterval = 3f;
     [SerializeField] private BehindJumpscare behind = new BehindJumpscare();
     [SerializeField] private CornerJumpscare corner = new CornerJumpscare();
@@ -38,20 +39,22 @@ public class PhantomSpawner : MonoBehaviour
     private ObjectPool<PhantomCreature> pool;
     private float sanity = 100f;
     private float nextJumpscareTime;
+    private bool isJumpscareArmed;
+    private bool isPlayerHidden;
 
-    private bool CanHallucinate => sanity >= stopSanity && creatureSpawner.ActiveCount == 0;
-    private bool CanJumpscare => sanity < jumpscareStartSanity && CanHallucinate && Time.time >= nextJumpscareTime;
+    private bool CanHallucinate => !isPlayerHidden && sanity >= stopSanity && creatureSpawner.ActiveCount == 0;
+    private bool CanJumpscare => isJumpscareArmed && CanHallucinate && Time.time >= nextJumpscareTime;
 
-    private void Awake() // hayalet havuzunu kurar, ilk jumpscare için bekleme süresini başlatır
+    private void Awake() // hayalet havuzunu kurar
     {
         pool = new ObjectPool<PhantomCreature>(phantomPrefab, poolSize, transform);
-        ResetJumpscareCooldown();
     }
 
     private void OnEnable() // akıl sağlığı ve meşale sönme event'lerine abone olur, göz ucu ve jumpscare döngülerini başlatır
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         Torch.OnBurnedOut += HandleTorchBurnedOut;
+        PlayerHiding.OnHidingChanged += HandleHidingChanged;
         StartCoroutine(GlimpseRoutine());
         StartCoroutine(JumpscareRoutine());
     }
@@ -60,11 +63,26 @@ public class PhantomSpawner : MonoBehaviour
     {
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
         Torch.OnBurnedOut -= HandleTorchBurnedOut;
+        PlayerHiding.OnHidingChanged -= HandleHidingChanged;
     }
 
-    private void HandleSanityChanged(float current, float max) // güncel akıl sağlığını kaydeder
+    private void HandleSanityChanged(float current, float max) // güncel akıl sağlığını kaydeder, eşiğin altına inince jumpscare beklemesini başlatır
     {
         sanity = current;
+
+        bool belowStart = current < jumpscareStartSanity;
+
+        if (belowStart && !isJumpscareArmed)
+        {
+            ResetJumpscareCooldown();
+        }
+
+        isJumpscareArmed = belowStart;
+    }
+
+    private void HandleHidingChanged(HidingSpot spot) // oyuncu dolaptayken hayalet çıkmaz
+    {
+        isPlayerHidden = spot != null;
     }
 
     private IEnumerator GlimpseRoutine() // sadece 85-70 arasında, seyrek aralıklarla uzakta bir siluet göstermeyi dener

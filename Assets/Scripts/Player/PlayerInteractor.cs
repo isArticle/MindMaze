@@ -22,28 +22,62 @@ public class PlayerInteractor : MonoBehaviour
     private string lastPrompt;
     private float holdTimer;
     private bool waitForRelease;
+    private bool isHidden;
+    private bool isGameOver;
+    private Hand? holdingHand;
 
-    private void OnEnable() // E ve Q tuşlarını açar
+    private void OnEnable() // E ve Q tuşlarını açar, saklanmayı dinler
     {
         rightHandAction.action.Enable();
         leftHandAction.action.Enable();
+        PlayerHiding.OnHidingChanged += HandleHidingChanged;
+        GameManager.OnGameOver += HandleGameOver;
     }
 
-    private void OnDisable() // E ve Q tuşlarını kapatır
+    private void OnDisable() // E ve Q tuşlarını kapatır, aboneliği bırakır
     {
         rightHandAction.action.Disable();
         leftHandAction.action.Disable();
+        PlayerHiding.OnHidingChanged -= HandleHidingChanged;
+        GameManager.OnGameOver -= HandleGameOver;
     }
 
     private void Update() // hedefi bulur, yazıyı ve girdiyi işler
     {
+        if (isGameOver)
+        {
+            return;
+        }
+
         FindTarget();
         UpdatePrompt();
         HandleInput();
     }
 
+    private void HandleGameOver(bool won) // oyun bitince etkileşimi kapatır, yazıyı ve çemberi temizler
+    {
+        isGameOver = true;
+        ResetHold();
+        lastPrompt = string.Empty;
+        OnPromptChanged?.Invoke(lastPrompt);
+    }
+
+    private void HandleHidingChanged(HidingSpot spot) // saklanırken tek hedef içinde durulan dolaptır
+    {
+        isHidden = spot != null;
+        target = spot;
+        lastCollider = null;
+        ResetHold();
+        waitForRelease = PressedHand() != null;
+    }
+
     private void FindTarget() // kameradan raycast ile bakılan objeyi bulur
     {
+        if (isHidden)
+        {
+            return;
+        }
+
         Ray ray = new Ray(cameraTransform.position, cameraTransform.forward);
         bool hasHit = Physics.Raycast(ray, out RaycastHit hit, reach, interactMask, QueryTriggerInteraction.Ignore);
         Collider hitCollider = hasHit ? hit.collider : null;
@@ -106,6 +140,12 @@ public class PlayerInteractor : MonoBehaviour
         {
             waitForRelease = true;
             return;
+        }
+
+        if (hand != holdingHand)
+        {
+            ResetHold();
+            holdingHand = hand;
         }
 
         if (!target.RequiresHold(hand.Value, hands))

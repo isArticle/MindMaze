@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 637346872526535319}
   - component: {fileID: 2218428499774299758}
+  - component: {fileID: 9051717502106623376}
   m_Layer: 0
   m_Name: Torch_Held
   m_TagString: Untagged
@@ -47,14 +48,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74a299acfd96b0848b259b3fffb64209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Torch
-  radius: 5
+  radius: 2.5
   lightComponent: {fileID: 1696495655127067366}
   flameEffect: {fileID: 8682377609011247553}
+  wallCheckHeight: 1.2
   drainPerSecond: 2
   brightnessSteps: 5
   thrustDistance: 0.4
   thrustDuration: 1.5
   thrustBrightness: 3
+--- !u!114 &9051717502106623376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4221400558752578716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
+  model: {fileID: 0}
+  autoFit: 1
+  scale: 1
+  offset: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  greyboxRenderers:
+  - {fileID: 1280697373590426925}
+  modelInstance: {fileID: 0}
 --- !u!1 &5352657347439680611
 GameObject:
   m_ObjectHideFlags: 0

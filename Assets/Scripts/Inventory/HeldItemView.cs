@@ -24,6 +24,7 @@ public class HeldItemView : MonoBehaviour
 
         if (models[index] != null)
         {
+            models[index].SetActive(false);
             Destroy(models[index]);
         }
 

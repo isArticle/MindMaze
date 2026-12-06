@@ -6,7 +6,7 @@ public static class PlayerFeelSetup
 {
     public static void Run() // kafa sallanmasını CameraPivot'a, nefesi PlayerCam'e kurar, adım seslerini sallanmaya bağlar
     {
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
         Transform pivot = player != null ? player.transform.Find("CameraPivot") : null;
         Transform playerCam = pivot != null ? pivot.Find("PlayerCam") : null;
 

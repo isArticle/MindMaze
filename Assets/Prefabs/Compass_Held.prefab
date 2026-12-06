@@ -100,6 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5511644955088599045}
   - component: {fileID: 7502740577233053756}
+  - component: {fileID: 8384967694640578616}
   m_Layer: 0
   m_Name: Compass_Held
   m_TagString: Untagged
@@ -143,6 +144,26 @@ MonoBehaviour:
   jitterSpeed: 3
   confuseBelow: 0.15
   confusedSpinSpeed: 400
+--- !u!114 &8384967694640578616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3545656478117023111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
+  model: {fileID: 0}
+  autoFit: 1
+  scale: 1
+  offset: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  greyboxRenderers:
+  - {fileID: 6346338205426072591}
+  modelInstance: {fileID: 0}
 --- !u!1 &5025307262806856399
 GameObject:
   m_ObjectHideFlags: 0

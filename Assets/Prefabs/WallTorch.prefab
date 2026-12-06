@@ -2619,6 +2619,7 @@ GameObject:
   - component: {fileID: 7311451840919850204}
   - component: {fileID: 3113786613032186267}
   - component: {fileID: 1079236526504385352}
+  - component: {fileID: 1444137984538173752}
   m_Layer: 0
   m_Name: WallTorch
   m_TagString: Untagged
@@ -2677,3 +2678,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WallTorch
   torchItem: {fileID: 11400000, guid: 22aea5bdb7d9c7c41be8bd9f48277fda, type: 2}
   relightFormat: Hold {0} - Light torch
+--- !u!114 &1444137984538173752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7114699503712871403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
+  model: {fileID: 0}
+  autoFit: 1
+  scale: 1
+  offset: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  greyboxRenderers:
+  - {fileID: 5168139544154587332}
+  - {fileID: 5796203578010744350}
+  modelInstance: {fileID: 0}

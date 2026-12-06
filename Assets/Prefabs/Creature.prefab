@@ -90,7 +90,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5049468674034244617
+--- !u!1 &2486345695264072322
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -98,54 +98,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3699033575065275536}
-  - component: {fileID: 8270169158255081229}
-  - component: {fileID: 2431633337570577352}
-  - component: {fileID: 4838870096077496001}
-  - component: {fileID: 5814411284912102292}
-  - component: {fileID: 1485117378952279463}
-  - component: {fileID: 7399056352681054065}
-  - component: {fileID: 7412603972606506688}
-  - component: {fileID: 8512463282162934002}
+  - component: {fileID: 438960715318737007}
+  - component: {fileID: 5365109491042993174}
+  - component: {fileID: 2891269424943669397}
   m_Layer: 0
-  m_Name: Creature
+  m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3699033575065275536
+--- !u!4 &438960715318737007
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5049468674034244617}
+  m_GameObject: {fileID: 2486345695264072322}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6450921907101194577}
-  - {fileID: 6418529698668024876}
-  m_Father: {fileID: 0}
+  m_Children: []
+  m_Father: {fileID: 3699033575065275536}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &8270169158255081229
+--- !u!33 &5365109491042993174
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5049468674034244617}
+  m_GameObject: {fileID: 2486345695264072322}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &2431633337570577352
+--- !u!23 &2891269424943669397
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5049468674034244617}
+  m_GameObject: {fileID: 2486345695264072322}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -188,6 +180,49 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5049468674034244617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3699033575065275536}
+  - component: {fileID: 4838870096077496001}
+  - component: {fileID: 5814411284912102292}
+  - component: {fileID: 1485117378952279463}
+  - component: {fileID: 7399056352681054065}
+  - component: {fileID: 7412603972606506688}
+  - component: {fileID: 8512463282162934002}
+  - component: {fileID: 5979626148639184906}
+  - component: {fileID: 7523977026139850111}
+  - component: {fileID: 3752681469150035963}
+  m_Layer: 0
+  m_Name: Creature
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3699033575065275536
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049468674034244617}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6450921907101194577}
+  - {fileID: 6418529698668024876}
+  - {fileID: 438960715318737007}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &4838870096077496001
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -246,11 +281,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Creature
   agent: {fileID: 5814411284912102292}
+  senses: {fileID: 7523977026139850111}
+  body: {fileID: 4838870096077496001}
   attackRange: 1.6
   attackCooldown: 2
   attackDamage: 15
   retreatDistance: 10
   retreatSafeTime: 1.5
+  patrolSpeed: 2
+  patrolMinRadius: 6
+  patrolMaxRadius: 20
+  patrolPause: 2
+  torchEndurance: 1.5
+  witnessMemory: 0.6
+  witnessRange: 12
+  openRange: 1.6
+  openDelay: 1.2
+  hiddenSearchTime: 2
+  loseSightTime: 2
+  searchSpeed: 3
+  searchDuration: 10
+  searchRadius: 6
+  lookAroundTime: 1.5
+  pointSampleRange: 4
 --- !u!114 &7399056352681054065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -268,8 +321,12 @@ MonoBehaviour:
   footstepSource: {fileID: 7412603972606506688}
   voiceSource: {fileID: 8512463282162934002}
   movingSpeedThreshold: 0.2
+  gait: {fileID: 3752681469150035963}
+  walkStepPitch: 0.85
+  runStepPitch: 1.35
   minGrowlInterval: 3
   maxGrowlInterval: 7
+  alertCooldown: 8
   growls:
     clips:
     - {fileID: 8300000, guid: 4f920c4ac7bb8574d8d7f8265baab3ae, type: 3}
@@ -285,6 +342,14 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 26003ffaf49e58446bcba9cb9960a83e, type: 3}
     volume: 1
     pitchVariation: 0.08
+  alerts:
+    clips: []
+    volume: 1
+    pitchVariation: 0.08
+  sniffs:
+    clips: []
+    volume: 0.8
+    pitchVariation: 0.1
 --- !u!82 &7412603972606506688
 AudioSource:
   m_ObjectHideFlags: 0
@@ -479,6 +544,74 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &5979626148639184906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049468674034244617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
+  model: {fileID: 0}
+  autoFit: 1
+  scale: 1
+  offset: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  greyboxRenderers:
+  - {fileID: 2891269424943669397}
+  - {fileID: 299942129815133634}
+  - {fileID: 1127404900869143396}
+  modelInstance: {fileID: 0}
+--- !u!114 &7523977026139850111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049468674034244617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88081607645f2704c91b2ef336587a04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureSenses
+  viewDistance: 16
+  viewAngle: 120
+  closeSenseDistance: 2.5
+  eyeHeight: 0.6
+  targetHeight: 0.8
+  visionBlockers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  strikeRadius: 0.2
+  hearingMultiplier: 1
+--- !u!114 &3752681469150035963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049468674034244617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569168e86cb477941af0d2243b85b798, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureGait
+  agent: {fileID: 5814411284912102292}
+  walkSpeed: 2
+  runSpeed: 4
+  blendSpeed: 3
+  walkStride: 1.4
+  walkBob: 0.04
+  walkLean: 3
+  walkSway: 2
+  runStride: 1.8
+  runBob: 0.15
+  runLean: 20
+  runSway: 6
 --- !u!1 &7588698241982293917
 GameObject:
   m_ObjectHideFlags: 0

@@ -10,7 +10,7 @@ public static class HallucinationSetup
 
     public static void Run() // hayalet prefab'ını, hayalet doğurucuyu, sahte sesleri ve akıl sağlığı kamera efektlerini kurar
     {
-        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        PlayerController player = Object.FindAnyObjectByType<PlayerController>();
 
         if (player == null)
         {
@@ -58,7 +58,7 @@ public static class HallucinationSetup
 
     private static void SetupPhantomSpawner(PlayerController player, PhantomCreature phantomPrefab) // CreatureSpawner objesine hayalet doğurucuyu ekleyip bağlar
     {
-        CreatureSpawner creatureSpawner = Object.FindFirstObjectByType<CreatureSpawner>();
+        CreatureSpawner creatureSpawner = Object.FindAnyObjectByType<CreatureSpawner>();
 
         if (creatureSpawner == null)
         {
@@ -73,7 +73,7 @@ public static class HallucinationSetup
 
     private static void SetupHallucinationSounds(PlayerController player) // AudioManager objesine sahte sesleri ekleyip oyuncuya bağlar
     {
-        AudioManager manager = Object.FindFirstObjectByType<AudioManager>();
+        AudioManager manager = Object.FindAnyObjectByType<AudioManager>();
 
         if (manager == null)
         {

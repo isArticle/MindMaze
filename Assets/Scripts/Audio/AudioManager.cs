@@ -23,14 +23,19 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private SoundGroup pillSwallow = new SoundGroup(0.8f, 0.05f);
     [SerializeField] private SoundGroup torchSwing = new SoundGroup(0.8f, 0.1f);
     [SerializeField] private SoundGroup torchRelight = new SoundGroup(0.8f, 0.05f);
+    [SerializeField] private SoundGroup hideEnter = new SoundGroup(0.7f, 0.05f);
+    [SerializeField] private SoundGroup hideExit = new SoundGroup(0.7f, 0.05f);
 
     [Header("Dünya sesleri (3D)")]
     [SerializeField] private SoundGroup creatureDeath = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup creatureVanish = new SoundGroup(0.8f, 0.05f);
+    [SerializeField] private SoundGroup gateMove = new SoundGroup(1f, 0.05f);
 
     [Header("Jumpscare (2D, yüksek)")]
     [SerializeField] private SoundGroup jumpscare = new SoundGroup(1f, 0.05f);
     [SerializeField] private SoundGroup sealPlaced = new SoundGroup(1f, 0f);
+    [Tooltip("Elde mühür varken aralıklı uğultu (yaratıklar da duyar).")]
+    [SerializeField] private SoundGroup sealHum = new SoundGroup(0.5f, 0.05f);
 
     [Header("Oyun sonu (2D)")]
     [SerializeField] private SoundGroup deathSting = new SoundGroup(1f, 0f);
@@ -55,6 +60,9 @@ public class AudioManager : MonoBehaviour
         PhantomCreature.OnPhantomVanished += HandleCreatureVanished;
         PhantomCreature.OnJumpscare += HandleJumpscare;
         SealSocket.OnSealPlaced += HandleSealPlaced;
+        PlayerNoise.OnSealHum += HandleSealHum;
+        MazeGate.OnMoved += HandleGateMoved;
+        PlayerHiding.OnHidingChanged += HandleHidingChanged;
         GameManager.OnGameOver += HandleGameOver;
     }
 
@@ -72,6 +80,9 @@ public class AudioManager : MonoBehaviour
         PhantomCreature.OnPhantomVanished -= HandleCreatureVanished;
         PhantomCreature.OnJumpscare -= HandleJumpscare;
         SealSocket.OnSealPlaced -= HandleSealPlaced;
+        PlayerNoise.OnSealHum -= HandleSealHum;
+        MazeGate.OnMoved -= HandleGateMoved;
+        PlayerHiding.OnHidingChanged -= HandleHidingChanged;
         GameManager.OnGameOver -= HandleGameOver;
     }
 
@@ -144,6 +155,22 @@ public class AudioManager : MonoBehaviour
     private void HandleSealPlaced(SealSocket socket) // mühür takılınca sesi yuvanın yerinde 3D çalar
     {
         sealPlaced.PlayAt(socket.transform.position);
+    }
+
+    private void HandleSealHum() // elde mühür varken uğultuyu çalar
+    {
+        sealHum.Play(effectsSource);
+    }
+
+    private void HandleGateMoved(Vector3 position) // kayan duvar hareket edince sesini yerinde 3D çalar
+    {
+        gateMove.PlayAt(position);
+    }
+
+    private void HandleHidingChanged(HidingSpot spot) // dolaba girerken ve çıkarken kapak sesini çalar
+    {
+        SoundGroup door = spot != null ? hideEnter : hideExit;
+        door.Play(effectsSource);
     }
 
     private void HandleGameOver(bool won) // dünya donup sesler duraklayınca tek başına kazanma ya da ölüm müziğini çalar

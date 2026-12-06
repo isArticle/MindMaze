@@ -21,6 +21,7 @@ public class Torch : LightSource, IHeldItem
     private float flash = 1f;
 
     public override bool RestoresSanity => false;
+    protected override Vector3 WallCheckOrigin => hands != null ? hands.transform.position : Position;
 
     protected override void Awake() // tam parlaklığı ışık bileşeninden alır
     {

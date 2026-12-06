@@ -5,7 +5,7 @@ using UnityEngine;
 public static class AudioSetup
 {
     private static readonly string[] AudioFolder = { "Assets/Audio" };
-    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace", "Whisper", "PhantomStep", "PhantomGrowl", "CreatureStep", "CreatureGrowl", "CreatureAttack" };
+    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace", "Whisper", "PhantomStep", "PhantomGrowl", "CreatureStep", "CreatureGrowl", "CreatureAttack", "CreatureAlert", "CreatureSniff", "GateMove" };
     private const string CreaturePrefabPath = "Assets/Prefabs/Creature.prefab";
 
     public static void Run() // Assets/Audio altındaki sesleri dosya adının önekine göre ilgili alanlara bağlar
@@ -13,7 +13,7 @@ public static class AudioSetup
         List<AudioClip> clips = LoadAllClips();
         ForceMono(clips);
 
-        AudioManager manager = Object.FindFirstObjectByType<AudioManager>();
+        AudioManager manager = Object.FindAnyObjectByType<AudioManager>();
 
         if (manager != null)
         {
@@ -31,13 +31,17 @@ public static class AudioSetup
             FillArray(serialized, "sealPlaced", clips, "SealPlace");
             FillArray(serialized, "deathSting", clips, "DeathSting");
             FillArray(serialized, "winSting", clips, "WinSting");
+            FillArray(serialized, "sealHum", clips, "SealHum");
+            FillArray(serialized, "gateMove", clips, "GateMove");
+            FillArray(serialized, "hideEnter", clips, "HideEnter");
+            FillArray(serialized, "hideExit", clips, "HideExit");
             serialized.ApplyModifiedProperties();
 
             SetSourceClip(manager.transform.Find("Ambience"), clips, "Ambience");
             SetSourceClip(manager.transform.Find("Heartbeat"), clips, "Heartbeat");
         }
 
-        HallucinationSounds hallucinations = Object.FindFirstObjectByType<HallucinationSounds>();
+        HallucinationSounds hallucinations = Object.FindAnyObjectByType<HallucinationSounds>();
 
         if (hallucinations != null)
         {
@@ -48,7 +52,7 @@ public static class AudioSetup
             serialized.ApplyModifiedProperties();
         }
 
-        PlayerFootsteps footsteps = Object.FindFirstObjectByType<PlayerFootsteps>();
+        PlayerFootsteps footsteps = Object.FindAnyObjectByType<PlayerFootsteps>();
 
         if (footsteps != null)
         {
@@ -71,12 +75,14 @@ public static class AudioSetup
             serialized.FindProperty("creature").objectReferenceValue = contents.GetComponent<Creature>();
             FillArray(serialized, "growls", clips, "CreatureGrowl");
             FillArray(serialized, "attacks", clips, "CreatureAttack");
+            FillArray(serialized, "alerts", clips, "CreatureAlert");
+            FillArray(serialized, "sniffs", clips, "CreatureSniff");
             serialized.ApplyModifiedProperties();
 
             List<AudioClip> steps = Matching(clips, "CreatureStep");
             AudioSource footstepSource = (AudioSource)serialized.FindProperty("footstepSource").objectReferenceValue;
 
-            if (footstepSource != null && steps.Count > 0)
+            if (footstepSource != null && footstepSource.clip == null && steps.Count > 0)
             {
                 footstepSource.clip = steps[0];
             }
@@ -135,25 +141,39 @@ public static class AudioSetup
         return result;
     }
 
-    private static void FillArray(SerializedObject serialized, string field, List<AudioClip> clips, string prefix) // eşleşen ses varsa grubun ses listesini onlarla doldurur (ses seviyesi/ton ayarına dokunmaz), yoksa elle bağlananlara dokunmaz
+    private static void FillArray(SerializedObject serialized, string field, List<AudioClip> clips, string prefix) // önekle eşleşen sesleri listeye ekler; elle sürüklenenleri silmez, boş (silinmiş) satırları temizler
     {
         List<AudioClip> found = Matching(clips, prefix);
+        SerializedProperty array = serialized.FindProperty(field + ".clips");
+        List<AudioClip> merged = new List<AudioClip>();
 
-        if (found.Count == 0)
+        for (int i = 0; i < array.arraySize; i++)
         {
-            return;
+            AudioClip existing = array.GetArrayElementAtIndex(i).objectReferenceValue as AudioClip;
+
+            if (existing != null && !merged.Contains(existing))
+            {
+                merged.Add(existing);
+            }
         }
 
-        SerializedProperty array = serialized.FindProperty(field + ".clips");
-        array.arraySize = found.Count;
-
-        for (int i = 0; i < found.Count; i++)
+        foreach (AudioClip clip in found)
         {
-            array.GetArrayElementAtIndex(i).objectReferenceValue = found[i];
+            if (!merged.Contains(clip))
+            {
+                merged.Add(clip);
+            }
+        }
+
+        array.arraySize = merged.Count;
+
+        for (int i = 0; i < merged.Count; i++)
+        {
+            array.GetArrayElementAtIndex(i).objectReferenceValue = merged[i];
         }
     }
 
-    private static void SetSourceClip(Transform holder, List<AudioClip> clips, string prefix) // loop çalan kaynağa (ambiyans, kalp) eşleşen ilk sesi koyar
+    private static void SetSourceClip(Transform holder, List<AudioClip> clips, string prefix) // loop çalan kaynak (ambiyans, kalp) boşsa eşleşen ilk sesi koyar; elle seçileni değiştirmez
     {
         List<AudioClip> found = Matching(clips, prefix);
 
@@ -163,6 +183,12 @@ public static class AudioSetup
         }
 
         AudioSource source = holder.GetComponent<AudioSource>();
+
+        if (source.clip != null)
+        {
+            return;
+        }
+
         Undo.RecordObject(source, "Set Clip");
         source.clip = found[0];
     }
