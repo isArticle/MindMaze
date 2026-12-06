@@ -2620,6 +2620,7 @@ GameObject:
   - component: {fileID: 3113786613032186267}
   - component: {fileID: 1079236526504385352}
   - component: {fileID: 1444137984538173752}
+  - component: {fileID: 8104202035900576417}
   m_Layer: 0
   m_Name: WallTorch
   m_TagString: Untagged
@@ -2699,3 +2700,22 @@ MonoBehaviour:
   - {fileID: 5168139544154587332}
   - {fileID: 5796203578010744350}
   modelInstance: {fileID: 0}
+--- !u!114 &8104202035900576417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7114699503712871403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f3ec1db1b1af1c4a9aa679c89667141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoldVisual
+  part: {fileID: 54706412010357400}
+  offset: {x: 0, y: 0, z: 0}
+  startFactor: 0
+  endFactor: 0
+  scaleStart: 1
+  scaleEnd: 1.8
+  hideAtZero: 0

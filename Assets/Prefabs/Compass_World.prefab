@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 8648044081816881416}
   - component: {fileID: 2567941080243156610}
   - component: {fileID: 4899682221394949012}
+  - component: {fileID: 954623097353260216}
   m_Layer: 0
   m_Name: Compass_World
   m_TagString: Untagged
@@ -161,6 +162,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 60a26154262c6584bb5ced9dbcd65632, type: 2}
   pickupFormat: '{0} - Pick up {1}'
   swapFormat: Hold {0} - Swap for {1}
+  settleDistance: 3
 --- !u!114 &4899682221394949012
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -181,6 +183,26 @@ MonoBehaviour:
   greyboxRenderers:
   - {fileID: 928621240198226935}
   modelInstance: {fileID: 0}
+--- !u!114 &954623097353260216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358023321485277958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f3ec1db1b1af1c4a9aa679c89667141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoldVisual
+  part: {fileID: 1633675948816799776}
+  offset: {x: 0, y: 0, z: 0}
+  startFactor: 0
+  endFactor: 0
+  scaleStart: 1
+  scaleEnd: 1.35
+  hideAtZero: 0
+  keepBottom: 1
 --- !u!1 &5505857707052988901
 GameObject:
   m_ObjectHideFlags: 0

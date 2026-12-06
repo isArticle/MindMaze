@@ -6,6 +6,7 @@ public class PillUse : MonoBehaviour
 {
     public static event Action<float> OnHoldProgressChanged;
     public static event Action OnPillConsumed;
+    public static event Action<Hand, float> OnHandHoldProgress;
 
     [SerializeField] private Hands hands;
     [SerializeField] private SanitySystem sanity;
@@ -43,6 +44,7 @@ public class PillUse : MonoBehaviour
 
         holdTimer += Time.deltaTime;
         OnHoldProgressChanged?.Invoke(holdTimer / holdDuration);
+        OnHandHoldProgress?.Invoke(hand.Value, holdTimer / holdDuration);
 
         if (holdTimer >= holdDuration)
         {
@@ -78,6 +80,7 @@ public class PillUse : MonoBehaviour
         if (holdTimer > 0f)
         {
             OnHoldProgressChanged?.Invoke(0f);
+            OnHandHoldProgress?.Invoke(holdingHand.Value, 0f);
         }
 
         holdTimer = 0f;

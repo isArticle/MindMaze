@@ -7,6 +7,7 @@ public class PlayerInteractor : MonoBehaviour
 {
     public static event Action<string> OnPromptChanged;
     public static event Action<float> OnHoldProgressChanged;
+    public static event Action<Component> OnTargetChanged;
 
     [SerializeField] private Hands hands;
     [FormerlySerializedAs("interactAction")]
@@ -24,6 +25,7 @@ public class PlayerInteractor : MonoBehaviour
     private bool waitForRelease;
     private bool isHidden;
     private bool isGameOver;
+    private bool isReading;
     private Hand? holdingHand;
 
     private void OnEnable() // E ve Q tuşlarını açar, saklanmayı dinler
@@ -32,6 +34,7 @@ public class PlayerInteractor : MonoBehaviour
         leftHandAction.action.Enable();
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
         GameManager.OnGameOver += HandleGameOver;
+        NotePanel.OnReadingChanged += HandleReadingChanged;
     }
 
     private void OnDisable() // E ve Q tuşlarını kapatır, aboneliği bırakır
@@ -40,11 +43,12 @@ public class PlayerInteractor : MonoBehaviour
         leftHandAction.action.Disable();
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
         GameManager.OnGameOver -= HandleGameOver;
+        NotePanel.OnReadingChanged -= HandleReadingChanged;
     }
 
     private void Update() // hedefi bulur, yazıyı ve girdiyi işler
     {
-        if (isGameOver)
+        if (isGameOver || isReading)
         {
             return;
         }
@@ -60,6 +64,23 @@ public class PlayerInteractor : MonoBehaviour
         ResetHold();
         lastPrompt = string.Empty;
         OnPromptChanged?.Invoke(lastPrompt);
+        OnTargetChanged?.Invoke(null);
+    }
+
+    private void HandleReadingChanged(bool reading) // not okunurken etkileşim durur, kapanınca basılı tuş yeni etkileşim sayılmaz
+    {
+        isReading = reading;
+        ResetHold();
+        lastCollider = null;
+        waitForRelease = PressedHand() != null;
+
+        if (reading)
+        {
+            target = null;
+            lastPrompt = string.Empty;
+            OnPromptChanged?.Invoke(lastPrompt);
+            OnTargetChanged?.Invoke(null);
+        }
     }
 
     private void HandleHidingChanged(HidingSpot spot) // saklanırken tek hedef içinde durulan dolaptır
@@ -68,6 +89,7 @@ public class PlayerInteractor : MonoBehaviour
         target = spot;
         lastCollider = null;
         ResetHold();
+        OnTargetChanged?.Invoke(null);
         waitForRelease = PressedHand() != null;
     }
 
@@ -90,6 +112,7 @@ public class PlayerInteractor : MonoBehaviour
         lastCollider = hitCollider;
         target = hitCollider != null ? hitCollider.GetComponentInParent<IInteractable>() : null;
         ResetHold();
+        OnTargetChanged?.Invoke(target as Component);
 
         waitForRelease = PressedHand() != null;
     }

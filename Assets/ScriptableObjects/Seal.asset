@@ -12,10 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68b1f328ebf5c28489937b74204c462c, type: 3}
   m_Name: Seal
   m_EditorClassIdentifier: Assembly-CSharp::SealData
-  id: seal
-  displayName: Seal
-  icon: {fileID: 0}
+  displayName: Lamp Seal
   heldPrefab: {fileID: 4574395027747317414, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
   worldPrefab: {fileID: 7301041927625663059, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
   maxDurability: 0
-  logo: {fileID: 0}

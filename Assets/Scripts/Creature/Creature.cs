@@ -35,6 +35,8 @@ public class Creature : MonoBehaviour
     [Tooltip("Son görüşten en fazla bu kadar sonra dolaba girildiyse girişi görmüş sayılır.")]
     [SerializeField] private float witnessMemory = 0.6f;
     [SerializeField] private float witnessRange = 12f;
+    [Tooltip("Girişi görüp görmediği, dolabın önündeki noktanın bu kadar yukarısına bakılarak anlaşılır.")]
+    [SerializeField] private float entryViewHeight = 0.8f;
     [Tooltip("Dolabın önüne bu kadar yaklaşınca açabilir.")]
     [SerializeField] private float openRange = 1.6f;
     [SerializeField] private float openDelay = 1.2f;
@@ -224,7 +226,7 @@ public class Creature : MonoBehaviour
         ChangeState(InvestigateState);
     }
 
-    private void HandleHidingChanged(HidingSpot spot) // peşindeyken dolaba girildiğini gördüyse oraya gider, görmediyse son gördüğü yerde arar
+    private void HandleHidingChanged(HidingSpot spot) // peşindeyken dolaba girişi şu an görüyorsa oraya gider, görmüyorsa son gördüğü yerde arar
     {
         bool hunting = currentState == ChaseState || currentState == AttackState;
 
@@ -233,7 +235,9 @@ public class Creature : MonoBehaviour
             return;
         }
 
-        bool sawEntering = Time.time - lastSeenTime <= witnessMemory && FlatDistance(spot.ExitPoint.position) <= witnessRange;
+        bool seenRecently = Time.time - lastSeenTime <= witnessMemory;
+        bool inRange = FlatDistance(spot.ExitPoint.position) <= witnessRange;
+        bool sawEntering = seenRecently && inRange && senses.CanSeePoint(spot.ExitPoint.position + Vector3.up * entryViewHeight);
 
         if (!sawEntering)
         {

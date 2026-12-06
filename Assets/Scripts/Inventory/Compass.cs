@@ -13,8 +13,39 @@ public class Compass : MonoBehaviour, IHeldItem
     [SerializeField] private float confuseBelow = 0.15f;
     [SerializeField] private float confusedSpinSpeed = 400f;
 
+    [Header("Kapaktaki mühür ışıkları")]
+    [SerializeField] private Renderer[] sealLights;
+    [SerializeField] private Material lightOn;
+    [SerializeField] private Material lightOff;
+
     private Hands hands;
     private SanitySystem sanity;
+
+    private void OnEnable() // takılan mühürleri dinler, ışıkları günceller
+    {
+        SealSocket.OnSealPlaced += HandleSealPlaced;
+        UpdateLights();
+    }
+
+    private void OnDisable() // dinlemeyi bırakır
+    {
+        SealSocket.OnSealPlaced -= HandleSealPlaced;
+    }
+
+    private void HandleSealPlaced(SealSocket socket) // mühür takılınca kapaktaki ışık yanar
+    {
+        UpdateLights();
+    }
+
+    private void UpdateLights() // takılan mühür sayısı kadar kapak ışığı yanar
+    {
+        int filled = SealSocket.CountFilled();
+
+        for (int i = 0; i < sealLights.Length; i++)
+        {
+            sealLights[i].sharedMaterial = i < filled ? lightOn : lightOff;
+        }
+    }
 
     public void Bind(Hands owner, Hand heldIn) // pusulayı tutan oyuncuya bağlar; elde mühür var mı ve akıl sağlığı oradan okunur
     {

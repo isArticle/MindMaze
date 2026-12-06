@@ -34,6 +34,9 @@ public static class SceneOrganizer
         TorchSetup.Run();
         SkillUiSetup.Run();
         BalanceSetup.Run();
+        PuzzleSetup.Run(scene);
+        NoteUiSetup.Run();
+        DiegeticUiSetup.Run();
         AssetHubSetup.Run(scene);
         OrganizeItems(scene);
         OrganizeObjectives(scene);
@@ -164,7 +167,10 @@ public static class SceneOrganizer
 
         foreach (SealSocket socket in Object.FindObjectsByType<SealSocket>())
         {
-            Undo.SetTransformParent(socket.transform, objectives, "Move Socket");
+            if (!socket.transform.IsChildOf(objectives))
+            {
+                Undo.SetTransformParent(socket.transform, objectives, "Move Socket");
+            }
         }
     }
 

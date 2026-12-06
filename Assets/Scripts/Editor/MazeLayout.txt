@@ -23,7 +23,7 @@
 #.#########.#####h#.#BBBBBBBBB#.###t#.#.#########.#
 #.#ddddd#.#...#...#.#BBBBBBBBB#.h..t#.#k#.#bbbbb#.#
 #.#ddddd#.###.p.#k#.#BBBBBBBBB#.#.###.#.#.#bbbbb#.#
-#.#ddddd..#...#...#..BBBBBBBBB..#...#.#....bbbbb#.#
+#.#dddddg.#...#...#..BBBBBBBBB..#...#.#....bbbbb#.#
 #.#ddddd#.#.#####n#.#BBBBBBBBB#.#.#n#.###.#bbbbb#.#
 #.#ddddd#.......#n#.#BBBBBBBBB#...#n#...k.#bbbbb#.#
 #.#######.###.#.#n#.#BBBBBBBBB#####n#####.#######.#

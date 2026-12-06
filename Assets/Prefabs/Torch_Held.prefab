@@ -57,6 +57,9 @@ MonoBehaviour:
   thrustDistance: 0.4
   thrustDuration: 1.5
   thrustBrightness: 3
+  emberColor: {r: 0.8, g: 0.12, b: 0.04, a: 1}
+  leanAngle: 35
+  leanSpeed: 5
 --- !u!114 &9051717502106623376
 MonoBehaviour:
   m_ObjectHideFlags: 0

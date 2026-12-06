@@ -55,6 +55,21 @@ public class CreatureSenses : MonoBehaviour
         return HasClearLine(eye, toTarget, distance, target);
     }
 
+    public bool CanSeePoint(Vector3 point) // noktaya mesafesi, görüş açısı ve arada duvar olup olmadığına bakar (yaratığın bir yeri şu an görüp görmediği)
+    {
+        Vector3 eye = transform.position + Vector3.up * eyeHeight;
+        Vector3 toPoint = point - eye;
+        float distance = toPoint.magnitude;
+        bool inCone = Vector3.Angle(transform.forward, toPoint) <= viewAngle * 0.5f;
+
+        if (distance > viewDistance || (!inCone && distance > closeSenseDistance))
+        {
+            return false;
+        }
+
+        return !Physics.Raycast(eye, toPoint, distance, visionBlockers, QueryTriggerInteraction.Ignore);
+    }
+
     public bool CanStrike(Transform target) // yaratıkla hedef arasında duvar ya da parmaklık yoksa vurabilir
     {
         Vector3 toTarget = target.position - transform.position;

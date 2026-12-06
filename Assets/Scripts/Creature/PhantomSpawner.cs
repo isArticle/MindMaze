@@ -17,8 +17,8 @@ public class PhantomSpawner : MonoBehaviour
     [SerializeField] private float startSanity = 85f;
     [Tooltip("Bunun altında siluetler durur, sıra jumpscare'e geçer.")]
     [SerializeField] private float glimpseStopSanity = 70f;
-    [SerializeField] private float minGlimpseInterval = 6f;
-    [SerializeField] private float maxGlimpseInterval = 10f;
+    [SerializeField] private float minGlimpseInterval = 15f;
+    [SerializeField] private float maxGlimpseInterval = 25f;
     [SerializeField] private float minDistance = 4f;
     [SerializeField] private float maxDistance = 14f;
     [SerializeField] private float minSideAngle = 10f;
@@ -29,8 +29,8 @@ public class PhantomSpawner : MonoBehaviour
     [Header("Jumpscare")]
     [Tooltip("Akıl sağlığı bunun altına her inişte ilk jumpscare bekleme süresi baştan başlar.")]
     [SerializeField] private float jumpscareStartSanity = 70f;
-    [SerializeField] private float minJumpscareCooldown = 25f;
-    [SerializeField] private float maxJumpscareCooldown = 40f;
+    [SerializeField] private float minJumpscareCooldown = 60f;
+    [SerializeField] private float maxJumpscareCooldown = 90f;
     [SerializeField] private float retryInterval = 3f;
     [SerializeField] private BehindJumpscare behind = new BehindJumpscare();
     [SerializeField] private CornerJumpscare corner = new CornerJumpscare();

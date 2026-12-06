@@ -295,6 +295,7 @@ MonoBehaviour:
   torchEndurance: 1.5
   witnessMemory: 0.6
   witnessRange: 12
+  entryViewHeight: 0.8
   openRange: 1.6
   openDelay: 1.2
   hiddenSearchTime: 2

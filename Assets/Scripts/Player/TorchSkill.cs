@@ -6,6 +6,7 @@ public class TorchSkill : MonoBehaviour
 {
     public static event Action<Hand> OnSkillUsed;
     public static event Action<Hand, float> OnReadinessChanged;
+    public static event Action<Hand, bool> OnTargetInRange;
 
     [SerializeField] private Hands hands;
     [SerializeField] private ItemData torchItem;
@@ -22,6 +23,8 @@ public class TorchSkill : MonoBehaviour
 
     private readonly float[] readyTimes = new float[2];
     private readonly float[] shownReadiness = { -1f, -1f };
+    private readonly bool[] shownAim = new bool[2];
+    private readonly Collider[] overlapBuffer = new Collider[8];
     private bool isHidden;
     private bool isGameOver;
 
@@ -45,6 +48,8 @@ public class TorchSkill : MonoBehaviour
     {
         ReportReadiness(Hand.Left);
         ReportReadiness(Hand.Right);
+        ReportAim(Hand.Left);
+        ReportAim(Hand.Right);
 
         if (leftHandAction.action.WasPressedThisFrame())
         {
@@ -93,6 +98,24 @@ public class TorchSkill : MonoBehaviour
         }
     }
 
+    private void ReportAim(Hand hand) // yetenek hazırken menzilde yaratık olup olmadığını değişince bildirir
+    {
+        bool ready = Time.time >= readyTimes[(int)hand];
+        bool aimed = !isGameOver && !isHidden && ready && HoldsLitTorch(hand) && FindTarget() != null;
+
+        if (aimed != shownAim[(int)hand])
+        {
+            shownAim[(int)hand] = aimed;
+            OnTargetInRange?.Invoke(hand, aimed);
+        }
+    }
+
+    private Creature FindTarget() // iç içe olunan, yoksa bakılan yaratığı verir
+    {
+        Creature overlapping = FindOverlapping();
+        return overlapping != null ? overlapping : FindAhead();
+    }
+
     private void HandleGameOver(bool won) // oyun bitince meşale savrulamaz
     {
         isGameOver = true;
@@ -105,12 +128,7 @@ public class TorchSkill : MonoBehaviour
 
     private void HitCreature() // iç içe olunan, yoksa bakılan yaratığı öldürür
     {
-        Creature creature = FindOverlapping();
-
-        if (creature == null)
-        {
-            creature = FindAhead();
-        }
+        Creature creature = FindTarget();
 
         if (creature != null)
         {
@@ -120,9 +138,11 @@ public class TorchSkill : MonoBehaviour
 
     private Creature FindOverlapping() // kameranın dibindeki (içinden geçilen) yaratığı verir
     {
-        foreach (Collider each in Physics.OverlapSphere(cameraTransform.position, insideRadius, hitMask, QueryTriggerInteraction.Ignore))
+        int count = Physics.OverlapSphereNonAlloc(cameraTransform.position, insideRadius, overlapBuffer, hitMask, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < count; i++)
         {
-            Creature creature = each.GetComponentInParent<Creature>();
+            Creature creature = overlapBuffer[i].GetComponentInParent<Creature>();
 
             if (creature != null)
             {

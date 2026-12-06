@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68b1f328ebf5c28489937b74204c462c, type: 3}
+  m_Name: Seal_Road
+  m_EditorClassIdentifier: Assembly-CSharp::SealData
+  displayName: Road Seal
+  heldPrefab: {fileID: 2770010346094500484, guid: ff8f0a863e7f8674db06ee196c793617, type: 3}
+  worldPrefab: {fileID: 7708746818750875592, guid: 02be41491b8886e45b9eca4fa80eeb77, type: 3}
+  maxDurability: 0

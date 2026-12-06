@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+
+public static class LocalizedTexts
+{
+    public static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
+    {
+        { "chalk_left", new[] {
+            "WASD - walk.  Shift - run.  G - drop.\nQ - left hand.  E - right hand.\nHold the key to swap or place.",
+            "WASD - yürü.  Shift - koş.  G - bırak.\nQ - sol el.  E - sağ el.\nDeğiştirmek ya da koymak için tuşu basılı tut." } },
+        { "chalk_right", new[] {
+            "Click uses what that hand holds.\nThe torch can burn what hunts you.\nStay in the light.",
+            "Tık o elde ne varsa onu kullanır.\nMeşale seni avlayanı yakabilir.\nIşıkta kal." } },
+        { "note_1", new[] {
+            "You are not lost. You drew this place once, you just don't remember. Stay near the fire when the dark gets loud. Four things are missing. Bring them back to where they belong.",
+            "Kaybolmadın. Burayı bir zamanlar sen çizdin, yalnızca hatırlamıyorsun. Karanlık gürültü yapınca ateşin yanında kal. Dört şey eksik. Onları ait oldukları yere geri götür." } },
+        { "note_2", new[] {
+            "\"Same order every night,\" she said. \"First the door, so nothing gets in. Then the stairs, so I can come to you. Then the window, so you see the sky. Your bed is last. By then you're not afraid.\"",
+            "\"Her gece aynı sıra,\" dedi. \"Önce kapı, içeri bir şey girmesin. Sonra merdiven, sana gelebileyim. Sonra pencere, gökyüzünü gör. Yatağın en son. O zamana kadar korkun geçer.\"" } },
+        { "note_3", new[] {
+            "Three things I kept putting down for later. The phone goes where the bell is carved. The drawing goes under the eye. The gift goes by the candles. They only feel this heavy because I never picked them up.",
+            "Sonraya bıraktığım üç şey. Telefon, zil kazılı yere. Resim, gözün altına. Hediye, mumların yanına. Bu kadar ağır gelmeleri, onları hiç elime almamamdan." } },
+        { "note_4", new[] {
+            "Sunday table. Mum sits by the window, where the sun gets her first. Dad across from her, heavy as an anchor. The little bird next to Dad, on the side with the candle, so he can cut her bread. And me, last, still drawing.",
+            "Pazar sofrası. Annem pencerenin yanında, güneş önce ona vurur. Babam karşısında, çapa gibi ağır. Küçük kuş babamın yanında, mumun olduğu tarafta, ekmeğini kessin diye. Ben en sonda, hâlâ çiziyorum." } },
+        { "note_5", new[] {
+            "21:40. She goes on stage at 22:00. I said I'd be there. It's raining. I can make it if I don't slow down.",
+            "21.40. Saat 22.00'de sahneye çıkacak. Orada olacağım dedim. Yağmur yağıyor. Yavaşlamazsam yetişirim." } },
+        { "note_6", new[] {
+            "Lily says my mazes are too easy. So I made this one with walls that move. She laughed for ten minutes. Then she asked me not to leave her alone in it.",
+            "Lily labirentlerimin çok kolay olduğunu söylüyor. Ben de duvarları oynayan bunu yaptım. On dakika güldü. Sonra onu içinde yalnız bırakmamamı istedi." } },
+        { "note_7", new[] {
+            "Patient shows no response to voice. Family member visits daily. Brings drawings. Reads them aloud.",
+            "Hasta sese yanıt vermiyor. Yakını her gün geliyor. Resim getiriyor. Yüksek sesle anlatıyor." } },
+        { "note_8", new[] {
+            "I remember. My name is Alex. I was late, and I am so sorry. It is quiet down there, and then it isn't. Someone is still waiting. Go.",
+            "Hatırlıyorum. Adım Alex. Geç kaldım ve çok üzgünüm. Aşağısı sessiz, sonra değil. Biri hâlâ bekliyor. Git." } },
+    };
+}

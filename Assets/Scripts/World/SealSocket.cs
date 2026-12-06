@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SealSocket : MonoBehaviour, IInteractable
@@ -13,9 +14,43 @@ public class SealSocket : MonoBehaviour, IInteractable
     [Tooltip("{0} mührün adı.")]
     [SerializeField] private string missingFormat = "Requires {0}";
 
+    private static readonly List<SealSocket> all = new List<SealSocket>();
+
     private bool isFilled;
 
     public bool IsFilled => isFilled;
+    public static int Total => all.Count;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() // Play'e girerken yuva listesini temizler
+    {
+        all.Clear();
+    }
+
+    public static int CountFilled() // dolu yuva sayısını verir
+    {
+        int count = 0;
+
+        foreach (SealSocket socket in all)
+        {
+            if (socket.isFilled)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private void OnEnable() // yuva listesine katılır
+    {
+        all.Add(this);
+    }
+
+    private void OnDisable() // yuva listesinden çıkar
+    {
+        all.Remove(this);
+    }
 
     private void Awake() // yuva boş başlar
     {

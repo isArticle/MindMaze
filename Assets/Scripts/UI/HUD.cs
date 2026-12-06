@@ -10,6 +10,11 @@ public class HUD : MonoBehaviour
     [SerializeField] private Health health;
     [SerializeField] private Stamina stamina;
 
+    [Header("Eski arayüz (Classic HUD ayarı açıkken görünür)")]
+    [SerializeField] private GameObject statusBars;
+    [SerializeField] private GameObject crosshair;
+    [SerializeField] private TMP_Text sealCounter;
+
     [Header("Barlar")]
     [SerializeField] private Image healthFill;
     [SerializeField] private Image staminaFill;
@@ -48,6 +53,7 @@ public class HUD : MonoBehaviour
         SetFlashAlpha(0f);
         ShowSkillReadiness(Hand.Left, -1f);
         ShowSkillReadiness(Hand.Right, -1f);
+        ApplyMode();
     }
 
     private void OnEnable() // can, enerji, akıl sağlığı ve etkileşim event'lerine abone olur
@@ -61,6 +67,8 @@ public class HUD : MonoBehaviour
         PlayerInteractor.OnHoldProgressChanged += ShowHoldProgress;
         PillUse.OnHoldProgressChanged += ShowHoldProgress;
         TorchSkill.OnReadinessChanged += ShowSkillReadiness;
+        GameSettings.OnChanged += ApplyMode;
+        SealSocket.OnSealPlaced += HandleSealPlaced;
     }
 
     private void OnDisable() // event aboneliklerini bırakır
@@ -74,6 +82,44 @@ public class HUD : MonoBehaviour
         PlayerInteractor.OnHoldProgressChanged -= ShowHoldProgress;
         PillUse.OnHoldProgressChanged -= ShowHoldProgress;
         TorchSkill.OnReadinessChanged -= ShowSkillReadiness;
+        GameSettings.OnChanged -= ApplyMode;
+        SealSocket.OnSealPlaced -= HandleSealPlaced;
+    }
+
+    private void ApplyMode() // eski arayüz (barlar, nişangâh, yazı, sayaç) sadece Classic HUD açıkken görünür
+    {
+        bool classic = GameSettings.ClassicHud;
+        SetActive(statusBars, classic);
+        SetActive(crosshair, classic);
+        SetActive(sealCounter != null ? sealCounter.gameObject : null, classic);
+        UpdateSealCounter();
+
+        if (!classic)
+        {
+            ShowPrompt(string.Empty);
+            ShowHoldProgress(0f);
+        }
+    }
+
+    private static void SetActive(GameObject target, bool active) // obje varsa açar ya da kapatır
+    {
+        if (target != null)
+        {
+            target.SetActive(active);
+        }
+    }
+
+    private void HandleSealPlaced(SealSocket socket) // mühür takılınca sayaç güncellenir
+    {
+        UpdateSealCounter();
+    }
+
+    private void UpdateSealCounter() // "Seals 1/4" sayacını yazar
+    {
+        if (sealCounter != null)
+        {
+            sealCounter.text = "Seals " + SealSocket.CountFilled() + "/" + SealSocket.Total;
+        }
     }
 
     private void HandleHealthChanged(float current, float max) // can barı görüntüsü buradan değişiyor
@@ -147,7 +193,7 @@ public class HUD : MonoBehaviour
             return;
         }
 
-        icon.enabled = readiness >= 0f;
+        icon.enabled = readiness >= 0f && GameSettings.ClassicHud;
         icon.fillAmount = readiness;
         icon.color = readiness >= 1f ? skillReadyColor : skillChargingColor;
     }
@@ -155,12 +201,12 @@ public class HUD : MonoBehaviour
     private void ShowPrompt(string text) // ortadaki etkileşim yazısı buradan değişiyor
     {
         promptLabel.text = text;
-        promptLabel.enabled = !string.IsNullOrEmpty(text);
+        promptLabel.enabled = !string.IsNullOrEmpty(text) && GameSettings.ClassicHud;
     }
 
     private void ShowHoldProgress(float progress) // basılı tutma çemberi buradan doluyor
     {
         holdCircle.fillAmount = progress;
-        holdCircle.enabled = progress > 0f;
+        holdCircle.enabled = progress > 0f && GameSettings.ClassicHud;
     }
 }

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7301041927625663059}
   - component: {fileID: 4477418380908532856}
   - component: {fileID: 75077041866329168}
+  - component: {fileID: 6112206663108943848}
   m_Layer: 0
   m_Name: Seal_World
   m_TagString: Untagged
@@ -132,6 +133,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: a77a602a3395f8640b4c528712d0b7d3, type: 2}
   pickupFormat: '{0} - Pick up {1}'
   swapFormat: Hold {0} - Swap for {1}
+  settleDistance: 3
 --- !u!114 &4477418380908532856
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -165,3 +167,23 @@ MonoBehaviour:
   greyboxRenderers:
   - {fileID: 1954865758318061015}
   modelInstance: {fileID: 0}
+--- !u!114 &6112206663108943848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4883556768629040950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f3ec1db1b1af1c4a9aa679c89667141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoldVisual
+  part: {fileID: 5659571534125658924}
+  offset: {x: 0, y: 0, z: 0}
+  startFactor: 0
+  endFactor: 0
+  scaleStart: 1
+  scaleEnd: 1.35
+  hideAtZero: 0
+  keepBottom: 1

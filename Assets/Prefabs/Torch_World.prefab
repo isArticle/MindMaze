@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5458277744993703129}
   - component: {fileID: 2991571620237537640}
   - component: {fileID: 820742081594643766}
+  - component: {fileID: 8293223202375132769}
   m_Layer: 0
   m_Name: Torch_World
   m_TagString: Untagged
@@ -131,6 +132,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 22aea5bdb7d9c7c41be8bd9f48277fda, type: 2}
   pickupFormat: '{0} - Pick up {1}'
   swapFormat: Hold {0} - Swap for {1}
+  settleDistance: 3
 --- !u!114 &820742081594643766
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -151,3 +153,23 @@ MonoBehaviour:
   greyboxRenderers:
   - {fileID: 1676666094633948735}
   modelInstance: {fileID: 0}
+--- !u!114 &8293223202375132769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1514234359187583331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f3ec1db1b1af1c4a9aa679c89667141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoldVisual
+  part: {fileID: 7942076063122061760}
+  offset: {x: 0, y: 0, z: 0}
+  startFactor: 0
+  endFactor: 0
+  scaleStart: 1
+  scaleEnd: 1.35
+  hideAtZero: 0
+  keepBottom: 1

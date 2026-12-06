@@ -12,8 +12,8 @@ public static class BalanceSetup
         ApplyCreatureTiers();
         Apply<HallucinationSounds>(("startSanity", 70f), ("calmInterval", 18f), ("panicInterval", 6f));
         Apply<PhantomSpawner>(
-            ("stopSanity", 40f), ("startSanity", 85f), ("glimpseStopSanity", 70f), ("minGlimpseInterval", 6f), ("maxGlimpseInterval", 10f),
-            ("jumpscareStartSanity", 70f), ("minJumpscareCooldown", 25f), ("maxJumpscareCooldown", 40f),
+            ("stopSanity", 40f), ("startSanity", 85f), ("glimpseStopSanity", 70f), ("minGlimpseInterval", 15f), ("maxGlimpseInterval", 25f),
+            ("jumpscareStartSanity", 70f), ("minJumpscareCooldown", 60f), ("maxJumpscareCooldown", 90f),
             ("minDistance", 4f), ("maxDistance", 14f), ("minSideAngle", 10f), ("maxSideAngle", 25f));
         ApplyToPrefab<PhantomCreature>(PhantomPath, ("lookAngle", 7f), ("lifetime", 2.5f), ("heightOffset", 1f));
         Apply<SanityCameraEffects>(

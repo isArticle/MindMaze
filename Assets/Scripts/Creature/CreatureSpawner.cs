@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 [Serializable]
 public struct SpawnTier
@@ -24,12 +25,16 @@ public class CreatureSpawner : MonoBehaviour
     [SerializeField] private float idleCheckInterval = 1f;
     [Tooltip("Meşaleyle öldürmeden sonra bu kadar saniye yeni yaratık doğmaz.")]
     [SerializeField] private float killRespawnDelay = 20f;
+    [Tooltip("Kâbus odasında doğan yaratıkların hızı.")]
+    [SerializeField] private float siegeSpeed = 4.5f;
+    [SerializeField] private float siegeSampleRadius = 3f;
     [Tooltip("Yüksekten alçağa sıralı olmalı. Akıl sağlığı minSanity'nin üstündeyse o kademe geçerlidir. Hız, oyuncunun yürüme hızından fazla olmalı.")]
     [SerializeField] private SpawnTier[] tiers;
 
     private readonly List<Creature> activeCreatures = new List<Creature>();
+    private readonly List<Creature> siegeCreatures = new List<Creature>();
 
-    public int ActiveCount => activeCreatures.Count;
+    public int ActiveCount => activeCreatures.Count + siegeCreatures.Count;
     private ObjectPool<Creature> pool;
     private IDamageable playerDamageable;
     private SpawnTier currentTier;
@@ -62,6 +67,36 @@ public class CreatureSpawner : MonoBehaviour
             blockedUntil = Time.time + killRespawnDelay;
             Despawn(creature);
         }
+        else if (siegeCreatures.Remove(creature))
+        {
+            Despawn(creature);
+        }
+    }
+
+    public void SpawnSiege(Vector3 point) // kâbus odasında akıl sağlığından bağımsız bir yaratık doğurur
+    {
+        if (!NavMesh.SamplePosition(point, out NavMeshHit hit, siegeSampleRadius, creaturePrefab.Agent.areaMask))
+        {
+            return;
+        }
+
+        Vector3 toPlayer = player.position - hit.position;
+        toPlayer.y = 0f;
+        Creature creature = pool.Get(hit.position, Quaternion.LookRotation(toPlayer));
+        creature.Activate(player, playerDamageable, siegeSpeed);
+        siegeCreatures.Add(creature);
+        smokeEffect.Play(hit.position);
+    }
+
+    public void EndSiege() // kâbus bitince oradaki yaratıkları dumanla kaybeder
+    {
+        foreach (Creature creature in siegeCreatures)
+        {
+            OnCreatureVanished?.Invoke(creature.transform.position);
+            Despawn(creature);
+        }
+
+        siegeCreatures.Clear();
     }
 
     private void HandleSanityChanged(float current, float max) // akıl sağlığına göre kademe, hız ve yaratık sayısı burada güncelleniyor

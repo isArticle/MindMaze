@@ -106,6 +106,9 @@ public class MazeBuilderWindow : EditorWindow
             case 'z':
                 MazeGateParts.Build<TimedGate>(root, ground, openAlongZ, openAlongZ ? cell.x : cell.z, mazeHeight);
                 break;
+            case 'g':
+                MazeGateParts.Build<NightmareGate>(root, ground, openAlongZ, openAlongZ ? cell.x : cell.z, mazeHeight);
+                break;
         }
     }
 

@@ -20,6 +20,7 @@ public abstract class LightSource : MonoBehaviour, ILightSource
     public Vector3 Position => transform.position;
     public virtual bool RestoresSanity => true;
     protected Light LightComponent => lightComponent;
+    protected ParticleSystem FlameEffect => flameEffect;
     protected virtual Vector3 WallCheckOrigin => Position;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -6,6 +6,8 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioSource heartbeatSource;
     [SerializeField] private AudioSource effectsSource;
     [SerializeField] private AudioSource stingSource;
+    [SerializeField] private AudioSource breathSource;
+    [SerializeField] private Stamina stamina;
     [SerializeField] private Health playerHealth;
     [SerializeField] private Hands hands;
 
@@ -16,6 +18,12 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private float heartbeatMinPitch = 0.8f;
     [SerializeField] private float heartbeatMaxPitch = 1.8f;
 
+    [Header("Nefes (enerji azalınca)")]
+    [SerializeField] private float breathStartStamina = 60f;
+    [SerializeField] private float breathMaxVolume = 0.8f;
+    [SerializeField] private float breathMinPitch = 0.9f;
+    [SerializeField] private float breathMaxPitch = 1.3f;
+
     [Header("Oyuncu sesleri (2D)")]
     [SerializeField] private SoundGroup hurt = new SoundGroup(0.9f, 0.06f);
     [SerializeField] private SoundGroup pickUp = new SoundGroup(0.6f, 0.08f);
@@ -25,11 +33,17 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private SoundGroup torchRelight = new SoundGroup(0.8f, 0.05f);
     [SerializeField] private SoundGroup hideEnter = new SoundGroup(0.7f, 0.05f);
     [SerializeField] private SoundGroup hideExit = new SoundGroup(0.7f, 0.05f);
+    [SerializeField] private SoundGroup noteOpen = new SoundGroup(0.7f, 0.05f);
+    [SerializeField] private SoundGroup skillReady = new SoundGroup(0.7f, 0.03f);
 
     [Header("Dünya sesleri (3D)")]
     [SerializeField] private SoundGroup creatureDeath = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup creatureVanish = new SoundGroup(0.8f, 0.05f);
     [SerializeField] private SoundGroup gateMove = new SoundGroup(1f, 0.05f);
+    [SerializeField] private SoundGroup nightmareStart = new SoundGroup(1f, 0f);
+    [SerializeField] private SoundGroup puzzleCorrect = new SoundGroup(0.9f, 0.03f);
+    [SerializeField] private SoundGroup puzzleWrong = new SoundGroup(0.9f, 0.03f);
+    [SerializeField] private SoundGroup puzzleSolved = new SoundGroup(1f, 0f);
 
     [Header("Jumpscare (2D, yüksek)")]
     [SerializeField] private SoundGroup jumpscare = new SoundGroup(1f, 0.05f);
@@ -41,6 +55,8 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private SoundGroup deathSting = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup winSting = new SoundGroup(1f, 0f);
 
+    private readonly float[] lastReadiness = { -1f, -1f };
+
     private void Awake() // oyun bitince dünya sesleri duraklasa da ölüm/kazanma müziği çalabilsin
     {
         stingSource.ignoreListenerPause = true;
@@ -50,10 +66,17 @@ public class AudioManager : MonoBehaviour
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         playerHealth.OnDamaged += HandleDamaged;
+
+        if (stamina != null)
+        {
+            stamina.OnStaminaChanged += HandleStaminaChanged;
+        }
+
         hands.OnHandChanged += HandleHandChanged;
         hands.OnItemDropped += HandleItemDropped;
         PillUse.OnPillConsumed += HandlePillConsumed;
         TorchSkill.OnSkillUsed += HandleSkillUsed;
+        TorchSkill.OnReadinessChanged += HandleReadiness;
         WallTorch.OnRelit += HandleRelit;
         Creature.OnKilled += HandleCreatureKilled;
         CreatureSpawner.OnCreatureVanished += HandleCreatureVanished;
@@ -62,6 +85,11 @@ public class AudioManager : MonoBehaviour
         SealSocket.OnSealPlaced += HandleSealPlaced;
         PlayerNoise.OnSealHum += HandleSealHum;
         MazeGate.OnMoved += HandleGateMoved;
+        RoomPuzzle.OnProgress += HandlePuzzleProgress;
+        NightmareRoom.OnStarted += HandleNightmareStarted;
+        Note.OnRead += HandleNoteRead;
+        RoomPuzzle.OnMistake += HandlePuzzleMistake;
+        RoomPuzzle.OnSolved += HandlePuzzleSolved;
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
         GameManager.OnGameOver += HandleGameOver;
     }
@@ -70,10 +98,17 @@ public class AudioManager : MonoBehaviour
     {
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
         playerHealth.OnDamaged -= HandleDamaged;
+
+        if (stamina != null)
+        {
+            stamina.OnStaminaChanged -= HandleStaminaChanged;
+        }
+
         hands.OnHandChanged -= HandleHandChanged;
         hands.OnItemDropped -= HandleItemDropped;
         PillUse.OnPillConsumed -= HandlePillConsumed;
         TorchSkill.OnSkillUsed -= HandleSkillUsed;
+        TorchSkill.OnReadinessChanged -= HandleReadiness;
         WallTorch.OnRelit -= HandleRelit;
         Creature.OnKilled -= HandleCreatureKilled;
         CreatureSpawner.OnCreatureVanished -= HandleCreatureVanished;
@@ -82,6 +117,11 @@ public class AudioManager : MonoBehaviour
         SealSocket.OnSealPlaced -= HandleSealPlaced;
         PlayerNoise.OnSealHum -= HandleSealHum;
         MazeGate.OnMoved -= HandleGateMoved;
+        RoomPuzzle.OnProgress -= HandlePuzzleProgress;
+        NightmareRoom.OnStarted -= HandleNightmareStarted;
+        Note.OnRead -= HandleNoteRead;
+        RoomPuzzle.OnMistake -= HandlePuzzleMistake;
+        RoomPuzzle.OnSolved -= HandlePuzzleSolved;
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
         GameManager.OnGameOver -= HandleGameOver;
     }
@@ -101,6 +141,40 @@ public class AudioManager : MonoBehaviour
         if (!heartbeatSource.isPlaying)
         {
             heartbeatSource.Play();
+        }
+    }
+
+    private void HandleStaminaChanged(float current, float max) // enerji azaldıkça nefes sesi güçlenir ve hızlanır
+    {
+        float tiredness = Mathf.InverseLerp(breathStartStamina, 0f, current);
+
+        if (breathSource == null || tiredness <= 0f)
+        {
+            if (breathSource != null)
+            {
+                breathSource.Stop();
+            }
+
+            return;
+        }
+
+        breathSource.volume = breathMaxVolume * tiredness * tiredness;
+        breathSource.pitch = Mathf.Lerp(breathMinPitch, breathMaxPitch, tiredness);
+
+        if (!breathSource.isPlaying)
+        {
+            breathSource.Play();
+        }
+    }
+
+    private void HandleReadiness(Hand hand, float readiness) // meşale yeteneği dolup hazır olunca kıvılcım sesi çalar
+    {
+        float previous = lastReadiness[(int)hand];
+        lastReadiness[(int)hand] = readiness;
+
+        if (readiness >= 1f && previous >= 0f && previous < 1f)
+        {
+            skillReady.Play(effectsSource);
         }
     }
 
@@ -165,6 +239,31 @@ public class AudioManager : MonoBehaviour
     private void HandleGateMoved(Vector3 position) // kayan duvar hareket edince sesini yerinde 3D çalar
     {
         gateMove.PlayAt(position);
+    }
+
+    private void HandleNightmareStarted(Vector3 position) // kâbus başlayınca sesi odada 3D çalar
+    {
+        nightmareStart.PlayAt(position);
+    }
+
+    private void HandleNoteRead(string key) // not açılınca kağıt sesi çalar
+    {
+        noteOpen.Play(effectsSource);
+    }
+
+    private void HandlePuzzleProgress(Vector3 position) // bulmacada doğru adım atılınca sesi yerinde 3D çalar
+    {
+        puzzleCorrect.PlayAt(position);
+    }
+
+    private void HandlePuzzleMistake(Vector3 position) // bulmacada yanlış hamlede sesi yerinde 3D çalar
+    {
+        puzzleWrong.PlayAt(position);
+    }
+
+    private void HandlePuzzleSolved(RoomPuzzle puzzle) // bulmaca çözülünce sesi odada 3D çalar
+    {
+        puzzleSolved.PlayAt(puzzle.Anchor);
     }
 
     private void HandleHidingChanged(HidingSpot spot) // dolaba girerken ve çıkarken kapak sesini çalar

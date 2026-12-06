@@ -5,7 +5,7 @@ using UnityEngine;
 public static class AudioSetup
 {
     private static readonly string[] AudioFolder = { "Assets/Audio" };
-    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace", "Whisper", "PhantomStep", "PhantomGrowl", "CreatureStep", "CreatureGrowl", "CreatureAttack", "CreatureAlert", "CreatureSniff", "GateMove" };
+    private static readonly string[] MonoPrefixes = { "CreatureDeath", "CreatureVanish", "SealPlace", "Whisper", "PhantomStep", "PhantomGrowl", "CreatureStep", "CreatureGrowl", "CreatureAttack", "CreatureAlert", "CreatureSniff", "GateMove", "PuzzleCorrect", "PuzzleWrong", "PuzzleSolved", "NightmareStart" };
     private const string CreaturePrefabPath = "Assets/Prefabs/Creature.prefab";
 
     public static void Run() // Assets/Audio altındaki sesleri dosya adının önekine göre ilgili alanlara bağlar
@@ -18,6 +18,7 @@ public static class AudioSetup
         if (manager != null)
         {
             EnsureStingSource(manager);
+            EnsureBreathSource(manager);
             SerializedObject serialized = new SerializedObject(manager);
             FillArray(serialized, "hurt", clips, "Hurt");
             FillArray(serialized, "pickUp", clips, "PickUp");
@@ -33,12 +34,19 @@ public static class AudioSetup
             FillArray(serialized, "winSting", clips, "WinSting");
             FillArray(serialized, "sealHum", clips, "SealHum");
             FillArray(serialized, "gateMove", clips, "GateMove");
+            FillArray(serialized, "puzzleCorrect", clips, "PuzzleCorrect");
+            FillArray(serialized, "puzzleWrong", clips, "PuzzleWrong");
+            FillArray(serialized, "puzzleSolved", clips, "PuzzleSolved");
+            FillArray(serialized, "noteOpen", clips, "NoteOpen");
+            FillArray(serialized, "nightmareStart", clips, "NightmareStart");
+            FillArray(serialized, "skillReady", clips, "SkillReady");
             FillArray(serialized, "hideEnter", clips, "HideEnter");
             FillArray(serialized, "hideExit", clips, "HideExit");
             serialized.ApplyModifiedProperties();
 
             SetSourceClip(manager.transform.Find("Ambience"), clips, "Ambience");
             SetSourceClip(manager.transform.Find("Heartbeat"), clips, "Heartbeat");
+            SetSourceClip(manager.transform.Find("Breath"), clips, "Breath");
         }
 
         HallucinationSounds hallucinations = Object.FindAnyObjectByType<HallucinationSounds>();
@@ -110,6 +118,42 @@ public static class AudioSetup
 
         SerializedObject serialized = new SerializedObject(manager);
         serialized.FindProperty("stingSource").objectReferenceValue = holder.GetComponent<AudioSource>();
+        serialized.ApplyModifiedProperties();
+    }
+
+    public static void AssignBeacons(Transform rooms) // her odanın uzaktan duyulan uğultu kaynağına RoomBeacon_A..D önekli sesi koyar (boşsa)
+    {
+        List<AudioClip> clips = LoadAllClips();
+        string[] roomNames = { "LightRoom", "PlateRoom", "SymbolRoom", "NightmareRoom" };
+        string[] letters = { "A", "B", "C", "D" };
+
+        for (int i = 0; i < roomNames.Length; i++)
+        {
+            ForceMono(Matching(clips, "RoomBeacon_" + letters[i]));
+            Transform room = rooms.Find(roomNames[i]);
+            SetSourceClip(room != null ? room.Find("Beacon") : null, clips, "RoomBeacon_" + letters[i]);
+        }
+    }
+
+    private static void EnsureBreathSource(AudioManager manager) // enerji azalınca çalan 2D nefes loop kaynağını kurar ve oyuncunun enerjisine bağlar
+    {
+        Transform holder = manager.transform.Find("Breath");
+
+        if (holder == null)
+        {
+            GameObject created = new GameObject("Breath");
+            Undo.RegisterCreatedObjectUndo(created, "Breath");
+            Undo.SetTransformParent(created.transform, manager.transform, "Breath");
+            AudioSource source = created.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            holder = created.transform;
+        }
+
+        SerializedObject serialized = new SerializedObject(manager);
+        serialized.FindProperty("breathSource").objectReferenceValue = holder.GetComponent<AudioSource>();
+        serialized.FindProperty("stamina").objectReferenceValue = Object.FindAnyObjectByType<Stamina>();
         serialized.ApplyModifiedProperties();
     }
 
