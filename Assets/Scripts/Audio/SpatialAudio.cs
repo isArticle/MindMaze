@@ -64,10 +64,9 @@ public static class SpatialAudio
         GameObject holder = new GameObject("Sfx");
         holder.transform.position = position;
 
+        AudioSource source = holder.AddComponent<AudioSource>();
         AudioLowPassFilter filter = holder.AddComponent<AudioLowPassFilter>();
         filter.cutoffFrequency = CutoffFor(occlusion);
-
-        AudioSource source = holder.AddComponent<AudioSource>();
         source.clip = clip;
         source.volume = volume * VolumeFactorFor(occlusion);
         source.pitch = pitch;
