@@ -19,6 +19,16 @@ public class AudioOcclusion : MonoBehaviour
 
     private void Update() // belirli aralıkla duvar sayısına bakar, kapanmayı yumuşakça uygulayıp sesi kısar ve boğar
     {
+        if (source.clip == null)
+        {
+            return;
+        }
+
+        if (lowPass == null)
+        {
+            lowPass = source.gameObject.AddComponent<AudioLowPassFilter>();
+        }
+
         if (Time.time >= nextCheck)
         {
             nextCheck = Time.time + checkInterval;

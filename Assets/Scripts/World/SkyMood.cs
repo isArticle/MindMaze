@@ -27,7 +27,7 @@ public class SkyMood : MonoBehaviour
         RenderSettings.skybox = instance;
         baseTop = instance.GetColor(TopColorId);
         baseHorizon = instance.GetColor(HorizonColorId);
-        baseMoon = moonlight.color;
+        baseMoon = moonlight != null ? moonlight.color : Color.black;
     }
 
     private void OnEnable() // takılan mühürleri dinler
@@ -39,7 +39,10 @@ public class SkyMood : MonoBehaviour
     {
         SealSocket.OnSealPlaced -= HandleSealPlaced;
         RenderSettings.skybox = original;
-        moonlight.color = baseMoon;
+        if (moonlight != null)
+        {
+            moonlight.color = baseMoon;
+        }
     }
 
     private void HandleSealPlaced(SealSocket socket) // takılan mühür oranı gökyüzünün hedef kızarma oranı olur
@@ -52,6 +55,9 @@ public class SkyMood : MonoBehaviour
         shown = Mathf.MoveTowards(shown, goal, changeSpeed * Time.deltaTime);
         instance.SetColor(TopColorId, Color.Lerp(baseTop, finalTopColor, shown));
         instance.SetColor(HorizonColorId, Color.Lerp(baseHorizon, finalHorizonColor, shown));
-        moonlight.color = Color.Lerp(baseMoon, finalMoonColor, shown);
+        if (moonlight != null)
+        {
+            moonlight.color = Color.Lerp(baseMoon, finalMoonColor, shown);
+        }
     }
 }

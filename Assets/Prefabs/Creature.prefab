@@ -198,6 +198,7 @@ GameObject:
   - component: {fileID: 5979626148639184906}
   - component: {fileID: 7523977026139850111}
   - component: {fileID: 3752681469150035963}
+  - component: {fileID: 5672549199611750616}
   m_Layer: 0
   m_Name: Creature
   m_TagString: Untagged
@@ -613,6 +614,22 @@ MonoBehaviour:
   runBob: 0.15
   runLean: 20
   runSway: 6
+--- !u!114 &5672549199611750616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049468674034244617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7c2816da8f928041bd2398494789ffb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioOcclusion
+  source: {fileID: 8512463282162934002}
+  lowPass: {fileID: 0}
+  checkInterval: 0.15
+  smoothing: 8
 --- !u!1 &7588698241982293917
 GameObject:
   m_ObjectHideFlags: 0
