@@ -3,13 +3,11 @@ using UnityEngine;
 
 public static class GameSettings
 {
-    private const string ClassicHudKey = "classicHud";
     private const string SensitivityKey = "mouseSensitivity";
     private const string VolumeKey = "masterVolume";
     private const string BrightnessKey = "brightness";
     private const string EffectsKey = "cameraEffects";
 
-    private static bool classicHud;
     private static float sensitivity = 1f;
     private static float volume = 1f;
     private static float brightness;
@@ -18,11 +16,10 @@ public static class GameSettings
 
     public static event Action OnChanged;
 
-    public static bool ClassicHud => Read(() => classicHud); // eski bar ve yazılı arayüz açık mı
-    public static float MouseSensitivity => Read(() => sensitivity); // fare hassasiyet çarpanı (1 = normal)
-    public static float MasterVolume => Read(() => volume); // genel ses seviyesi (0-1)
-    public static float Brightness => Read(() => brightness); // parlaklık ayarı (-1 ile 1 arası, ekran pozlaması)
-    public static float CameraEffects => Read(() => effects); // kamera sallanma ve titreme efektlerinin gücü (0-1)
+    public static float MouseSensitivity { get { Load(); return sensitivity; } } // fare hassasiyet çarpanı (1 = normal)
+    public static float MasterVolume { get { Load(); return volume; } } // genel ses seviyesi (0-1)
+    public static float Brightness { get { Load(); return brightness; } } // parlaklık ayarı (-1 ile 1 arası, ekran pozlaması)
+    public static float CameraEffects { get { Load(); return effects; } } // kamera sallanma ve titreme efektlerinin gücü (0-1)
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() // Play'e girerken ayarları yeniden okutur
@@ -30,50 +27,32 @@ public static class GameSettings
         isLoaded = false;
     }
 
-    public static void SetClassicHud(bool value) // eski arayüzü açıp kapatır
-    {
-        Load();
-        classicHud = value;
-        PlayerPrefs.SetInt(ClassicHudKey, value ? 1 : 0);
-        OnChanged?.Invoke();
-    }
-
     public static void SetMouseSensitivity(float value) // fare hassasiyetini değiştirir
     {
-        Load();
-        sensitivity = value;
-        PlayerPrefs.SetFloat(SensitivityKey, value);
-        OnChanged?.Invoke();
+        Set(ref sensitivity, SensitivityKey, value);
     }
 
     public static void SetMasterVolume(float value) // genel ses seviyesini değiştirir
     {
-        Load();
-        volume = value;
-        PlayerPrefs.SetFloat(VolumeKey, value);
-        OnChanged?.Invoke();
+        Set(ref volume, VolumeKey, value);
     }
 
     public static void SetBrightness(float value) // parlaklığı değiştirir
     {
-        Load();
-        brightness = value;
-        PlayerPrefs.SetFloat(BrightnessKey, value);
-        OnChanged?.Invoke();
+        Set(ref brightness, BrightnessKey, value);
     }
 
     public static void SetCameraEffects(float value) // kamera efektlerinin gücünü değiştirir
     {
-        Load();
-        effects = value;
-        PlayerPrefs.SetFloat(EffectsKey, value);
-        OnChanged?.Invoke();
+        Set(ref effects, EffectsKey, value);
     }
 
-    private static T Read<T>(Func<T> getter) // ayarlar yüklenmediyse yükleyip değeri verir
+    private static void Set(ref float field, string key, float value) // ayarı değiştirir, kaydeder ve bildirir
     {
         Load();
-        return getter();
+        field = value;
+        PlayerPrefs.SetFloat(key, value);
+        OnChanged?.Invoke();
     }
 
     private static void Load() // ayarları kayıttan ilk çağrıda okur
@@ -83,7 +62,6 @@ public static class GameSettings
             return;
         }
 
-        classicHud = PlayerPrefs.GetInt(ClassicHudKey, 0) == 1;
         sensitivity = PlayerPrefs.GetFloat(SensitivityKey, 1f);
         volume = PlayerPrefs.GetFloat(VolumeKey, 1f);
         brightness = PlayerPrefs.GetFloat(BrightnessKey, 0f);

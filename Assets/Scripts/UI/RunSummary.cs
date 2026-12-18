@@ -16,9 +16,8 @@ public class RunSummary : MonoBehaviour
         RunTimer.OnRunFinished -= HandleFinished;
     }
 
-    private void HandleFinished(float time, float best, bool isNewBest) // kazanma ekranında süreyi ve en iyi süreyi gösterir
+    private void HandleFinished(float time) // kazanma ekranında süreyi gösterir
     {
-        string record = isNewBest ? Localization.Get("menu_new_best") : Localization.Get("menu_best") + " " + RunTimer.Format(best);
-        label.text = RunTimer.Format(time) + "\n" + record;
+        label.text = RunTimer.Format(time);
     }
 }

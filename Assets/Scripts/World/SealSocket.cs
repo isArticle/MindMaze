@@ -9,10 +9,6 @@ public class SealSocket : MonoBehaviour, IInteractable
     [SerializeField] private SealData requiredSeal;
     [Tooltip("Mühür takılınca açılacak model (kutunun üstündeki kapsül).")]
     [SerializeField] private GameObject placedVisual;
-    [Tooltip("{0} tuş, {1} mührün adı.")]
-    [SerializeField] private string placeFormat = "Hold {0} - Place {1}";
-    [Tooltip("{0} mührün adı.")]
-    [SerializeField] private string missingFormat = "Requires {0}";
 
     private static readonly List<SealSocket> all = new List<SealSocket>();
 
@@ -68,10 +64,10 @@ public class SealSocket : MonoBehaviour, IInteractable
 
         if (keys == null)
         {
-            return string.Format(missingFormat, requiredSeal.DisplayName);
+            return string.Format(Localization.Get("prompt_requires"), requiredSeal.DisplayName);
         }
 
-        return string.Format(placeFormat, keys, requiredSeal.DisplayName);
+        return string.Format(Localization.Get("prompt_place"), keys, requiredSeal.DisplayName);
     }
 
     public bool RequiresHold(Hand hand, Hands hands) // o elde mühür varsa çember dolana kadar basılı tutulur
@@ -87,9 +83,7 @@ public class SealSocket : MonoBehaviour, IInteractable
         }
 
         hands.Clear(hand);
-        isFilled = true;
-        placedVisual.SetActive(true);
-        OnSealPlaced?.Invoke(this);
+        ForcePlace();
     }
 
     public static void ForcePlaceAll() // tüm yuvaları dolu sayar (sunum modu)
@@ -100,7 +94,7 @@ public class SealSocket : MonoBehaviour, IInteractable
         }
     }
 
-    public void ForcePlace() // mührü elde aramadan yuvaya takılı sayar (sunum modu)
+    private void ForcePlace() // mührü elde aramadan yuvaya takılı sayar (sunum modu)
     {
         if (isFilled)
         {
@@ -110,6 +104,11 @@ public class SealSocket : MonoBehaviour, IInteractable
         isFilled = true;
         placedVisual.SetActive(true);
         OnSealPlaced?.Invoke(this);
+    }
+
+    public bool Accepts(SealData seal) // bu yuva verilen mührü kabul ediyor mu
+    {
+        return requiredSeal == seal;
     }
 
     private bool HoldsSeal(Hand hand, Hands hands) // o elde bu yuvanın mührü var mı

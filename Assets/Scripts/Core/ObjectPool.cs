@@ -7,6 +7,8 @@ public class ObjectPool<T> where T : Component
     private readonly Transform parent;
     private readonly Queue<T> available = new Queue<T>();
 
+    public Transform Parent => parent;
+
     public ObjectPool(T prefab, int initialSize, Transform parent) // havuzu kurar, başta istenen sayıda kopya hazırlar
     {
         this.prefab = prefab;

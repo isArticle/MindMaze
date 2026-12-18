@@ -22,13 +22,17 @@ public class Elevator : MonoBehaviour
     [SerializeField] private PlayerLook look;
     [SerializeField] private Image whiteFade;
     [SerializeField] private float descentDuration = 4f;
+    [Tooltip("Kabinin içindeki yuva: son mühür buraya konunca asansör iner.")]
+    [SerializeField] private SealSocket finalSocket;
+    [Tooltip("Y odasındaki bu kadar mühür takılınca kapı açılır.")]
+    [SerializeField] private int sealsToOpen = 2;
 
     private bool isOpen;
     private bool isDescending;
+    private int placedOutside;
+    private bool finalPlacedEarly;
     private Vector3 leftClosed;
     private Vector3 rightClosed;
-
-    public bool IsOpen => isOpen;
 
     private void Awake() // kapılar kapalı, final notu gizli, beyaz perde saydam başlar
     {
@@ -39,17 +43,27 @@ public class Elevator : MonoBehaviour
         SetFade(0f);
     }
 
-    private void OnEnable() // takılan mühürleri dinler
+    public static bool IsDescending { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() // Play'e girerken iniş durumunu sıfırlar
+    {
+        IsDescending = false;
+    }
+
+    private void OnEnable() // takılan mühürleri ve yeniden doğmayı dinler
     {
         SealSocket.OnSealPlaced += HandleSealPlaced;
+        GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // dinlemeyi bırakır
     {
         SealSocket.OnSealPlaced -= HandleSealPlaced;
+        GameManager.OnRespawned -= HandleRespawned;
     }
 
-    public void Descend() // asansörü indirir: kapılar kapanır, ekran beyaza döner, iniş biter
+    private void Descend() // asansörü indirir: kapılar kapanır, ekran beyaza döner, iniş biter
     {
         if (isOpen && !isDescending)
         {
@@ -57,21 +71,36 @@ public class Elevator : MonoBehaviour
         }
     }
 
-    private void HandleSealPlaced(SealSocket socket) // dördüncü anı da yerine konunca asansör açılır
+    private void HandleSealPlaced(SealSocket socket) // son yuvaya mühür konunca (kapı henüz açık değilse açılınca) asansör iner, diğer yuvalarda yeterli mühür toplanınca kapı açılır
     {
-        if (!isOpen && SealSocket.CountFilled() >= SealSocket.Total)
+        if (socket == finalSocket)
+        {
+            finalPlacedEarly = !isOpen;
+            Descend();
+            return;
+        }
+
+        placedOutside++;
+
+        if (!isOpen && placedOutside >= sealsToOpen)
         {
             isOpen = true;
             finaleNote.SetActive(true);
             indicator.sharedMaterial = openMaterial;
             StartCoroutine(MoveDoors(true));
             OnOpened?.Invoke(transform.position);
+
+            if (finalPlacedEarly)
+            {
+                Descend();
+            }
         }
     }
 
     private IEnumerator DescendRoutine() // oyuncuyu durdurur, kapıları kapatır, ekranı beyaza çevirip inişi bildirir
     {
         isDescending = true;
+        IsDescending = true;
         controller.SetMovementEnabled(false);
         look.SetLookEnabled(false);
         OnDescentStarted?.Invoke();
@@ -85,6 +114,20 @@ public class Elevator : MonoBehaviour
 
         SetFade(1f);
         OnDescended?.Invoke();
+    }
+
+    private void HandleRespawned() // iniş sırasında ölünce iniş iptal olur: perde açılır, kapılar yeniden açılır
+    {
+        if (!isDescending)
+        {
+            return;
+        }
+
+        StopAllCoroutines();
+        isDescending = false;
+        IsDescending = false;
+        SetFade(0f);
+        StartCoroutine(MoveDoors(true));
     }
 
     private IEnumerator MoveDoors(bool open) // kapı kanatlarını açar ya da kapatır

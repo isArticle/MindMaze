@@ -11,8 +11,6 @@ public class WallTorch : MonoBehaviour, IInteractable
     [SerializeField] private bool unlimited;
     [Tooltip("Meşale tükenince kapanan alev ve ışık objeleri.")]
     [SerializeField] private GameObject[] burningParts;
-    [Tooltip("{0} yerine meşaleyi tutan elin tuşu yazılır.")]
-    [SerializeField] private string relightFormat = "Hold {0} - Light torch";
 
     private int usesLeft;
 
@@ -35,7 +33,7 @@ public class WallTorch : MonoBehaviour, IInteractable
             return string.Empty;
         }
 
-        return string.Format(relightFormat, keys);
+        return string.Format(Localization.Get("prompt_relight"), keys);
     }
 
     private bool IsSpent => !unlimited && usesLeft <= 0;

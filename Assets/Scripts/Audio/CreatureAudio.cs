@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.Serialization;
 
 public class CreatureAudio : MonoBehaviour
 {
@@ -10,7 +9,6 @@ public class CreatureAudio : MonoBehaviour
     [Tooltip("Loop çalan ayak sesi kaynağı (CreatureStep sesi buraya konur).")]
     [SerializeField] private AudioSource footstepSource;
     [Tooltip("Hırıltı ve saldırı seslerinin çaldığı 3D kaynak.")]
-    [FormerlySerializedAs("growlSource")]
     [SerializeField] private AudioSource voiceSource;
     [SerializeField] private float movingSpeedThreshold = 0.2f;
     [SerializeField] private CreatureGait gait;

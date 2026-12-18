@@ -1,46 +1,54 @@
 using System;
-using System.Collections;
 using UnityEngine;
 
 public class NightmareRoom : MonoBehaviour
 {
     public static event Action<Vector3> OnStarted;
 
-    [SerializeField] private NightmareGate gate;
+    [SerializeField] private SanitySystem sanity;
+    [SerializeField] private SealData memory;
     [Tooltip("Odanın merkezi (mührün durduğu kaide).")]
     [SerializeField] private Transform center;
-    [SerializeField] private CreatureSpawner spawner;
-    [SerializeField] private SealData memory;
-    [Tooltip("Yaratıkların doğacağı noktalar.")]
-    [SerializeField] private Transform[] spawnPoints;
+    [Tooltip("Asansör açılana kadar gizli kalan mühür.")]
+    [SerializeField] private GameObject sealObject;
+    [Tooltip("Mühür açığa çıkınca açılan pusula işaretçisi.")]
+    [SerializeField] private CompassTarget compassMarker;
     [SerializeField] private float triggerRadius = 10f;
-    [SerializeField] private float spawnDelay = 1.5f;
-    [Tooltip("Kapının kapalı kaldığı süre (saniye); sonra yaratıklar kaybolur, kapı açılır.")]
-    [SerializeField] private float duration = 25f;
 
     private bool isTriggered;
 
-    private void OnEnable() // mührün alınmasını dinler
+    private void Awake() // mühür ve pusula işaretçisi asansör açılana kadar gizli başlar
     {
+        sealObject.SetActive(false);
+        compassMarker.enabled = false;
+    }
+
+    private void OnEnable() // asansörün açılmasını ve mührün alınmasını dinler
+    {
+        Elevator.OnOpened += HandleElevatorOpened;
         WorldItem.OnPickedUp += HandlePickedUp;
         GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // dinlemeyi bırakır
     {
+        Elevator.OnOpened -= HandleElevatorOpened;
         WorldItem.OnPickedUp -= HandlePickedUp;
         GameManager.OnRespawned -= HandleRespawned;
     }
 
-    private void HandleRespawned() // oyuncu yeniden doğunca kâbus yarıda kesilir, kapı açılır, istenirse mühürle tekrar denenir
+    private void HandleElevatorOpened(Vector3 position) // asansör açılınca son mühür ortaya çıkar, pusula artık buraya götürür
     {
-        StopAllCoroutines();
-        spawner.EndSiege();
-        gate.Release();
+        sealObject.SetActive(true);
+        compassMarker.enabled = true;
+    }
+
+    private void HandleRespawned() // oyuncu ölünce çöküş sıfırlanır; mühür yerde kalmışsa yeniden alınca tekrar başlar
+    {
         isTriggered = false;
     }
 
-    private void HandlePickedUp(ItemData item, Vector3 at) // anı mührü odadan alınınca kâbus başlar
+    private void HandlePickedUp(ItemData item, Vector3 at) // son mühür odadan alınınca akıl sağlığı çöker
     {
         bool isMemory = item == memory && (at - center.position).sqrMagnitude < triggerRadius * triggerRadius;
 
@@ -50,28 +58,13 @@ public class NightmareRoom : MonoBehaviour
         }
     }
 
-    public void Begin() // kâbusu başlatır (mühür alınınca ya da test modundan); bir kez çalışır
+    public void Begin() // akıl sağlığını sıfıra düşürüp kilitler (mühür alınınca ya da test modundan); bir kez çalışır
     {
         if (!isTriggered)
         {
             isTriggered = true;
-            StartCoroutine(NightmareRoutine());
+            sanity.Collapse();
+            OnStarted?.Invoke(center.position);
         }
-    }
-
-    private IEnumerator NightmareRoutine() // kapı kapanır, yaratıklar doğar, süre dolunca yaratıklar kaybolup kapı açılır
-    {
-        gate.Seal();
-        OnStarted?.Invoke(center.position);
-        yield return new WaitForSeconds(spawnDelay);
-
-        foreach (Transform point in spawnPoints)
-        {
-            spawner.SpawnSiege(point.position);
-        }
-
-        yield return new WaitForSeconds(duration);
-        spawner.EndSiege();
-        gate.Release();
     }
 }

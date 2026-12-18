@@ -20,9 +20,16 @@ public class GameManager : MonoBehaviour
     [Tooltip("Ölünce base'de doğarken akıl sağlığı bu değere yükselir.")]
     [SerializeField] private float respawnSanity = 60f;
 
-    private bool isOver;
     private Vector3 spawnPosition;
     private Quaternion spawnRotation;
+
+    public static bool IsOver { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() // Play'e girerken oyun bitti durumunu sıfırlar
+    {
+        IsOver = false;
+    }
 
     private void Awake() // doğuş noktasını saklar, ölüm ve kazanma ekranlarını gizler, zamanı ve sesi normale döndürür
     {
@@ -58,12 +65,12 @@ public class GameManager : MonoBehaviour
 
     private void EndGame(GameObject screen, bool won) // kontrolleri kapatır, dünyayı dondurur, ekranı açar, oyunun bittiğini bildirir
     {
-        if (isOver)
+        if (IsOver)
         {
             return;
         }
 
-        isOver = true;
+        IsOver = true;
         SetWorldFrozen(true);
         playerController.SetMovementEnabled(false);
         playerLook.SetLookEnabled(false);
@@ -98,12 +105,13 @@ public class GameManager : MonoBehaviour
         deathScreen.SetActive(false);
         playerHealth.Revive();
         stamina.Refill();
+        sanity.Unlock();
         sanity.Restore(respawnSanity);
         playerController.Teleport(spawnPosition);
         playerLook.Face(spawnRotation);
         playerController.SetMovementEnabled(true);
         playerLook.SetLookEnabled(true);
-        isOver = false;
+        IsOver = false;
         OnRespawned?.Invoke();
     }
 }

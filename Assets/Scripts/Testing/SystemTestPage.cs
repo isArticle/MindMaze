@@ -9,14 +9,12 @@ public class SystemTestPage : TestPage
 
     public override string Title => "Sistem"; // sayfa adı
 
-    protected override void Build(List<TestAction> list) // iyileşme, ölüm, sahne, dil, arayüz ve süre sıfırlama eylemlerini ekler
+    protected override void Build(List<TestAction> list) // iyileşme, ölüm, sahne, dil eylemlerini ekler
     {
         list.Add(new TestAction("Heal + stamina", HealAll));
         list.Add(new TestAction("Kill player (respawn)", Kill));
         list.Add(new TestAction("Reload scene", Reload));
         list.Add(new TestAction("Language EN/TR", ToggleLanguage));
-        list.Add(new TestAction("Classic HUD on/off", ToggleClassicHud));
-        list.Add(new TestAction("Reset best time", ResetBestTime));
     }
 
     private void HealAll() // canı ve enerjiyi doldurur
@@ -44,15 +42,4 @@ public class SystemTestPage : TestPage
         Report("Language " + Localization.Current);
     }
 
-    private void ToggleClassicHud() // eski arayüzü açıp kapatır
-    {
-        GameSettings.SetClassicHud(!GameSettings.ClassicHud);
-        Report("Classic HUD " + GameSettings.ClassicHud);
-    }
-
-    private void ResetBestTime() // kayıtlı en iyi süreyi siler
-    {
-        RunTimer.ResetBest();
-        Report("Best time reset");
-    }
 }

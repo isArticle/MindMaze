@@ -10,10 +10,6 @@ public class SoundGroup
     [Range(0f, 0.5f)]
     [SerializeField] private float pitchVariation = 0.08f;
 
-    public SoundGroup() // varsayılan ayarlarla boş grup
-    {
-    }
-
     public SoundGroup(float defaultVolume, float defaultPitchVariation) // gruba özel başlangıç ses seviyesi ve ton farkı
     {
         volume = defaultVolume;

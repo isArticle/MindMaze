@@ -4,7 +4,6 @@ using UnityEngine.InputSystem;
 
 public class PillUse : MonoBehaviour
 {
-    public static event Action<float> OnHoldProgressChanged;
     public static event Action OnPillConsumed;
     public static event Action<Hand, float> OnHandHoldProgress;
 
@@ -33,7 +32,7 @@ public class PillUse : MonoBehaviour
 
     private void Update() // hap tutan elin tıkı basılı tutuldukça çemberi doldurur, dolunca hapı içer
     {
-        if (PauseMenu.IsPaused)
+        if (InputGate.IsBlocked)
         {
             return;
         }
@@ -48,7 +47,6 @@ public class PillUse : MonoBehaviour
         }
 
         holdTimer += Time.deltaTime;
-        OnHoldProgressChanged?.Invoke(holdTimer / holdDuration);
         OnHandHoldProgress?.Invoke(hand.Value, holdTimer / holdDuration);
 
         if (holdTimer >= holdDuration)
@@ -58,8 +56,13 @@ public class PillUse : MonoBehaviour
         }
     }
 
-    private Hand? PressedPillHand() // tıkı basılı ve elinde hap olan eli verir, yoksa null
+    private Hand? PressedPillHand() // tıkı basılı ve elinde hap olan eli verir (akıl sağlığı çöküşündeyse hap içilemez), yoksa null
     {
+        if (sanity.IsCollapsed)
+        {
+            return null;
+        }
+
         if (rightHandAction.action.IsPressed() && hands.Get(Hand.Right) == pillItem)
         {
             return Hand.Right;
@@ -84,7 +87,6 @@ public class PillUse : MonoBehaviour
     {
         if (holdTimer > 0f)
         {
-            OnHoldProgressChanged?.Invoke(0f);
             OnHandHoldProgress?.Invoke(holdingHand.Value, 0f);
         }
 

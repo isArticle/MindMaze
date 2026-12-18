@@ -36,38 +36,21 @@ public class CreatureSenses : MonoBehaviour
     public bool CanSee(Transform target) // hedef görüş mesafesinde, görüş açısında ve arada duvar yoksa görür; çok yakınsa her yönden fark eder
     {
         Vector3 eye = transform.position + Vector3.up * eyeHeight;
-        Vector3 targetPoint = target.position + Vector3.up * targetHeight;
-        Vector3 toTarget = targetPoint - eye;
-        float distance = toTarget.magnitude;
-
-        if (distance > viewDistance)
-        {
-            return false;
-        }
-
-        bool inCone = Vector3.Angle(transform.forward, toTarget) <= viewAngle * 0.5f;
-
-        if (!inCone && distance > closeSenseDistance)
-        {
-            return false;
-        }
-
-        return HasClearLine(eye, toTarget, distance, target);
+        Vector3 toTarget = target.position + Vector3.up * targetHeight - eye;
+        return WithinSenseRange(toTarget) && HasClearLine(eye, toTarget, toTarget.magnitude, target);
     }
 
     public bool CanSeePoint(Vector3 point) // noktaya mesafesi, görüş açısı ve arada duvar olup olmadığına bakar (yaratığın bir yeri şu an görüp görmediği)
     {
         Vector3 eye = transform.position + Vector3.up * eyeHeight;
         Vector3 toPoint = point - eye;
+        return WithinSenseRange(toPoint) && !Physics.Raycast(eye, toPoint, toPoint.magnitude, visionBlockers, QueryTriggerInteraction.Ignore);
+    }
+
+    private bool WithinSenseRange(Vector3 toPoint) // nokta görüş mesafesinde ve (çok yakın ya da görüş açısı içinde) mi
+    {
         float distance = toPoint.magnitude;
-        bool inCone = Vector3.Angle(transform.forward, toPoint) <= viewAngle * 0.5f;
-
-        if (distance > viewDistance || (!inCone && distance > closeSenseDistance))
-        {
-            return false;
-        }
-
-        return !Physics.Raycast(eye, toPoint, distance, visionBlockers, QueryTriggerInteraction.Ignore);
+        return distance <= viewDistance && (distance <= closeSenseDistance || Vector3.Angle(transform.forward, toPoint) <= viewAngle * 0.5f);
     }
 
     public bool CanStrike(Transform target) // yaratıkla hedef arasında duvar ya da parmaklık yoksa vurabilir

@@ -50,16 +50,11 @@ public class PlayerNoise : MonoBehaviour
         {
             yield return wait;
 
-            if (HoldsSeal())
+            if (hands.HeldSeal() != null)
             {
                 NoiseEmitter.Emit(transform.position, sealHumRadius);
                 OnSealHum?.Invoke();
             }
         }
-    }
-
-    private bool HoldsSeal() // iki elden birinde mühür var mı
-    {
-        return hands.Get(Hand.Left) is SealData || hands.Get(Hand.Right) is SealData;
     }
 }

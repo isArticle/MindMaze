@@ -196,8 +196,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 765f1fd589338164e9a6297ee0848941, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PhantomCreature
-  lookAngle: 7
-  lifetime: 2.5
   heightOffset: 1
   ambushLookAngle: 35
   visionBlockers:

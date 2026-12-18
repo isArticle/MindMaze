@@ -13,4 +13,8 @@ Created as the final project for the Game Engines 2 course by **LakLak Studios**
 
 ## Assets and credits
 
-Asset sources and links will be added here.
+- Handwriting font: [First Time Writing!](https://ggbot.itch.io/first-time-writing-font) by GGBotNet (CC0)
+- Locker and table models: [Backrooms-like Asset Pack](https://loafbrr.itch.io/backrooms-like-asset-pack) by loafbrr (CC0)
+- Paper texture: [Paper006](https://ambientcg.com/a/Paper006) from ambientCG (CC0)
+
+More sources will be added here.

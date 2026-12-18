@@ -101,8 +101,8 @@ public class Creature : MonoBehaviour
     public bool FleesLight => LightSource.IsPointInRestoringLight(transform.position) || (IsInLight && !EnduresTorch);
     private bool IsHunting => currentState == ChaseState || currentState == AttackState;
     private bool EnduresTorch => currentState == FindHiderState || (IsHunting && torchExposure < torchEndurance);
-    public float DistanceToTarget => Vector3.Distance(transform.position, target.position);
-    public bool CanStrikeTarget => !IsTargetHidden && DistanceToTarget <= attackRange && senses.CanStrike(target);
+    private float DistanceToTarget => Vector3.Distance(transform.position, target.position);
+    public bool CanStrikeTarget => !IsTargetHidden && !IsInLight && DistanceToTarget <= attackRange && senses.CanStrike(target);
     public bool HasReachedDestination => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance;
     public bool IsBlockedFromTarget => HasReachedDestination && agent.pathStatus == NavMeshPathStatus.PathPartial;
 
@@ -152,9 +152,9 @@ public class Creature : MonoBehaviour
         }
     }
 
-    public void TryAttack() // bekleme süresi dolduysa oyuncuya hasar verir ve süreyi yeniden başlatır
+    public void TryAttack() // bekleme süresi dolduysa ve yaratık ışıkta değilse oyuncuya hasar verir ve süreyi yeniden başlatır
     {
-        if (Time.time < nextAttackTime)
+        if (Time.time < nextAttackTime || IsInLight)
         {
             return;
         }
@@ -173,7 +173,7 @@ public class Creature : MonoBehaviour
     {
         chaseSpeed = speed;
 
-        if (currentState == ChaseState || currentState == AttackState || currentState == FindHiderState)
+        if (IsHunting || currentState == FindHiderState)
         {
             agent.speed = speed;
         }
@@ -233,9 +233,7 @@ public class Creature : MonoBehaviour
 
     private void HandleHidingChanged(HidingSpot spot) // peşindeyken dolaba girişi şu an görüyorsa oraya gider, görmüyorsa son gördüğü yerde arar
     {
-        bool hunting = currentState == ChaseState || currentState == AttackState;
-
-        if (spot == null || !hunting)
+        if (spot == null || !IsHunting)
         {
             return;
         }

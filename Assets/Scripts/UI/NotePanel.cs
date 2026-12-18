@@ -16,10 +16,18 @@ public class NotePanel : MonoBehaviour
     [Tooltip("Kağıt kapalıyken ekranın ne kadar altında durur.")]
     [SerializeField] private float hiddenOffset = -1000f;
 
+    public static bool IsReading { get; private set; }
+
     private string currentKey;
     private bool isOpen;
     private int openedFrame;
     private Coroutine slideRoutine;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() // Play'e girerken okuma durumunu sıfırlar
+    {
+        IsReading = false;
+    }
 
     private void Awake() // kağıt kapalı başlar
     {
@@ -67,6 +75,7 @@ public class NotePanel : MonoBehaviour
         paper.anchoredPosition = new Vector2(0f, hiddenOffset);
         paper.gameObject.SetActive(true);
         Slide(0f, false);
+        IsReading = true;
         OnReadingChanged?.Invoke(true);
     }
 
@@ -74,6 +83,7 @@ public class NotePanel : MonoBehaviour
     {
         isOpen = false;
         Slide(hiddenOffset, true);
+        IsReading = false;
         OnReadingChanged?.Invoke(false);
     }
 

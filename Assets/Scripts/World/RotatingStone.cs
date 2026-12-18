@@ -10,8 +10,6 @@ public class RotatingStone : MonoBehaviour, IInteractable
     [SerializeField] private string[] symbols = { "Sun", "Anchor", "Bird", "Pencil" };
     [SerializeField] private int startIndex;
     [SerializeField] private float turnDuration = 0.25f;
-    [Tooltip("{0} tuş.")]
-    [SerializeField] private string turnFormat = "{0} - Turn the stone";
 
     private int current;
     private bool isLocked;
@@ -29,7 +27,7 @@ public class RotatingStone : MonoBehaviour, IInteractable
 
     public string GetPrompt(Hands hands) // kilitli değilse çevirme yazısını verir
     {
-        return isLocked ? string.Empty : string.Format(turnFormat, Hands.KeyLabel(true, true));
+        return isLocked ? string.Empty : string.Format(Localization.Get("prompt_turn"), Hands.KeyLabel(true, true));
     }
 
     public bool RequiresHold(Hand hand, Hands hands) // taş tek basışla döner

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
 public class PlayerInteractor : MonoBehaviour
 {
@@ -10,7 +9,6 @@ public class PlayerInteractor : MonoBehaviour
     public static event Action<Component> OnTargetChanged;
 
     [SerializeField] private Hands hands;
-    [FormerlySerializedAs("interactAction")]
     [SerializeField] private InputActionReference rightHandAction;
     [SerializeField] private InputActionReference leftHandAction;
     [SerializeField] private Transform cameraTransform;
@@ -24,8 +22,6 @@ public class PlayerInteractor : MonoBehaviour
     private float holdTimer;
     private bool waitForRelease;
     private bool isHidden;
-    private bool isGameOver;
-    private bool isReading;
     private Hand? holdingHand;
 
     private void OnEnable() // E ve Q tuşlarını açar, saklanmayı dinler
@@ -50,7 +46,7 @@ public class PlayerInteractor : MonoBehaviour
 
     private void Update() // hedefi bulur, yazıyı ve girdiyi işler
     {
-        if (isGameOver || isReading || PauseMenu.IsPaused)
+        if (InputGate.IsBlocked)
         {
             return;
         }
@@ -62,8 +58,12 @@ public class PlayerInteractor : MonoBehaviour
 
     private void HandleGameOver(bool won) // oyun bitince etkileşimi kapatır, yazıyı ve çemberi temizler
     {
-        isGameOver = true;
         ResetHold();
+        ClearPrompt();
+    }
+
+    private void ClearPrompt() // yazıyı ve hedef vurgusunu temizler
+    {
         lastPrompt = string.Empty;
         OnPromptChanged?.Invoke(lastPrompt);
         OnTargetChanged?.Invoke(null);
@@ -71,13 +71,11 @@ public class PlayerInteractor : MonoBehaviour
 
     private void HandleRespawned() // yeniden doğunca etkileşim tekrar açılır
     {
-        isGameOver = false;
         lastCollider = null;
     }
 
     private void HandleReadingChanged(bool reading) // not okunurken etkileşim durur, kapanınca basılı tuş yeni etkileşim sayılmaz
     {
-        isReading = reading;
         ResetHold();
         lastCollider = null;
         waitForRelease = PressedHand() != null;
@@ -85,9 +83,7 @@ public class PlayerInteractor : MonoBehaviour
         if (reading)
         {
             target = null;
-            lastPrompt = string.Empty;
-            OnPromptChanged?.Invoke(lastPrompt);
-            OnTargetChanged?.Invoke(null);
+            ClearPrompt();
         }
     }
 

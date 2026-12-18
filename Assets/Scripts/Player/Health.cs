@@ -9,6 +9,8 @@ public class Health : MonoBehaviour, IDamageable
     private bool isDead;
     private bool isInvincible;
 
+    public bool IsInvincible => isInvincible;
+
     public event Action<float, float> OnHealthChanged;
     public event Action<float> OnDamaged;
     public event Action OnDied;

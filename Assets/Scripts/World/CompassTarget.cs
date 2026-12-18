@@ -15,7 +15,6 @@ public class CompassTarget : MonoBehaviour
 
     private SealSocket socket;
 
-    public CompassTargetKind Kind => kind;
     public bool IsAvailable => socket == null || !socket.IsFilled;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -24,7 +23,7 @@ public class CompassTarget : MonoBehaviour
         active.Clear();
     }
 
-    public static CompassTarget FindNearest(Vector3 from, CompassTargetKind wanted) // bu türdeki en yakın uygun hedefi verir, yoksa null
+    public static CompassTarget FindNearest(Vector3 from, CompassTargetKind wanted, SealData held) // bu türdeki en yakın uygun hedefi verir (yuvalar sadece eldeki mührü kabul ediyorsa), yoksa null
     {
         CompassTarget nearest = null;
         float nearestSqr = float.MaxValue;
@@ -32,6 +31,11 @@ public class CompassTarget : MonoBehaviour
         foreach (CompassTarget target in active)
         {
             if (target.kind != wanted || !target.IsAvailable)
+            {
+                continue;
+            }
+
+            if (wanted == CompassTargetKind.Socket && target.socket != null && !target.socket.Accepts(held))
             {
                 continue;
             }

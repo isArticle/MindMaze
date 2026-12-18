@@ -3,7 +3,7 @@ using UnityEngine;
 
 public abstract class LightSource : MonoBehaviour, ILightSource
 {
-    private static readonly List<LightSource> litSources = new List<LightSource>();
+    private static readonly List<ILightSource> litSources = new List<ILightSource>();
 
     [SerializeField] private float radius = 10f;
     [SerializeField] private Light lightComponent;
@@ -41,7 +41,7 @@ public abstract class LightSource : MonoBehaviour, ILightSource
 
     private static bool AnyLightContains(Vector3 point, bool restoringOnly) // yanan ışıkları tek tek kontrol eder
     {
-        foreach (LightSource source in litSources)
+        foreach (ILightSource source in litSources)
         {
             bool counts = !restoringOnly || source.RestoresSanity;
 
@@ -54,7 +54,7 @@ public abstract class LightSource : MonoBehaviour, ILightSource
         return false;
     }
 
-    private bool Contains(Vector3 point) // nokta bu ışığın yarıçapında ve arada duvar yok mu
+    public bool Contains(Vector3 point) // nokta bu ışığın yarıçapında ve arada duvar yok mu
     {
         float sqrDistance = (point - Position).sqrMagnitude;
         return sqrDistance <= radius * radius && !IsWallBetween(point);

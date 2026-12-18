@@ -11,8 +11,6 @@ public class StateTestPage : TestPage
     [SerializeField] private float damage = 35f;
     [SerializeField] private float hunterDistance = 10f;
 
-    private bool isInvincible;
-
     public override string Title => "Durum"; // sayfa adı
 
     protected override void Build(List<TestAction> list) // akıl sağlığı, can, ölümsüzlük ve yaratık eylemlerini ekler
@@ -43,9 +41,8 @@ public class StateTestPage : TestPage
 
     private void ToggleInvincible() // ölümsüzlüğü açıp kapatır
     {
-        isInvincible = !isInvincible;
-        health.SetInvincible(isInvincible);
-        Report("Invincible " + isInvincible);
+        health.SetInvincible(!health.IsInvincible);
+        Report("Invincible " + health.IsInvincible);
     }
 
     private void SpawnHunter() // önünde onu kovalayan bir yaratık doğurur

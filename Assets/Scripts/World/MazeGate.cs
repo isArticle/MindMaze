@@ -15,11 +15,8 @@ public abstract class MazeGate : MonoBehaviour
     [SerializeField] private float retryDelay = 0.5f;
     [SerializeField] private float clearance = 0.5f;
 
-    private bool closed;
 
     public static event Action<Vector3> OnMoved;
-
-    public bool IsClosed => closed;
 
     protected virtual void Awake() // geçit açık başlar, panel zeminin altındadır
     {
@@ -46,7 +43,6 @@ public abstract class MazeGate : MonoBehaviour
 
     private void SetClosed(bool value) // collider'ı ve NavMesh engelini birlikte açıp kapatır
     {
-        closed = value;
         blocker.enabled = value;
         obstacle.enabled = value;
     }

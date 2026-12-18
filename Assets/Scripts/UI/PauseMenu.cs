@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,17 +15,11 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Slider effectsSlider;
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button languageButton;
-    [SerializeField] private Button classicButton;
     [SerializeField] private Button quitButton;
     [SerializeField] private Button mainMenuButton;
-    [SerializeField] private TMP_Text classicLabel;
-    [SerializeField] private TMP_Text bestLabel;
 
     private bool isOpen;
-    private bool isGameOver;
     private bool isHidden;
-
-    public static event Action<bool> OnPausedChanged;
 
     public static bool IsPaused { get; private set; }
 
@@ -44,13 +37,9 @@ public class PauseMenu : MonoBehaviour
     private void OnEnable() // oyun sonu, saklanma ve dil olaylarına, düğmelere ve kaydırıcılara abone olur
     {
         GameManager.OnGameOver += HandleGameOver;
-        GameManager.OnRespawned += HandleRespawned;
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
-        Localization.OnLanguageChanged += RefreshLabels;
-        GameSettings.OnChanged += RefreshLabels;
         resumeButton.onClick.AddListener(Close);
         languageButton.onClick.AddListener(ToggleLanguage);
-        classicButton.onClick.AddListener(ToggleClassicHud);
         quitButton.onClick.AddListener(Quit);
         mainMenuButton.onClick.AddListener(ReturnToMainMenu);
         sensitivitySlider.onValueChanged.AddListener(GameSettings.SetMouseSensitivity);
@@ -62,13 +51,9 @@ public class PauseMenu : MonoBehaviour
     private void OnDisable() // abonelikleri bırakır
     {
         GameManager.OnGameOver -= HandleGameOver;
-        GameManager.OnRespawned -= HandleRespawned;
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
-        Localization.OnLanguageChanged -= RefreshLabels;
-        GameSettings.OnChanged -= RefreshLabels;
         resumeButton.onClick.RemoveListener(Close);
         languageButton.onClick.RemoveListener(ToggleLanguage);
-        classicButton.onClick.RemoveListener(ToggleClassicHud);
         quitButton.onClick.RemoveListener(Quit);
         mainMenuButton.onClick.RemoveListener(ReturnToMainMenu);
         sensitivitySlider.onValueChanged.RemoveListener(GameSettings.SetMouseSensitivity);
@@ -79,7 +64,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Update() // ESC defteri açıp kapatır
     {
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !isGameOver)
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !GameManager.IsOver)
         {
             if (isOpen)
             {
@@ -94,17 +79,10 @@ public class PauseMenu : MonoBehaviour
 
     private void HandleGameOver(bool won) // oyun bitince menü açılamaz, açıksa kapanır
     {
-        isGameOver = true;
-
         if (isOpen)
         {
             Close();
         }
-    }
-
-    private void HandleRespawned() // yeniden doğunca menü tekrar açılabilir
-    {
-        isGameOver = false;
     }
 
     private void HandleHidingChanged(HidingSpot spot) // dolaptayken menü kapanınca hareket geri açılmaz
@@ -120,7 +98,6 @@ public class PauseMenu : MonoBehaviour
         volumeSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
         brightnessSlider.SetValueWithoutNotify(GameSettings.Brightness);
         effectsSlider.SetValueWithoutNotify(GameSettings.CameraEffects);
-        RefreshLabels();
 
         book.SetActive(true);
         Time.timeScale = 0f;
@@ -129,7 +106,6 @@ public class PauseMenu : MonoBehaviour
         controller.SetMovementEnabled(false);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        OnPausedChanged?.Invoke(true);
     }
 
     private void Close() // defteri kapatır, oyunu ve kontrolleri geri verir
@@ -138,27 +114,21 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
         book.SetActive(false);
 
-        if (!isGameOver)
+        if (!GameManager.IsOver)
         {
             Time.timeScale = 1f;
             AudioListener.pause = false;
-            look.SetLookEnabled(true);
-            controller.SetMovementEnabled(!isHidden);
+            look.SetLookEnabled(!Elevator.IsDescending);
+            controller.SetMovementEnabled(!isHidden && !Elevator.IsDescending);
         }
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
-        OnPausedChanged?.Invoke(false);
     }
 
     private void ToggleLanguage() // dili İngilizce ve Türkçe arasında değiştirir
     {
         Localization.SetLanguage(Localization.Current == Language.English ? Language.Turkish : Language.English);
-    }
-
-    private void ToggleClassicHud() // eski arayüzü açıp kapatır
-    {
-        GameSettings.SetClassicHud(!GameSettings.ClassicHud);
     }
 
     private void ReturnToMainMenu() // ilk sahneyi yükler (ana menü sahnesi eklenince orası olur; şimdilik oyun baştan başlar)
@@ -176,13 +146,5 @@ public class PauseMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
-    }
-
-    private void RefreshLabels() // değişen yazıları (Classic HUD durumu, en iyi süre) seçili dile göre yeniler
-    {
-        string state = GameSettings.ClassicHud ? Localization.Get("menu_on") : Localization.Get("menu_off");
-        classicLabel.text = Localization.Get("menu_classic") + ": " + state;
-        float best = RunTimer.BestTime;
-        bestLabel.text = best > 0f ? Localization.Get("menu_best") + " " + RunTimer.Format(best) : string.Empty;
     }
 }

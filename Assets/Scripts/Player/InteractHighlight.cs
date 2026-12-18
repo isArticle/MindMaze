@@ -72,7 +72,7 @@ public class InteractHighlight : MonoBehaviour
         Renderer[] parts = target.GetComponentsInChildren<Renderer>();
         Bounds bounds = ApplyGlow(parts);
 
-        if (!GameSettings.ClassicHud && parts.Length > 0)
+        if (parts.Length > 0)
         {
             hint.text = KeysOf(prompt);
             hint.transform.position = new Vector3(bounds.center.x, bounds.max.y + hintHeight, bounds.center.z);

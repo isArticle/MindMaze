@@ -10,7 +10,26 @@ public abstract class State
         timer = 0f;
     }
 
-    public abstract void Tick(Creature creature); // state aktifken her karede çalışır
+    protected virtual bool RetreatsInLight => true; // ışıkta kaçış geçişi bu state'te geçerli mi
+
+    protected virtual bool ChasesOnSight => false; // oyuncuyu görünce kovalama geçişi bu state'te geçerli mi
+
+    public void Tick(Creature creature) // her karede ortak geçişleri (ışıkta kaç, görürsen kovala) sırayla dener, geçiş yoksa state'in kendi işini çalıştırır
+    {
+        if (RetreatsInLight && RetreatIfInLight(creature))
+        {
+            return;
+        }
+
+        if (ChasesOnSight && ChaseIfSeen(creature))
+        {
+            return;
+        }
+
+        TickState(creature);
+    }
+
+    protected abstract void TickState(Creature creature); // state'e özel her kare işi
 
     protected bool RetreatIfInLight(Creature creature) // yaratık dayanamadığı bir ışıktaysa kaçış state'ine geçirir
     {
@@ -64,6 +83,8 @@ public abstract class State
 
 public class PatrolState : State
 {
+    protected override bool ChasesOnSight => true;
+
     public override void Enter(Creature creature) // yavaş yürür, oyuncunun çevresinde ilk devriye noktasını seçer
     {
         base.Enter(creature);
@@ -71,13 +92,8 @@ public class PatrolState : State
         MoveNear(creature, creature.PatrolCenter, creature.PatrolMinRadius, creature.PatrolMaxRadius);
     }
 
-    public override void Tick(Creature creature) // oyuncuyu görürse kovalar; noktaya varıp biraz durunca yeni nokta seçer
+    protected override void TickState(Creature creature) // noktaya varıp biraz durunca yeni nokta seçer
     {
-        if (RetreatIfInLight(creature) || ChaseIfSeen(creature))
-        {
-            return;
-        }
-
         if (WaitedAtDestination(creature, creature.PatrolPause))
         {
             timer = 0f;
@@ -96,13 +112,8 @@ public class ChaseState : State
         creature.Agent.SetDestination(creature.Target.position);
     }
 
-    public override void Tick(Creature creature) // görürken peşinden koşar; kısa süre gözden kaybolursa yine gider, uzun kaybolursa aramaya geçer; yakınsa saldırır, ışıkta ya da base kapısında geri çekilir
+    protected override void TickState(Creature creature) // görürken peşinden koşar; kısa süre gözden kaybolursa yine gider, uzun kaybolursa aramaya geçer; yakınsa saldırır, base kapısında geri çekilir
     {
-        if (RetreatIfInLight(creature))
-        {
-            return;
-        }
-
         if (creature.CanSeeTarget)
         {
             timer = 0f;
@@ -137,6 +148,8 @@ public class ChaseState : State
 
 public class SearchState : State
 {
+    protected override bool ChasesOnSight => true;
+
     private float searchTimer;
     private float hiddenTimer;
     private bool hasArrived;
@@ -151,13 +164,8 @@ public class SearchState : State
         creature.Agent.SetDestination(creature.LastKnownPosition);
     }
 
-    public override void Tick(Creature creature) // görürse kovalar; vardığı yerde bakınıp çevresinde dolaşır, süre dolunca devriyeye döner
+    protected override void TickState(Creature creature) // vardığı yerde bakınıp çevresinde dolaşır, süre dolunca devriyeye döner
     {
-        if (RetreatIfInLight(creature) || ChaseIfSeen(creature))
-        {
-            return;
-        }
-
         searchTimer += Time.deltaTime;
 
         if (searchTimer >= creature.SearchDuration || GivesUpOnHidden(creature))
@@ -189,6 +197,8 @@ public class SearchState : State
 
 public class InvestigateState : State
 {
+    protected override bool ChasesOnSight => true;
+
     public override void Enter(Creature creature) // duyduğu sesin geldiği yere gider
     {
         base.Enter(creature);
@@ -196,13 +206,8 @@ public class InvestigateState : State
         creature.Agent.SetDestination(creature.NoisePosition);
     }
 
-    public override void Tick(Creature creature) // yolda görürse kovalar; sesin yerine varınca orada aramaya başlar
+    protected override void TickState(Creature creature) // sesin yerine varınca orada aramaya başlar
     {
-        if (RetreatIfInLight(creature) || ChaseIfSeen(creature))
-        {
-            return;
-        }
-
         if (creature.HasReachedDestination)
         {
             creature.RememberPosition(creature.NoisePosition);
@@ -219,13 +224,8 @@ public class AttackState : State
         creature.TryAttack();
     }
 
-    public override void Tick(Creature creature) // durmadan takip eder, temas sürdükçe bekleme süresi dolunca tekrar vurur; uzaklaşırsa kovalar, ışıkta kaçar
+    protected override void TickState(Creature creature) // durmadan takip eder, temas sürdükçe bekleme süresi dolunca tekrar vurur; uzaklaşırsa kovalar
     {
-        if (RetreatIfInLight(creature))
-        {
-            return;
-        }
-
         if (!creature.CanStrikeTarget)
         {
             creature.ChangeState(creature.ChaseState);
@@ -248,7 +248,9 @@ public class RetreatState : State
         MoveAwayFromTarget(creature);
     }
 
-    public override void Tick(Creature creature) // karanlıkta yeterince kalınca devriyeye döner (oyuncuyu görürse oradan yine kovalar)
+    protected override bool RetreatsInLight => false;
+
+    protected override void TickState(Creature creature) // karanlıkta yeterince kalınca devriyeye döner (oyuncuyu görürse oradan yine kovalar)
     {
         timer = creature.IsInLight ? 0f : timer + Time.deltaTime;
 
@@ -285,13 +287,8 @@ public class FindHiderState : State
         creature.Agent.SetDestination(creature.WitnessedSpot.ExitPoint.position);
     }
 
-    public override void Tick(Creature creature) // dolabın önünde kısa süre durup oyuncuyu dışarı çeker; oyuncu kendisi çıkarsa kovalar, dolaba ulaşamazsa aramaya geçer
+    protected override void TickState(Creature creature) // dolabın önünde kısa süre durup oyuncuyu dışarı çeker; oyuncu kendisi çıkarsa kovalar, dolaba ulaşamazsa aramaya geçer
     {
-        if (RetreatIfInLight(creature))
-        {
-            return;
-        }
-
         if (!creature.IsTargetHidden)
         {
             creature.ChangeState(creature.ChaseState);

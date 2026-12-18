@@ -4,13 +4,10 @@ using UnityEngine;
 
 public class PhantomCreature : MonoBehaviour
 {
-    public static event Action<Vector3> OnPhantomVanished;
     public static event Action OnJumpscare;
     public static event Action<Vector3> OnAmbushStarted;
     public event Action<PhantomCreature> OnVanished;
 
-    [SerializeField] private float lookAngle = 7f;
-    [SerializeField] private float lifetime = 2.5f;
     [Tooltip("Zeminden yükseklik; gerçek yaratığın NavMeshAgent Base Offset'i ile aynı olmalı.")]
     [SerializeField] private float heightOffset = 1f;
 
@@ -28,25 +25,18 @@ public class PhantomCreature : MonoBehaviour
     private float timer;
     private float activeLifetime;
     private float reactDelay;
-    private bool isAmbush;
     private bool isLunging;
-
-    public void ShowGlimpse(Transform cameraTransform) // göz ucunda kısa süre görünen, bakınca kaybolan hayalet
-    {
-        Show(cameraTransform, false, lifetime, 0f);
-    }
 
     public void ShowAmbush(Transform cameraTransform, JumpscareType type) // pusuda bekleyen, görülünce üstüne atılan hayalet; süreleri türünden alır
     {
-        Show(cameraTransform, true, type.Lifetime, type.ReactDelay);
+        Show(cameraTransform, type.Lifetime, type.ReactDelay);
         OnAmbushStarted?.Invoke(transform.position);
     }
 
-    private void Show(Transform cameraTransform, bool ambush, float duration, float delay) // hayaleti zeminden kaldırır, oyuncuya döndürüp görünür yapar
+    private void Show(Transform cameraTransform, float duration, float delay) // hayaleti zeminden kaldırır, oyuncuya döndürüp görünür yapar
     {
         viewer = cameraTransform;
         timer = 0f;
-        isAmbush = ambush;
         activeLifetime = duration;
         reactDelay = delay;
         isLunging = false;
@@ -66,28 +56,16 @@ public class PhantomCreature : MonoBehaviour
 
         timer += Time.deltaTime;
 
-        bool seen = isAmbush ? IsLookedAt(ambushLookAngle) && HasLineOfSight() : IsLookedAt(lookAngle);
+        bool seen = IsLookedAt(ambushLookAngle) && HasLineOfSight();
 
         if (seen && timer >= reactDelay)
         {
-            React();
+            StartCoroutine(LungeRoutine());
         }
         else if (timer >= activeLifetime)
         {
             OnVanished?.Invoke(this);
         }
-    }
-
-    private void React() // göz ucundaysa kaybolma sesiyle yok olur, pusudaysa oyuncunun üstüne atılır
-    {
-        if (isAmbush)
-        {
-            StartCoroutine(LungeRoutine());
-            return;
-        }
-
-        OnPhantomVanished?.Invoke(transform.position);
-        OnVanished?.Invoke(this);
     }
 
     private IEnumerator LungeRoutine() // hayalet bir anda kameranın önüne atılır, korkutup yok olur

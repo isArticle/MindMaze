@@ -26,15 +26,12 @@ public class TorchSkill : MonoBehaviour
     private readonly bool[] shownAim = new bool[2];
     private readonly Collider[] overlapBuffer = new Collider[8];
     private bool isHidden;
-    private bool isGameOver;
 
     private void OnEnable() // sol ve sağ tık tuşlarını açar, saklanmayı dinler
     {
         leftHandAction.action.Enable();
         rightHandAction.action.Enable();
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
-        GameManager.OnGameOver += HandleGameOver;
-        GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // sol ve sağ tık tuşlarını kapatır, aboneliği bırakır
@@ -42,13 +39,11 @@ public class TorchSkill : MonoBehaviour
         leftHandAction.action.Disable();
         rightHandAction.action.Disable();
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
-        GameManager.OnGameOver -= HandleGameOver;
-        GameManager.OnRespawned -= HandleRespawned;
     }
 
     private void Update() // göstergeyi bildirir; sol tık sol eldeki, sağ tık sağ eldeki meşaleyi kullanır
     {
-        if (PauseMenu.IsPaused)
+        if (InputGate.IsBlocked)
         {
             return;
         }
@@ -73,7 +68,7 @@ public class TorchSkill : MonoBehaviour
     {
         bool onCooldown = Time.time < readyTimes[(int)hand];
 
-        if (isGameOver || isHidden || onCooldown || !HoldsLitTorch(hand))
+        if (isHidden || onCooldown || !HoldsLitTorch(hand))
         {
             return;
         }
@@ -93,7 +88,7 @@ public class TorchSkill : MonoBehaviour
     {
         float readiness = -1f;
 
-        if (!isGameOver && !isHidden && HoldsLitTorch(hand))
+        if (!isHidden && HoldsLitTorch(hand))
         {
             readiness = Mathf.Clamp01(1f - (readyTimes[(int)hand] - Time.time) / cooldown);
         }
@@ -108,7 +103,7 @@ public class TorchSkill : MonoBehaviour
     private void ReportAim(Hand hand) // yetenek hazırken menzilde yaratık olup olmadığını değişince bildirir
     {
         bool ready = Time.time >= readyTimes[(int)hand];
-        bool aimed = !isGameOver && !isHidden && ready && HoldsLitTorch(hand) && FindTarget() != null;
+        bool aimed = !isHidden && ready && HoldsLitTorch(hand) && FindTarget() != null;
 
         if (aimed != shownAim[(int)hand])
         {
@@ -121,16 +116,6 @@ public class TorchSkill : MonoBehaviour
     {
         Creature overlapping = FindOverlapping();
         return overlapping != null ? overlapping : FindAhead();
-    }
-
-    private void HandleRespawned() // yeniden doğunca meşale savurma tekrar açılır
-    {
-        isGameOver = false;
-    }
-
-    private void HandleGameOver(bool won) // oyun bitince meşale savrulamaz
-    {
-        isGameOver = true;
     }
 
     private void HandleHidingChanged(HidingSpot spot) // dolabın içindeyken meşale savrulamaz

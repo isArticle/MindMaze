@@ -8,8 +8,6 @@ public class HidingSpot : MonoBehaviour, IInteractable
     [SerializeField] private Transform hidePoint;
     [Tooltip("Çıkınca duracağı yer, kapının önü.")]
     [SerializeField] private Transform exitPoint;
-    [SerializeField] private string hideText = "E / Q - Hide";
-    [SerializeField] private string leaveText = "E / Q - Leave";
 
     private bool isOccupied;
 
@@ -19,7 +17,7 @@ public class HidingSpot : MonoBehaviour, IInteractable
 
     public string GetPrompt(Hands hands) // içerideyken "çık", dışarıdayken "saklan" yazısı
     {
-        return isOccupied ? leaveText : hideText;
+        return Localization.Get(isOccupied ? "prompt_leave" : "prompt_hide");
     }
 
     public bool RequiresHold(Hand hand, Hands hands) // tek basış yeter

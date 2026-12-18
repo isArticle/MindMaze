@@ -17,8 +17,10 @@ public class SanitySystem : MonoBehaviour
 
     private float current;
     private float ceiling;
+    private bool isCollapsed;
 
     public float Ratio => current / max;
+    public bool IsCollapsed => isCollapsed;
 
     private void Awake() // akıl sağlığını doldurur, tavanı maks'a eşitler
     {
@@ -48,14 +50,32 @@ public class SanitySystem : MonoBehaviour
         OnSanityChanged?.Invoke(current, max);
     }
 
-    public void SetCurrent(float value) // akıl sağlığını doğrudan ayarlar (sunum modu)
+    public void Collapse() // akıl sağlığı sıfıra düşer ve bir daha yükselmez (son mühür alınınca)
     {
+        isCollapsed = true;
+        current = 0f;
+        OnSanityChanged?.Invoke(current, max);
+    }
+
+    public void Unlock() // çöküş kilidini açar (oyuncu ölüp base'de doğunca)
+    {
+        isCollapsed = false;
+    }
+
+    public void SetCurrent(float value) // akıl sağlığını doğrudan ayarlar (sunum modu, çöküşü de sıfırlar)
+    {
+        isCollapsed = false;
         current = Mathf.Clamp(value, 0f, ceiling);
         OnSanityChanged?.Invoke(current, max);
     }
 
-    public void Restore(float amount) // akıl sağlığını tavanı aşmadan artırıp bildirir (hap)
+    public void Restore(float amount) // akıl sağlığını tavanı aşmadan artırıp bildirir (hap); çöküşte işe yaramaz
     {
+        if (isCollapsed)
+        {
+            return;
+        }
+
         current = Mathf.Min(current + amount, ceiling);
         OnSanityChanged?.Invoke(current, max);
     }
@@ -73,6 +93,11 @@ public class SanitySystem : MonoBehaviour
 
     private void UpdateSanity(float elapsed) // akıl sağlığını değiştirip bildirir
     {
+        if (isCollapsed)
+        {
+            return;
+        }
+
         float previous = current;
 
         current = Mathf.Clamp(current + CurrentRate() * elapsed, 0f, ceiling);
@@ -102,11 +127,6 @@ public class SanitySystem : MonoBehaviour
 
     private float DrainMultiplier() // elde mühür varsa düşüş katlanır
     {
-        return HoldsSeal() ? sealDrainMultiplier : 1f;
-    }
-
-    private bool HoldsSeal() // iki elden birinde mühür var mı
-    {
-        return hands != null && (hands.Get(Hand.Left) is SealData || hands.Get(Hand.Right) is SealData);
+        return hands != null && hands.HeldSeal() != null ? sealDrainMultiplier : 1f;
     }
 }

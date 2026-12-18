@@ -53,9 +53,9 @@ public class Compass : MonoBehaviour, IHeldItem
         sanity = owner.GetComponent<SanitySystem>();
     }
 
-    private void Update() // iğneyi o anki hedefe döndürür; akıl sağlığı düşükse titretir, çok düşükse çıldırtır
+    private void Update() // iğneyi o anki hedefe döndürür; akıl sağlığı düşükse titretir, çok düşükse çıldırtır (son mühür alınınca akıl sağlığı çöker ama iğne şaşmaz)
     {
-        float ratio = sanity != null ? sanity.Ratio : 1f;
+        float ratio = sanity != null && !sanity.IsCollapsed ? sanity.Ratio : 1f;
         CompassTarget target = CurrentTarget();
 
         if (ratio < confuseBelow || target == null)
@@ -83,19 +83,10 @@ public class Compass : MonoBehaviour, IHeldItem
         return noise * maxJitter * strength;
     }
 
-    private CompassTarget CurrentTarget() // elde mühür varsa boş yuvayı, yoksa en yakın mührü hedefler
+    private CompassTarget CurrentTarget() // elde mühür varsa onu kabul eden yuvayı, yoksa en yakın mührü hedefler
     {
-        CompassTargetKind wanted = HoldsSeal() ? CompassTargetKind.Socket : CompassTargetKind.Seal;
-        return CompassTarget.FindNearest(transform.position, wanted);
-    }
-
-    private bool HoldsSeal() // iki elden birinde mühür var mı
-    {
-        if (hands == null)
-        {
-            return false;
-        }
-
-        return hands.Get(Hand.Left) is SealData || hands.Get(Hand.Right) is SealData;
+        SealData held = hands != null ? hands.HeldSeal() : null;
+        CompassTargetKind wanted = held != null ? CompassTargetKind.Socket : CompassTargetKind.Seal;
+        return CompassTarget.FindNearest(transform.position, wanted, held);
     }
 }

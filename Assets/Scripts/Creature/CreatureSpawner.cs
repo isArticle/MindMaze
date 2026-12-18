@@ -34,9 +34,6 @@ public class CreatureSpawner : MonoBehaviour
     [SerializeField] private float intervalCutPerMemory = 0.12f;
     [Tooltip("Bu kadar anıda bir, yaratık bulunan kademelere bir yaratık daha eklenir.")]
     [SerializeField] private int memoriesPerExtraCreature = 2;
-    [Header("Final kovalamacası (asansör açılınca)")]
-    [SerializeField] private int finalChaseCount = 4;
-    [SerializeField] private float finalChaseGap = 1.5f;
     [Tooltip("Yüksekten alçağa sıralı olmalı. Akıl sağlığı minSanity'nin üstündeyse o kademe geçerlidir. Hız, oyuncunun yürüme hızından fazla olmalı.")]
     [SerializeField] private SpawnTier[] tiers;
 
@@ -65,7 +62,6 @@ public class CreatureSpawner : MonoBehaviour
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         Creature.OnKilled += HandleCreatureKilled;
         SealSocket.OnSealPlaced += HandleSealPlaced;
-        Elevator.OnOpened += HandleElevatorOpened;
         GameManager.OnRespawned += HandleRespawned;
         StartCoroutine(SpawnRoutine());
     }
@@ -75,7 +71,6 @@ public class CreatureSpawner : MonoBehaviour
         SanitySystem.OnSanityChanged -= HandleSanityChanged;
         Creature.OnKilled -= HandleCreatureKilled;
         SealSocket.OnSealPlaced -= HandleSealPlaced;
-        Elevator.OnOpened -= HandleElevatorOpened;
         GameManager.OnRespawned -= HandleRespawned;
     }
 
@@ -87,11 +82,6 @@ public class CreatureSpawner : MonoBehaviour
         {
             creature.SetSpeed(TierSpeed);
         }
-    }
-
-    private void HandleElevatorOpened(Vector3 position) // asansör açılınca final kovalamacası başlar
-    {
-        StartCoroutine(FinalChaseRoutine());
     }
 
     private void HandleRespawned() // oyuncu base'de yeniden doğunca tüm yaratıklar dumanla kaybolur, kısa süre yenisi doğmaz
@@ -111,19 +101,6 @@ public class CreatureSpawner : MonoBehaviour
         EndSiege();
     }
 
-    private IEnumerator FinalChaseRoutine() // oyuncunun uzağında, onu doğrudan kovalayan yaratıklar peş peşe doğar
-    {
-        for (int i = 0; i < finalChaseCount; i++)
-        {
-            if (spawnPointFinder.TryFind(player.position, creaturePrefab.Agent.areaMask, out Vector3 point))
-            {
-                SpawnSiege(point)?.Hunt();
-            }
-
-            yield return new WaitForSeconds(finalChaseGap);
-        }
-    }
-
     private void HandleCreatureKilled(Creature creature) // meşaleyle öldürülen yaratık dumanla kayboluyor
     {
         if (activeCreatures.Remove(creature))
@@ -137,23 +114,19 @@ public class CreatureSpawner : MonoBehaviour
         }
     }
 
-    public Creature SpawnSiege(Vector3 point) // akıl sağlığından bağımsız (kâbus odası, final) bir yaratık doğurur, doğamazsa null verir
+    public Creature SpawnSiege(Vector3 point) // akıl sağlığından bağımsız (test menüsü) bir yaratık doğurur, doğamazsa null verir
     {
         if (!NavMesh.SamplePosition(point, out NavMeshHit hit, siegeSampleRadius, creaturePrefab.Agent.areaMask))
         {
             return null;
         }
 
-        Vector3 toPlayer = player.position - hit.position;
-        toPlayer.y = 0f;
-        Creature creature = pool.Get(hit.position, Quaternion.LookRotation(toPlayer));
-        creature.Activate(player, playerDamageable, siegeSpeed + speedPerMemory * memories);
+        Creature creature = Emerge(hit.position, siegeSpeed + speedPerMemory * memories);
         siegeCreatures.Add(creature);
-        smokeEffect.Play(hit.position);
         return creature;
     }
 
-    public void EndSiege() // kâbus bitince oradaki yaratıkları dumanla kaybeder
+    private void EndSiege() // kâbus bitince oradaki yaratıkları dumanla kaybeder
     {
         foreach (Creature creature in siegeCreatures)
         {
@@ -205,16 +178,20 @@ public class CreatureSpawner : MonoBehaviour
         }
     }
 
-    private void Spawn(Vector3 point) // havuzdan yaratık çıkarır, duman efektini oynatır
+    private void Spawn(Vector3 point) // havuzdan yaratık çıkarır, aktif listeye ekler
+    {
+        activeCreatures.Add(Emerge(point, TierSpeed));
+    }
+
+    private Creature Emerge(Vector3 point, float speed) // havuzdan oyuncuya dönük yaratık alır, etkinleştirir, duman oynatır
     {
         Vector3 toPlayer = player.position - point;
         toPlayer.y = 0f;
 
         Creature creature = pool.Get(point, Quaternion.LookRotation(toPlayer));
-
-        creature.Activate(player, playerDamageable, TierSpeed);
-        activeCreatures.Add(creature);
+        creature.Activate(player, playerDamageable, speed);
         smokeEffect.Play(point);
+        return creature;
     }
 
     private void DespawnExcess() // akıl sağlığı yükselince fazla yaratıkları dumanla havuza gönderir, yok oluşlarını bildirir

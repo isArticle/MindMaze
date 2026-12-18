@@ -5,6 +5,8 @@ public interface ILightSource
     bool IsLit { get; }
     float Radius { get; }
     Vector3 Position { get; }
+    bool RestoresSanity { get; }
+    bool Contains(Vector3 point);
 }
 
 public interface IDamageable

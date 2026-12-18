@@ -5154,7 +5154,6 @@ MonoBehaviour:
   burningParts:
   - {fileID: 1481034743583414775}
   - {fileID: 6387937358281502027}
-  relightFormat: Hold {0} - Light torch
 --- !u!114 &1444137984538173752
 MonoBehaviour:
   m_ObjectHideFlags: 0

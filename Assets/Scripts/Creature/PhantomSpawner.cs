@@ -1,7 +1,9 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using Random = UnityEngine.Random;
 
 public class PhantomSpawner : MonoBehaviour
 {
@@ -13,19 +15,6 @@ public class PhantomSpawner : MonoBehaviour
     [Tooltip("Bu akıl sağlığının altında gerçek yaratıklar gelir; hayaletler ve jumpscare durur.")]
     [SerializeField] private float stopSanity = 40f;
 
-    [Header("Göz ucu siluetleri (jumpscare'in habercisi)")]
-    [SerializeField] private float startSanity = 85f;
-    [Tooltip("Bunun altında siluetler durur, sıra jumpscare'e geçer.")]
-    [SerializeField] private float glimpseStopSanity = 70f;
-    [SerializeField] private float minGlimpseInterval = 15f;
-    [SerializeField] private float maxGlimpseInterval = 25f;
-    [SerializeField] private float minDistance = 4f;
-    [SerializeField] private float maxDistance = 14f;
-    [SerializeField] private float minSideAngle = 10f;
-    [SerializeField] private float maxSideAngle = 25f;
-    [SerializeField] private float wallMargin = 1f;
-    [SerializeField] private int maxAttempts = 6;
-
     [Header("Jumpscare")]
     [Tooltip("Akıl sağlığı bunun altına her inişte ilk jumpscare bekleme süresi baştan başlar.")]
     [SerializeField] private float jumpscareStartSanity = 70f;
@@ -36,7 +25,6 @@ public class PhantomSpawner : MonoBehaviour
     [SerializeField] private float maxJumpscareCooldown = 90f;
     [SerializeField] private float retryInterval = 3f;
     [SerializeField] private FrontJumpscare front = new FrontJumpscare();
-    [SerializeField] private BehindJumpscare behind = new BehindJumpscare();
     [SerializeField] private CornerJumpscare corner = new CornerJumpscare();
     [SerializeField] private TorchOutJumpscare torchOut = new TorchOutJumpscare();
 
@@ -54,13 +42,12 @@ public class PhantomSpawner : MonoBehaviour
         pool = new ObjectPool<PhantomCreature>(phantomPrefab, poolSize, transform);
     }
 
-    private void OnEnable() // akıl sağlığı ve meşale sönme event'lerine abone olur, göz ucu ve jumpscare döngülerini başlatır
+    private void OnEnable() // akıl sağlığı ve meşale sönme event'lerine abone olur, jumpscare döngüsünü başlatır
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         Torch.OnBurnedOut += HandleTorchBurnedOut;
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
-        StartCoroutine(GlimpseRoutine());
-        StartCoroutine(JumpscareRoutine());
+        StartCoroutine(RepeatRoutine(() => retryInterval, TryTimedJumpscare));
     }
 
     private void OnDisable() // event aboneliğini bırakır
@@ -89,33 +76,20 @@ public class PhantomSpawner : MonoBehaviour
         isPlayerHidden = spot != null;
     }
 
-    private IEnumerator GlimpseRoutine() // sadece 85-70 arasında, seyrek aralıklarla uzakta bir siluet göstermeyi dener
+    private IEnumerator RepeatRoutine(Func<float> getDelay, Action attempt) // verilen bekleme süresi kadar bekleyip denemeyi tekrar tekrar çalıştırır
     {
         while (true)
         {
-            yield return new WaitForSeconds(Random.Range(minGlimpseInterval, maxGlimpseInterval));
-
-            bool inGlimpseRange = sanity < startSanity && sanity >= glimpseStopSanity;
-
-            if (inGlimpseRange && CanHallucinate && TryFindGlimpseSpot(out Vector3 spot))
-            {
-                Take(spot).ShowGlimpse(playerCamera.transform);
-            }
+            yield return new WaitForSeconds(getDelay());
+            attempt();
         }
     }
 
-    private IEnumerator JumpscareRoutine() // bekleme süresi dolunca uygun zamanlı türlerden (arkadan, köşe) birini rastgele dener
+    private void TryTimedJumpscare() // bekleme süresi dolunca uygun zamanlı türlerden (arkadan, köşe) birini rastgele dener
     {
-        WaitForSeconds wait = new WaitForSeconds(retryInterval);
-
-        while (true)
+        if (CanJumpscare)
         {
-            yield return wait;
-
-            if (CanJumpscare)
-            {
-                TryJumpscare(TimedTypes());
-            }
+            TryJumpscare(TimedTypes());
         }
     }
 
@@ -131,7 +105,7 @@ public class PhantomSpawner : MonoBehaviour
     {
         List<JumpscareType> types = new List<JumpscareType>();
 
-        foreach (JumpscareType type in new JumpscareType[] { front, behind, corner })
+        foreach (JumpscareType type in new JumpscareType[] { front, corner })
         {
             if (type.Enabled)
             {
@@ -142,89 +116,38 @@ public class PhantomSpawner : MonoBehaviour
         return types;
     }
 
-    private void TryJumpscare(List<JumpscareType> candidates) // sıradaki türlerden yer bulabilen ilkiyle pusu kurar, bekleme süresini yeniler
+    private void TryJumpscare(List<JumpscareType> candidates) // sıradaki türlerden yer bulabilen ilkiyle pusu kurar
     {
         foreach (JumpscareType type in candidates)
         {
-            if (type.Enabled && type.TryFindSpot(playerCamera.transform, visionBlockers, out Vector3 spot))
+            if (type.Enabled && ShowAmbush(type))
             {
-                Take(spot).ShowAmbush(playerCamera.transform, type);
-                ResetJumpscareCooldown();
                 return;
             }
         }
     }
 
-    public bool ForceJumpscare(int kind) // test için seçilen jumpscare türünü şimdi dener (0 önünde, 1 köşe, 2 arkada); yer bulunamazsa false
+    private bool ShowAmbush(JumpscareType type) // türün yer bulabilirse pusu kurar ve bekleme süresini yeniler
     {
-        JumpscareType[] types = { front, corner, behind };
-
-        if (!types[kind].TryFindSpot(playerCamera.transform, visionBlockers, out Vector3 spot))
+        if (!type.TryFindSpot(playerCamera.transform, visionBlockers, out Vector3 spot))
         {
             return false;
         }
 
-        Take(spot).ShowAmbush(playerCamera.transform, types[kind]);
+        Take(spot).ShowAmbush(playerCamera.transform, type);
         ResetJumpscareCooldown();
         return true;
     }
 
-    public bool ForceGlimpse() // test için göz ucu siluetini şimdi gösterir; yer bulunamazsa false
+    public bool ForceJumpscare(int kind) // test için seçilen jumpscare türünü şimdi dener (0 önünde, 1 köşe); yer bulunamazsa false
     {
-        if (!TryFindGlimpseSpot(out Vector3 spot))
-        {
-            return false;
-        }
-
-        Take(spot).ShowGlimpse(playerCamera.transform);
-        return true;
+        JumpscareType[] types = { front, corner };
+        return ShowAmbush(types[kind]);
     }
 
     private void ResetJumpscareCooldown() // bir sonraki jumpscare'e kadar rastgele bekleme süresi belirler
     {
         nextJumpscareTime = Time.time + Random.Range(minJumpscareCooldown, maxJumpscareCooldown);
-    }
-
-    private bool TryFindGlimpseSpot(out Vector3 spot) // bakışın hafif yanına ışın atar; duvara kadar yeterince boş yer varsa o boşlukta nokta seçer
-    {
-        Vector3 origin = playerCamera.transform.position;
-
-        for (int attempt = 0; attempt < maxAttempts; attempt++)
-        {
-            float side = Random.Range(minSideAngle, maxSideAngle) * (Random.value < 0.5f ? -1f : 1f);
-            Vector3 direction = Quaternion.Euler(0f, side, 0f) * FlatForward();
-            float freeDistance = FreeDistance(origin, direction, maxDistance);
-
-            if (freeDistance >= minDistance && TrySample(origin + direction * Random.Range(minDistance, freeDistance), out spot))
-            {
-                return true;
-            }
-        }
-
-        spot = Vector3.zero;
-        return false;
-    }
-
-    private Vector3 FlatForward() // kameranın baktığı yönün yere paralel hali
-    {
-        return Vector3.ProjectOnPlane(playerCamera.transform.forward, Vector3.up).normalized;
-    }
-
-    private float FreeDistance(Vector3 origin, Vector3 direction, float range) // o yönde duvara kadar ne kadar boş yer olduğunu verir
-    {
-        if (Physics.Raycast(origin, direction, out RaycastHit hit, range, visionBlockers, QueryTriggerInteraction.Ignore))
-        {
-            return hit.distance - wallMargin;
-        }
-
-        return range;
-    }
-
-    private bool TrySample(Vector3 desired, out Vector3 spot) // istenen noktaya en yakın yürünebilir zemini bulur
-    {
-        bool found = NavMesh.SamplePosition(desired, out NavMeshHit hit, 2f, NavMesh.AllAreas);
-        spot = hit.position;
-        return found;
     }
 
     private PhantomCreature Take(Vector3 spot) // havuzdan hayalet çıkarır, kaybolunca geri alınacak şekilde bağlar

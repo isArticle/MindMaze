@@ -7,12 +7,10 @@ public class Note : MonoBehaviour, IInteractable
 
     [Tooltip("LocalizedTexts tablosundaki not anahtarı (note_1 ...).")]
     [SerializeField] private string textKey = "note_1";
-    [Tooltip("{0} tuş.")]
-    [SerializeField] private string readFormat = "{0} - Read the note";
 
     public string GetPrompt(Hands hands) // notu okuma yazısını verir
     {
-        return string.Format(readFormat, Hands.KeyLabel(true, true));
+        return string.Format(Localization.Get("prompt_read"), Hands.KeyLabel(true, true));
     }
 
     public bool RequiresHold(Hand hand, Hands hands) // not tek basışla okunur

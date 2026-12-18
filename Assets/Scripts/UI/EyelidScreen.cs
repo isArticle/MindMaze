@@ -7,14 +7,11 @@ public class EyelidScreen : MonoBehaviour
     [SerializeField] private RectTransform topLid;
     [SerializeField] private RectTransform bottomLid;
     [SerializeField] private Image monitorLine;
-    [Tooltip("Eski arayüz açıkken gösterilecek yazı.")]
-    [SerializeField] private GameObject classicText;
     [SerializeField] private float closeDuration = 1.2f;
     [SerializeField] private float lineFadeDuration = 0.5f;
 
     private void OnEnable() // ekran açılınca gözler kapanır, ardından monitör düz çizgiye geçer
     {
-        classicText.SetActive(GameSettings.ClassicHud);
         monitorLine.color = new Color(0.22f, 0.88f, 0.54f, 0f);
         SetLidHeight(0f);
         StartCoroutine(CloseRoutine());
