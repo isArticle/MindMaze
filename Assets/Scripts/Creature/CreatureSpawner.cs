@@ -183,14 +183,13 @@ public class CreatureSpawner : MonoBehaviour
         activeCreatures.Add(Emerge(point, TierSpeed));
     }
 
-    private Creature Emerge(Vector3 point, float speed) // havuzdan oyuncuya dönük yaratık alır, etkinleştirir, duman oynatır
+    private Creature Emerge(Vector3 point, float speed) // havuzdan oyuncuya dönük yaratık alır, etkinleştirir (yaratık kendi kendine yavaşça belirir)
     {
         Vector3 toPlayer = player.position - point;
         toPlayer.y = 0f;
 
         Creature creature = pool.Get(point, Quaternion.LookRotation(toPlayer));
         creature.Activate(player, playerDamageable, speed);
-        smokeEffect.Play(point);
         return creature;
     }
 
@@ -207,7 +206,7 @@ public class CreatureSpawner : MonoBehaviour
         }
     }
 
-    private void Despawn(Creature creature) // yaratığın yerinde duman oynatıp havuza geri gönderir
+    private void Despawn(Creature creature) // yaratığın yerinde yukarı uçan hayalet efekti oynatıp havuza geri gönderir
     {
         smokeEffect.Play(creature.transform.position);
         pool.Return(creature);

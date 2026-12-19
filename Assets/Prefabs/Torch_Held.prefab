@@ -1,5 +1,37 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1274235888433600855
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8152688742990637674}
+  m_Layer: 0
+  m_Name: Model
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8152688742990637674
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274235888433600855}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.049999997, y: -0.17325369, z: 0.000000109896064}
+  m_LocalScale: {x: 0.90575755, y: 0.90575755, z: 0.90575755}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3619955435235085662}
+  m_Father: {fileID: 637346872526535319}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3352134643947878648
 GameObject:
   m_ObjectHideFlags: 0
@@ -115,7 +147,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+      maxColor: {r: 1, g: 0.4, b: 0.1, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -355,7 +387,7 @@ ParticleSystem:
     sphericalDirectionAmount: 0
     randomPositionAmount: 0
     radius:
-      value: 0.02
+      value: 0.021515453
       mode: 0
       spread: 0
       speed:
@@ -925,16 +957,34 @@ ParticleSystem:
         m_RotationOrder: 4
     inWorldSpace: 1
   InheritVelocityModule:
-    enabled: 0
-    m_Mode: 0
+    enabled: 1
+    m_Mode: 1
     m_Curve:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 0
+      scalar: 0.85
       minScalar: 0
       maxCurve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -2332,7 +2382,7 @@ Transform:
   - {fileID: 7064257530738167353}
   - {fileID: 2566300325383908287}
   - {fileID: 153068072164767882}
-  - {fileID: 3735718480393804658}
+  - {fileID: 8152688742990637674}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2218428499774299758
@@ -2371,14 +2421,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
-  model: {fileID: 5520424749939038273, guid: df453823e71a8b845a0aa6961d9d2cc7, type: 3}
+  model: {fileID: 3490080905020770777, guid: 1dd89803533909243b28074ed9b96769, type: 3}
   autoFit: 1
-  scale: 1
-  offset: {x: 0, y: 0, z: 0}
+  scale: 1.2
+  offset: {x: -0.05, y: -0.09, z: 0}
   rotation: {x: 0, y: 0, z: 0}
   greyboxRenderers:
   - {fileID: 1280697373590426925}
-  modelInstance: {fileID: 3735718480393804658}
+  modelInstance: {fileID: 8152688742990637674}
 --- !u!1 &5352657347439680611
 GameObject:
   m_ObjectHideFlags: 0
@@ -2428,7 +2478,7 @@ MeshRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5352657347439680611}
   m_Enabled: 0
-  m_CastShadows: 1
+  m_CastShadows: 0
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -2496,7 +2546,7 @@ Transform:
   m_GameObject: {fileID: 5445946224429481028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.3, z: 0}
+  m_LocalPosition: {x: -0.049999997, y: 0.33, z: -0.000000004827072}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2512,7 +2562,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.6039216, b: 0.2509804, a: 1}
+  m_Color: {r: 1, g: 0.52, b: 0.24, a: 1}
   m_Intensity: 1.5
   m_Range: 5
   m_SpotAngle: 30
@@ -2551,7 +2601,7 @@ Light:
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 3
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
@@ -2623,7 +2673,7 @@ Transform:
   m_GameObject: {fileID: 6755010091300527580}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.3, z: 0}
+  m_LocalPosition: {x: -0.049999997, y: 0.21000002, z: -0.000000004827072}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2730,7 +2780,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.62, b: 0.22, a: 0.8}
+      maxColor: {r: 1, g: 0.5, b: 0.16, a: 0.8}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -2970,7 +3020,7 @@ ParticleSystem:
     sphericalDirectionAmount: 0
     randomPositionAmount: 0
     radius:
-      value: 0.02
+      value: 0.021515453
       mode: 0
       spread: 0
       speed:
@@ -3585,16 +3635,34 @@ ParticleSystem:
         m_RotationOrder: 4
     inWorldSpace: 1
   InheritVelocityModule:
-    enabled: 0
-    m_Mode: 0
+    enabled: 1
+    m_Mode: 1
     m_Curve:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 0
+      scalar: 0.85
       minScalar: 0
       maxCurve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -4976,7 +5044,7 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!1 &7734275129309064114
+--- !u!1 &7815589543231445183
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4984,48 +5052,48 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3735718480393804658}
-  - component: {fileID: 755970387117871753}
-  - component: {fileID: 6645903613278361953}
+  - component: {fileID: 3619955435235085662}
+  - component: {fileID: 2569932309618154427}
+  - component: {fileID: 2030928142249800900}
   m_Layer: 0
-  m_Name: Model
+  m_Name: BekciMesale
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3735718480393804658
+--- !u!4 &3619955435235085662
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7734275129309064114}
+  m_GameObject: {fileID: 7815589543231445183}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.00013713725, y: 0.035594076, z: 0.0023897532}
-  m_LocalScale: {x: 0.47790527, y: 0.47790527, z: 0.47790527}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 637346872526535319}
+  m_Father: {fileID: 8152688742990637674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &755970387117871753
+--- !u!33 &2569932309618154427
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7734275129309064114}
-  m_Mesh: {fileID: -9056696092117974089, guid: 6d4f2c8a144ef1a468956e71f1c13915, type: 3}
---- !u!23 &6645903613278361953
+  m_GameObject: {fileID: 7815589543231445183}
+  m_Mesh: {fileID: 5089283895264180829, guid: 4ef303d73a048d342b28d3279990d639, type: 3}
+--- !u!23 &2030928142249800900
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7734275129309064114}
+  m_GameObject: {fileID: 7815589543231445183}
   m_Enabled: 1
-  m_CastShadows: 1
+  m_CastShadows: 0
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -5042,7 +5110,7 @@ MeshRenderer:
   m_RenderingLayerMask: 3
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2a968aa3406ef9441a14e5e68e2f7bab, type: 2}
+  - {fileID: 2100000, guid: 21f02bc764ed2994ebc8e11df831085f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

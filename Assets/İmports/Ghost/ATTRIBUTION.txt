@@ -1,0 +1,41 @@
+ATTRIBUTION — Ghost 3D Asset Pack
+================================
+
+Credit is required by the CC BY 4.0 license. Use any of the blocks below.
+
+
+1) ORIGINAL AUTHOR'S REQUESTED CREDIT (recommended, verbatim)
+-------------------------------------------------------------
+
+This work is based on "Ghost [haloween] Free"
+(https://sketchfab.com/3d-models/ghost-haloween-free-61bd930d6bde455f9ebf3125cc904bc9)
+by Vitaliy Melnikov (https://sketchfab.com/drmiw)
+licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+
+2) SHORT IN-GAME CREDIT
+-----------------------
+
+"Ghost" 3D model by Vitaliy Melnikov (Sketchfab: @drmiw), CC BY 4.0.
+Modifications by waleed_dev.
+
+
+3) FULL CREDIT (for credits screens or documentation)
+-----------------------------------------------------
+
+Ghost 3D Asset Pack — Free Release
+Based on "Ghost [haloween] Free" by Vitaliy Melnikov
+https://sketchfab.com/drmiw
+Source: https://sketchfab.com/3d-models/ghost-haloween-free-61bd930d6bde455f9ebf3125cc904bc9
+License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Changes: repackaged, documented, and an optimized variant with 1024×1024
+textures was added by waleed_dev.
+
+
+4) PLAIN-TEXT / README VERSION
+------------------------------
+
+Ghost model: "Ghost [haloween] Free" by Vitaliy Melnikov (@drmiw).
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Packaged by waleed_dev. See LICENSE.txt for details.

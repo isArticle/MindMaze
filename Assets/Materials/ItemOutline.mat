@@ -56,16 +56,19 @@ Material:
     - _Cutoff: 0.5
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _Fill: 0.15
     - _QueueOffset: 0
+    - _Rim: 1
+    - _RimPower: 2.5
     - _SampleGI: 0
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _Width: 1.5
+    - _Width: 3
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 1, g: 0.72, b: 0.3, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

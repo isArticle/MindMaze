@@ -13,44 +13,37 @@ public class Compass : MonoBehaviour, IHeldItem
     [SerializeField] private float confuseBelow = 0.15f;
     [SerializeField] private float confusedSpinSpeed = 400f;
 
-    [Header("Kapaktaki mühür ışıkları")]
-    [SerializeField] private Renderer[] sealLights;
-    [SerializeField] private Material lightOn;
-    [SerializeField] private Material lightOff;
+    [Header("Model iğnesi")]
+    [SerializeField] private ModelSlot slot;
+    [SerializeField] private string modelNeedleName = "NeedlePivot";
 
     private Hands hands;
     private SanitySystem sanity;
 
-    private void OnEnable() // takılan mühürleri dinler, ışıkları günceller
+    private void Awake() // modelde iğne pivotu varsa greybox iğne yerine onu döndürür
     {
-        SealSocket.OnSealPlaced += HandleSealPlaced;
-        UpdateLights();
-    }
-
-    private void OnDisable() // dinlemeyi bırakır
-    {
-        SealSocket.OnSealPlaced -= HandleSealPlaced;
-    }
-
-    private void HandleSealPlaced(SealSocket socket) // mühür takılınca kapaktaki ışık yanar
-    {
-        UpdateLights();
-    }
-
-    private void UpdateLights() // takılan mühür sayısı kadar kapak ışığı yanar
-    {
-        int filled = SealSocket.CountFilled();
-
-        for (int i = 0; i < sealLights.Length; i++)
-        {
-            sealLights[i].sharedMaterial = i < filled ? lightOn : lightOff;
-        }
+        Transform modelNeedle = slot != null && slot.ModelInstance != null ? slot.ModelInstance.Find(modelNeedleName) : null;
+        needle = modelNeedle != null ? modelNeedle : needle;
     }
 
     public void Bind(Hands owner, Hand heldIn) // pusulayı tutan oyuncuya bağlar; elde mühür var mı ve akıl sağlığı oradan okunur
     {
         hands = owner;
         sanity = owner.GetComponent<SanitySystem>();
+        MirrorToHand(heldIn);
+    }
+
+    private void MirrorToHand(Hand heldIn) // prefab sağ el için ayarlı; sol elde yan kayma ve yatış yönünü aynalar (hep ekran kenarına doğru)
+    {
+        float side = heldIn == Hand.Left ? -1f : 1f;
+        Vector3 position = transform.localPosition;
+        position.x = Mathf.Abs(position.x) * side;
+        transform.localPosition = position;
+
+        Vector3 angles = transform.localEulerAngles;
+        float yaw = Mathf.DeltaAngle(0f, angles.y);
+        angles.y = Mathf.Abs(yaw) * side;
+        transform.localEulerAngles = angles;
     }
 
     private void Update() // iğneyi o anki hedefe döndürür; akıl sağlığı düşükse titretir, çok düşükse çıldırtır (son mühür alınınca akıl sağlığı çöker ama iğne şaşmaz)

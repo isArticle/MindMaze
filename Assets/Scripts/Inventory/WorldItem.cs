@@ -12,6 +12,8 @@ public class WorldItem : MonoBehaviour, IInteractable
 
     [Tooltip("Bırakılan eşyanın altında zemin en fazla bu kadar aşağıda aranır.")]
     [SerializeField] private float settleDistance = 3f;
+    [Tooltip("Zemin ışını eşyanın ortasından bu kadar yukarıdan başlar (masa gibi yüzeylerin içine düşmesin).")]
+    [SerializeField] private float settleLift = 1.2f;
 
     [Header("Fizik (atılan eşya)")]
     [SerializeField] private Rigidbody physicsBody;
@@ -34,6 +36,16 @@ public class WorldItem : MonoBehaviour, IInteractable
     {
         durability = item.MaxDurability;
         body = GetComponentInChildren<Collider>();
+    }
+
+    private void Start() // sahnede duran eşyayı zemine oturtup duvarın içindeyse dışarı iter (fırlatılan eşyaya dokunmaz)
+    {
+        if (physicsBody != null && !physicsBody.isKinematic)
+        {
+            return;
+        }
+
+        Settle();
     }
 
     public void Toss(Vector3 velocity) // eşyayı fizikle fırlatır; durunca yine olduğu yerde kalır (alınabilir)
@@ -85,7 +97,9 @@ public class WorldItem : MonoBehaviour, IInteractable
         Bounds bounds = body.bounds;
         float floor = float.MinValue;
 
-        foreach (RaycastHit hit in Physics.RaycastAll(bounds.center, Vector3.down, settleDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        Vector3 origin = bounds.center + Vector3.up * settleLift;
+
+        foreach (RaycastHit hit in Physics.RaycastAll(origin, Vector3.down, settleLift + settleDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             if (CanRestOn(hit.collider))
             {
@@ -96,6 +110,30 @@ public class WorldItem : MonoBehaviour, IInteractable
         if (floor > float.MinValue)
         {
             transform.position += Vector3.up * (floor - bounds.min.y);
+        }
+
+        PushOutOfObstacles();
+    }
+
+    private void PushOutOfObstacles() // duvarın ya da zeminin içine giren eşyayı collider'ların dışına iter
+    {
+        Physics.SyncTransforms();
+        Bounds bounds = body.bounds;
+        Collider[] overlaps = Physics.OverlapBox(bounds.center, bounds.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+        foreach (Collider other in overlaps)
+        {
+            if (other == body || !CanRestOn(other))
+            {
+                continue;
+            }
+
+            bool inside = Physics.ComputePenetration(body, body.transform.position, body.transform.rotation, other, other.transform.position, other.transform.rotation, out Vector3 direction, out float distance);
+
+            if (inside)
+            {
+                transform.position += direction * distance;
+            }
         }
     }
 

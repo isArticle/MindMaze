@@ -15,6 +15,9 @@ Created as the final project for the Game Engines 2 course by **LakLak Studios**
 
 - Handwriting font: [First Time Writing!](https://ggbot.itch.io/first-time-writing-font) by GGBotNet (CC0)
 - Locker and table models: [Backrooms-like Asset Pack](https://loafbrr.itch.io/backrooms-like-asset-pack) by loafbrr (CC0)
-- Paper texture: [Paper006](https://ambientcg.com/a/Paper006) from ambientCG (CC0)
+- Creature model: "Ghost [haloween] Free" by Vitaliy Melnikov ([@drmiw](https://sketchfab.com/drmiw)), packaged by waleed_dev ([itch.io](https://waleed-dev.itch.io/ghost-3d-asset-pack-v10-complete-glb-gltf-usdz-fbx)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: polygon count reduced from 130k to 10k triangles.
+- Compass model: [Compass PBR (Unity) CC0](https://opengameart.org/content/compass-pbrunity-cc0) by Lucian Pavel (CC0). Modified: needle split into its own object, painted needle removed from the face texture, textures resized to 1024.
+- Torch model: [Wooden Handle Torch](https://sketchfab.com/3d-models/wooden-handle-torch-80bf8360fe6b49dda8dbdbb8165addc4) by Serkan ÇINAR, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Textures used as provided; a custom material and flame effects were added in the engine.
+- Notebook page texture: made by the team (generated procedurally).
 
 More sources will be added here.

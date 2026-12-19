@@ -1,0 +1,84 @@
+================================================================
+ Ghost 3D Asset Pack — Free Release
+ Based on "Ghost [haloween] Free" by Vitaliy Melnikov (@drmiw)
+ Organized and released by waleed_dev
+================================================================
+
+ORIGINAL MODEL
+  Title:     Ghost [haloween] Free
+  Author:    Vitaliy Melnikov
+  Profile:   https://sketchfab.com/drmiw
+  Source:    https://sketchfab.com/3d-models/ghost-haloween-free-61bd930d6bde455f9ebf3125cc904bc9
+  License:   Creative Commons Attribution 4.0 International (CC BY 4.0)
+             https://creativecommons.org/licenses/by/4.0/
+
+----------------------------------------------------------------
+ORIGINAL LICENSE NOTICE (as provided with the model)
+----------------------------------------------------------------
+
+Model Information:
+* title:	Ghost [haloween] Free
+* source:	https://sketchfab.com/3d-models/ghost-haloween-free-61bd930d6bde455f9ebf3125cc904bc9
+* author:	Vitaliy Melnikov (https://sketchfab.com/drmiw)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit
+wherever you share it:
+This work is based on "Ghost [haloween] Free"
+(https://sketchfab.com/3d-models/ghost-haloween-free-61bd930d6bde455f9ebf3125cc904bc9)
+by Vitaliy Melnikov (https://sketchfab.com/drmiw)
+licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+----------------------------------------------------------------
+YOUR RIGHTS UNDER CC BY 4.0
+----------------------------------------------------------------
+
+You are free to:
+
+  Share — copy and redistribute the material in any medium or format.
+
+  Adapt — remix, transform, and build upon the material for any purpose,
+  even commercially.
+
+Under the following terms:
+
+  Attribution — You must give appropriate credit, provide a link to the
+  license, and indicate if changes were made. You may do so in any
+  reasonable manner, but not in any way that suggests the licensor
+  endorses you or your use.
+
+  No additional restrictions — You may not apply legal terms or
+  technological measures that legally restrict others from doing anything
+  the license permits.
+
+No warranties are given. The license may not give you all of the
+permissions necessary for your intended use.
+
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+----------------------------------------------------------------
+CHANGES MADE IN THIS RELEASE
+----------------------------------------------------------------
+
+To comply with the CC BY 4.0 requirement to indicate changes, the following
+modifications were made to the original model files:
+
+  1. Files were renamed and organized into folders (GLB, glTF, USDZ), and
+     documentation was added.
+
+  2. An additional optimized GLB variant was created from the 2048×2048
+     version. Only the embedded textures were resampled to 1024×1024 and
+     recompressed (PNG). Geometry, UVs, tangents, and material settings are
+     unchanged.
+
+  3. The published glTF/USDZ files were converted from the original model by
+     Sketchfab's exporter and are included as received, apart from the file
+     renaming in point 1.
+
+The FBX source file and its original textures are included unmodified.
+
+This release is not endorsed by the original author. Credit does not imply
+endorsement.

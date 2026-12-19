@@ -11,10 +11,6 @@ public class CreatureAudio : MonoBehaviour
     [Tooltip("Hırıltı ve saldırı seslerinin çaldığı 3D kaynak.")]
     [SerializeField] private AudioSource voiceSource;
     [SerializeField] private float movingSpeedThreshold = 0.2f;
-    [SerializeField] private CreatureGait gait;
-    [Tooltip("Yürürken ve koşarken ayak sesi loop'unun hızı/tonu.")]
-    [SerializeField] private float walkStepPitch = 0.85f;
-    [SerializeField] private float runStepPitch = 1.35f;
     [SerializeField] private float minGrowlInterval = 3f;
     [SerializeField] private float maxGrowlInterval = 7f;
     [Tooltip("Uyarı çığlığı en sık bu aralıkla çalar (base kapısında art arda bağırmasın).")]
@@ -46,10 +42,8 @@ public class CreatureAudio : MonoBehaviour
         creature.OnStateChanged -= HandleStateChanged;
     }
 
-    private void Update() // yaratık yürüyorsa ayak sesini çalar (koştukça hızlanır), durunca keser
+    private void Update() // yaratık yürüyorsa ayak sesini çalar durunca keser
     {
-        footstepSource.pitch = Mathf.Lerp(walkStepPitch, runStepPitch, gait.RunBlend);
-
         bool isMoving = agent.velocity.magnitude > movingSpeedThreshold;
 
         if (isMoving && !footstepSource.isPlaying)

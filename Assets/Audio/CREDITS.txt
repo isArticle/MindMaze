@@ -6,3 +6,9 @@ CreatureDeath_01.wav, CreatureDeath_02.wav
   https://freesound.org/people/Nox_Sound/sounds/496080/
   Lisans: CC0 (atıf gerekmez)
   Düzenleme: iki hırıltı ayrı dosyalara bölündü, sessizlik kırpıldı, ses seviyesi yükseltildi.
+
+
+Model: "Ghost [haloween] Free" by Vitaliy Melnikov (https://sketchfab.com/drmiw), packaged by waleed_dev, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://waleed-dev.itch.io/ghost-3d-asset-pack-v10-complete-glb-gltf-usdz-fbx . Changes: polygon count reduced from 130k to 10k triangles.
+
+Model: "Compass PBR (Unity) CC0" by Lucian Pavel, CC0. Source: https://opengameart.org/content/compass-pbrunity-cc0 . Changes: needle split into its own object, painted needle removed from the face texture, textures resized to 1024.
+Model: "Wooden Handle Torch" by Serkan ÇINAR, CC BY 4.0. Source: https://sketchfab.com/3d-models/wooden-handle-torch-80bf8360fe6b49dda8dbdbb8165addc4 . Changes: textures used as provided; custom material and flame effects added in the engine.
