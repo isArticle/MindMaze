@@ -5,14 +5,13 @@ public abstract class State
 {
     protected float timer;
 
+    protected virtual bool RetreatsInLight => true;
+    protected virtual bool ChasesOnSight => false;
+
     public virtual void Enter(Creature creature) // state'e girerken sayacı sıfırlar
     {
         timer = 0f;
     }
-
-    protected virtual bool RetreatsInLight => true; // ışıkta kaçış geçişi bu state'te geçerli mi
-
-    protected virtual bool ChasesOnSight => false; // oyuncuyu görünce kovalama geçişi bu state'te geçerli mi
 
     public void Tick(Creature creature) // her karede ortak geçişleri (ışıkta kaç, görürsen kovala) sırayla dener, geçiş yoksa state'in kendi işini çalıştırır
     {
@@ -241,14 +240,14 @@ public class AttackState : State
 
 public class RetreatState : State
 {
+    protected override bool RetreatsInLight => false;
+
     public override void Enter(Creature creature) // kaçış başlarken oyuncudan uzak bir hedef seçer
     {
         base.Enter(creature);
         creature.UseSpeed(creature.ChaseSpeed);
         MoveAwayFromTarget(creature);
     }
-
-    protected override bool RetreatsInLight => false;
 
     protected override void TickState(Creature creature) // karanlıkta yeterince kalınca devriyeye döner (oyuncuyu görürse oradan yine kovalar)
     {

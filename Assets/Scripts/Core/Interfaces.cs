@@ -6,7 +6,7 @@ public interface ILightSource
     float Radius { get; }
     Vector3 Position { get; }
     bool RestoresSanity { get; }
-    bool Contains(Vector3 point);
+    bool Contains(Vector3 point); // nokta bu ışığın etkisinde mi
 }
 
 public interface IDamageable

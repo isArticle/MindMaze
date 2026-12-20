@@ -10,6 +10,8 @@ public class PresentationMode : MonoBehaviour
     [SerializeField] private TMP_Text menuLabel;
     [SerializeField] private TMP_Text statusLabel;
 
+    private const int MaxActions = 9;
+
     private bool isActive;
     private int pageIndex;
 
@@ -61,7 +63,7 @@ public class PresentationMode : MonoBehaviour
             Refresh();
         }
 
-        for (int i = 0; i < pages[pageIndex].Actions.Count && i < 9; i++)
+        for (int i = 0; i < pages[pageIndex].Actions.Count && i < MaxActions; i++)
         {
             if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame)
             {
@@ -99,7 +101,7 @@ public class PresentationMode : MonoBehaviour
         text.AppendLine("TEST MODU (F10)   ←/→ sayfa değiştirir, 1-9 eylem");
         text.AppendLine(PageHeader());
 
-        for (int i = 0; i < pages[pageIndex].Actions.Count && i < 9; i++)
+        for (int i = 0; i < pages[pageIndex].Actions.Count && i < MaxActions; i++)
         {
             text.AppendLine((i + 1) + "  " + pages[pageIndex].Actions[i].Label);
         }

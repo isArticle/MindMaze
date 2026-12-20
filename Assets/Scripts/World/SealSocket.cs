@@ -4,18 +4,17 @@ using UnityEngine;
 
 public class SealSocket : MonoBehaviour, IInteractable
 {
+    private static readonly List<SealSocket> all = new List<SealSocket>();
+
     public static event Action<SealSocket> OnSealPlaced;
 
     [SerializeField] private SealData requiredSeal;
     [Tooltip("Mühür takılınca açılacak model (kutunun üstündeki kapsül).")]
     [SerializeField] private GameObject placedVisual;
 
-    private static readonly List<SealSocket> all = new List<SealSocket>();
-
     private bool isFilled;
 
     public bool IsFilled => isFilled;
-    public static int Total => all.Count;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() // Play'e girerken yuva listesini temizler

@@ -9,10 +9,11 @@ public class EyelidScreen : MonoBehaviour
     [SerializeField] private Image monitorLine;
     [SerializeField] private float closeDuration = 1.2f;
     [SerializeField] private float lineFadeDuration = 0.5f;
+    [SerializeField] private Color lineColor = new Color(0.22f, 0.88f, 0.54f, 1f);
 
     private void OnEnable() // ekran açılınca gözler kapanır, ardından monitör düz çizgiye geçer
     {
-        monitorLine.color = new Color(0.22f, 0.88f, 0.54f, 0f);
+        SetLineAlpha(0f);
         SetLidHeight(0f);
         StartCoroutine(CloseRoutine());
     }
@@ -31,11 +32,18 @@ public class EyelidScreen : MonoBehaviour
 
         for (float time = 0f; time < lineFadeDuration; time += Time.unscaledDeltaTime)
         {
-            monitorLine.color = new Color(0.22f, 0.88f, 0.54f, time / lineFadeDuration);
+            SetLineAlpha(time / lineFadeDuration);
             yield return null;
         }
 
-        monitorLine.color = new Color(0.22f, 0.88f, 0.54f, 1f);
+        SetLineAlpha(1f);
+    }
+
+    private void SetLineAlpha(float alpha) // monitör çizgisinin saydamlığını ayarlar
+    {
+        Color color = lineColor;
+        color.a = alpha;
+        monitorLine.color = color;
     }
 
     private void SetLidHeight(float height) // iki göz kapağının yüksekliğini ayarlar

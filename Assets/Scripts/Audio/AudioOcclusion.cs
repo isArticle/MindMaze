@@ -12,9 +12,14 @@ public class AudioOcclusion : MonoBehaviour
     private float shown;
     private float nextCheck;
 
-    private void Awake() // kaynağın özgün ses seviyesini saklar
+    private void Awake() // kaynağın özgün ses seviyesini saklar, filtre yoksa ekler
     {
         baseVolume = source.volume;
+
+        if (lowPass == null)
+        {
+            lowPass = source.gameObject.AddComponent<AudioLowPassFilter>();
+        }
     }
 
     private void Update() // belirli aralıkla duvar sayısına bakar, kapanmayı yumuşakça uygulayıp sesi kısar ve boğar
@@ -22,11 +27,6 @@ public class AudioOcclusion : MonoBehaviour
         if (source.clip == null)
         {
             return;
-        }
-
-        if (lowPass == null)
-        {
-            lowPass = source.gameObject.AddComponent<AudioLowPassFilter>();
         }
 
         if (Time.time >= nextCheck)

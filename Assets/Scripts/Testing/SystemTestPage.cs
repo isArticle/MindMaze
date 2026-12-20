@@ -41,5 +41,4 @@ public class SystemTestPage : TestPage
         Localization.SetLanguage(Localization.Current == Language.English ? Language.Turkish : Language.English);
         Report("Language " + Localization.Current);
     }
-
 }

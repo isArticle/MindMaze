@@ -39,6 +39,11 @@ public class MainMenuAtmosphere : MonoBehaviour
 
     private IEnumerator WhisperRoutine() // rastgele bir fısıltıyı rastgele yerde belirtip silikleştirir
     {
+        if (whispers.Length == 0 || whisperKeys.Length == 0)
+        {
+            yield break;
+        }
+
         while (true)
         {
             yield return new WaitForSeconds(Random.Range(1.5f, 3.5f));

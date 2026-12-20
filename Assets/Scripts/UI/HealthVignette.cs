@@ -17,6 +17,10 @@ public class HealthVignette : MonoBehaviour
     [SerializeField] private float pulseSpeed = 2.5f;
     [SerializeField] private float pulseAmount = 0.15f;
     [SerializeField] private int textureSize = 128;
+    [SerializeField] private Color edgeColor = new Color(0.55f, 0f, 0f, 1f);
+    [Tooltip("Kenar dokusunda saydamlığın başladığı ve tam opak olduğu merkez uzaklığı (yarıçap oranı).")]
+    [SerializeField] private float edgeInner = 0.5f;
+    [SerializeField] private float edgeOuter = 1.2f;
 
     private ColorAdjustments adjustments;
     private float severity;
@@ -59,7 +63,8 @@ public class HealthVignette : MonoBehaviour
 
     private void SetAlpha(float alpha) // kırmızı kenarın saydamlığını ayarlar
     {
-        Color color = new Color(0.55f, 0f, 0f, Mathf.Clamp01(alpha));
+        Color color = edgeColor;
+        color.a = Mathf.Clamp01(alpha);
         edges.color = color;
     }
 
@@ -74,7 +79,7 @@ public class HealthVignette : MonoBehaviour
             for (int x = 0; x < textureSize; x++)
             {
                 float distance = Vector2.Distance(new Vector2(x, y), new Vector2(half, half)) / half;
-                float alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1.2f, distance));
+                float alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edgeInner, edgeOuter, distance));
                 texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
             }
         }

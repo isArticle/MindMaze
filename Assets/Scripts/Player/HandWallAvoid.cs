@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class HandWallAvoid : MonoBehaviour
@@ -36,6 +37,7 @@ public class HandWallAvoid : MonoBehaviour
         {
             sideSign[i] = Mathf.Sign(anchors[i].localPosition.x);
         }
+
         models = new MeshFilter[anchors.Length][];
         signatures = new int[anchors.Length];
     }
@@ -44,8 +46,8 @@ public class HandWallAvoid : MonoBehaviour
     {
         if (pullBack != null)
         {
-            System.Array.Clear(pullBack, 0, pullBack.Length);
-            System.Array.Clear(sidePush, 0, sidePush.Length);
+            Array.Clear(pullBack, 0, pullBack.Length);
+            Array.Clear(sidePush, 0, sidePush.Length);
         }
     }
 
@@ -130,32 +132,17 @@ public class HandWallAvoid : MonoBehaviour
 
     private float RestSideExtent(int index, Vector3 outward) // eşyanın yan yöndeki en uzak ucunun, kayma olmasaydı kamera ekseninden uzaklığı (eşya yoksa eksi sonsuz)
     {
-        float extent = float.NegativeInfinity;
-
-        foreach (MeshFilter each in models[index])
-        {
-            if (each.sharedMesh == null)
-            {
-                continue;
-            }
-
-            Bounds bounds = each.sharedMesh.bounds;
-            Matrix4x4 toWorld = each.transform.localToWorldMatrix;
-
-            for (int corner = 0; corner < 8; corner++)
-            {
-                Vector3 sign = new Vector3((corner & 1) * 2 - 1, ((corner >> 1) & 1) * 2 - 1, ((corner >> 2) & 1) * 2 - 1);
-                Vector3 point = toWorld.MultiplyPoint3x4(bounds.center + Vector3.Scale(bounds.extents, sign));
-                extent = Mathf.Max(extent, Vector3.Dot(point - transform.position, outward));
-            }
-        }
-
-        return extent + sidePush[index];
+        return FarthestPoint(index, outward) + sidePush[index];
     }
 
     private float RestTipDistance(int index, Vector3 forward) // eşyanın en uzak ucunun, geri çekilme olmasaydı kameradan yatay uzaklığı (eşya yoksa eksi sonsuz)
     {
-        float tip = float.NegativeInfinity;
+        return FarthestPoint(index, forward) + pullBack[index] * Vector3.Dot(transform.forward, forward);
+    }
+
+    private float FarthestPoint(int index, Vector3 axis) // eldeki modelin sınır kutusu köşelerinden verilen yönde kameradan en uzakta olanın uzaklığını verir (eşya yoksa eksi sonsuz)
+    {
+        float farthest = float.NegativeInfinity;
 
         foreach (MeshFilter each in models[index])
         {
@@ -171,11 +158,11 @@ public class HandWallAvoid : MonoBehaviour
             {
                 Vector3 sign = new Vector3((corner & 1) * 2 - 1, ((corner >> 1) & 1) * 2 - 1, ((corner >> 2) & 1) * 2 - 1);
                 Vector3 point = toWorld.MultiplyPoint3x4(bounds.center + Vector3.Scale(bounds.extents, sign));
-                tip = Mathf.Max(tip, Vector3.Dot(point - transform.position, forward));
+                farthest = Mathf.Max(farthest, Vector3.Dot(point - transform.position, axis));
             }
         }
 
-        return tip + pullBack[index] * Vector3.Dot(transform.forward, forward);
+        return farthest;
     }
 
     private void ApplyOffset(int index, float back, float side) // çapanın başka script'ler tarafından verilen konumunu bozmadan üstüne geri çekmeyi ve ortaya kaymayı ekler

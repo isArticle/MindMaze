@@ -73,7 +73,6 @@ Shader "MindMaze/ItemOutline"
             Tags { "LightMode" = "UniversalForward" }
             Cull Front
             ZWrite On
-            Offset -16, -16
             Stencil
             {
                 Ref 32
@@ -94,6 +93,9 @@ Shader "MindMaze/ItemOutline"
                 float _RimPower;
             CBUFFER_END
 
+            #define DEPTH_PUSH 0.02
+            #define DEPTH_PUSH_PER_METER 0.002
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -109,9 +111,15 @@ Shader "MindMaze/ItemOutline"
             {
                 Varyings output;
                 float3 direction = normalize(input.normalOS + float3(0.00001, 0.00001, 0.00001));
-                float4 clip = TransformObjectToHClip(input.positionOS.xyz);
+                float3 worldPosition = TransformObjectToWorld(input.positionOS.xyz);
+                float3 toCamera = _WorldSpaceCameraPos - worldPosition;
+                float cameraDistance = length(toCamera);
+                float3 towardCamera = toCamera / max(cameraDistance, 0.0001);
+                float depthPush = DEPTH_PUSH + cameraDistance * DEPTH_PUSH_PER_METER;
+                float4 baseClip = TransformObjectToHClip(input.positionOS.xyz);
+                float4 clip = TransformWorldToHClip(worldPosition + towardCamera * depthPush);
                 float4 pushed = TransformObjectToHClip(input.positionOS.xyz + direction * 0.01);
-                float2 screenDirection = pushed.xy / pushed.w - clip.xy / clip.w;
+                float2 screenDirection = pushed.xy / pushed.w - baseClip.xy / baseClip.w;
                 screenDirection = normalize(screenDirection + float2(0.00001, 0.00001));
                 clip.xy += screenDirection * _Width * clip.w * 2.0 / _ScreenParams.xy;
                 output.positionCS = clip;

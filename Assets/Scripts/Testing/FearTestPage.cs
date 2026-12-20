@@ -17,5 +17,4 @@ public class FearTestPage : TestPage
     {
         Report(phantoms.ForceJumpscare(kind) ? "Jumpscare " + label : "No room for " + label + " (stand in a long corridor)");
     }
-
 }

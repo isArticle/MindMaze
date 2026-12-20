@@ -4,14 +4,13 @@ using UnityEngine;
 public abstract class LightSource : MonoBehaviour, ILightSource
 {
     private static readonly List<ILightSource> litSources = new List<ILightSource>();
+    private static readonly RaycastHit[] wallHits = new RaycastHit[16];
 
     [SerializeField] private float radius = 10f;
     [SerializeField] private Light lightComponent;
     [SerializeField] private ParticleSystem flameEffect;
     [Tooltip("Işıkla nokta arasında duvar olup olmadığı bu yükseklikte bakılır.")]
     [SerializeField] private float wallCheckHeight = 1.2f;
-
-    private static readonly RaycastHit[] wallHits = new RaycastHit[16];
 
     private bool isLit;
 

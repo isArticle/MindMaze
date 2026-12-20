@@ -16,6 +16,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float gravity = -20f;
     [SerializeField] private float groundedVerticalSpeed = -2f;
 
+    private const float SpeedTolerance = 0.01f;
+
     private Vector3 localDirection;
     private float currentSpeed;
     private float verticalSpeed;
@@ -91,8 +93,8 @@ public class PlayerController : MonoBehaviour
 
     private float AccelerationFor(float targetSpeed) // yürüme ile koşma arasındaki geçişte yavaş, kalkış/duruşta normal ivme verir
     {
-        bool aboveWalk = targetSpeed > walkSpeed + 0.01f;
-        bool slowingFromSprint = currentSpeed > walkSpeed + 0.01f && targetSpeed >= walkSpeed - 0.01f;
+        bool aboveWalk = targetSpeed > walkSpeed + SpeedTolerance;
+        bool slowingFromSprint = currentSpeed > walkSpeed + SpeedTolerance && targetSpeed >= walkSpeed - SpeedTolerance;
 
         if (aboveWalk || slowingFromSprint)
         {

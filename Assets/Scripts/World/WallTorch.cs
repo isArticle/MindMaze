@@ -14,6 +14,8 @@ public class WallTorch : MonoBehaviour, IInteractable
 
     private int usesLeft;
 
+    private bool IsSpent => !unlimited && usesLeft <= 0;
+
     private void Awake() // kalan kullanım hakkını doldurur
     {
         usesLeft = maxUses;
@@ -35,8 +37,6 @@ public class WallTorch : MonoBehaviour, IInteractable
 
         return string.Format(Localization.Get("prompt_relight"), keys);
     }
-
-    private bool IsSpent => !unlimited && usesLeft <= 0;
 
     public bool RequiresHold(Hand hand, Hands hands) // o elde meşale varsa çember dolana kadar basılı tutulur
     {

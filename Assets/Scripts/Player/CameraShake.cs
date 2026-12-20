@@ -50,14 +50,14 @@ public class CameraShake : MonoBehaviour
         shakeRoutine = StartCoroutine(ShakeRoutine(shakeDuration, shakeMagnitude * GameSettings.CameraEffects));
     }
 
-    private IEnumerator ShakeRoutine(float duration, float magnitude) // kamera buradan giderek azalan şekilde sarsılıyor
+    private IEnumerator ShakeRoutine(float shakeDuration, float shakeMagnitude) // kamera buradan giderek azalan şekilde sarsılıyor
     {
         float elapsed = 0f;
 
-        while (elapsed < duration)
+        while (elapsed < shakeDuration)
         {
             elapsed += Time.deltaTime;
-            float strength = magnitude * (1f - elapsed / duration);
+            float strength = shakeMagnitude * (1f - elapsed / shakeDuration);
             transform.localPosition = restPosition + Random.insideUnitSphere * strength;
             yield return null;
         }

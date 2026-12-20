@@ -34,6 +34,8 @@ public class PillUse : MonoBehaviour
     {
         if (InputGate.IsBlocked)
         {
+            ResetHold();
+            holdingHand = null;
             return;
         }
 

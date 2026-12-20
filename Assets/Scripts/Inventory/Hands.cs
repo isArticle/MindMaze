@@ -111,7 +111,7 @@ public class Hands : MonoBehaviour
         Set(hand, item, durability);
     }
 
-    public void SetDurability(Hand hand, float value) // dayanıklılığı sınırlar içinde değiştirip bildirir
+    public void SetDurability(Hand hand, float value) // dayanıklılığı 0 ile eşyanın maksimumu arasında değiştirir
     {
         ItemData item = Get(hand);
 

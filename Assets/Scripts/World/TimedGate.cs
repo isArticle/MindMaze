@@ -13,11 +13,6 @@ public class TimedGate : MazeGate
         StartCoroutine(Cycle());
     }
 
-    private void OnDisable() // döngüyü durdurur
-    {
-        StopAllCoroutines();
-    }
-
     private IEnumerator Cycle() // belli aralıklarla geçidi kapatıp açar
     {
         yield return new WaitForSeconds(Random.value * startSpread);

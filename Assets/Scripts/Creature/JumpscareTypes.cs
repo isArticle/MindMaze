@@ -5,6 +5,8 @@ using UnityEngine.AI;
 [Serializable]
 public abstract class JumpscareType
 {
+    private const float SampleRadius = 2.5f;
+
     [SerializeField] private bool enabled = true;
     [Tooltip("Hayalet bu kadar saniye bekler; oyuncu bakmazsa sessizce kaybolur.")]
     [SerializeField] private float lifetime = 6f;
@@ -40,7 +42,7 @@ public abstract class JumpscareType
 
     public static bool TrySample(Vector3 desired, out Vector3 spot) // istenen noktaya en yakın yürünebilir zemini bulur (nokta kamera yüksekliğindedir, o yüzden arama yarıçapı kamera boyundan büyük olmalı)
     {
-        bool found = NavMesh.SamplePosition(desired, out NavMeshHit hit, 2.5f, NavMesh.AllAreas);
+        bool found = NavMesh.SamplePosition(desired, out NavMeshHit hit, SampleRadius, NavMesh.AllAreas);
         spot = hit.position;
         return found;
     }
@@ -60,6 +62,8 @@ public abstract class JumpscareType
 [Serializable]
 public class FrontJumpscare : JumpscareType
 {
+    private const float DistanceStep = 1f;
+
     [SerializeField] private float distance = 6f;
     [SerializeField] private float minDistance = 3.5f;
     [SerializeField] private float wallMargin = 0.8f;
@@ -70,7 +74,7 @@ public class FrontJumpscare : JumpscareType
 
     public override bool TryFindSpot(Transform view, LayerMask blockers, out Vector3 spot) // oyuncunun baktığı yönde, duvara çarpmayan en uzak uygun noktaya
     {
-        for (float tryDistance = distance; tryDistance >= minDistance; tryDistance -= 1f)
+        for (float tryDistance = distance; tryDistance >= minDistance; tryDistance -= DistanceStep)
         {
             if (TryPlaceInFront(view, FlatForward(view), tryDistance, wallMargin, blockers, out spot))
             {
@@ -86,6 +90,8 @@ public class FrontJumpscare : JumpscareType
 [Serializable]
 public class CornerJumpscare : JumpscareType
 {
+    private const float CornerBackOff = 1.5f;
+
     [Tooltip("Önündeki duvar (dönemeç) en az/en çok bu kadar uzakta olmalı.")]
     [SerializeField] private float minWallDistance = 4f;
     [SerializeField] private float maxWallDistance = 12f;
@@ -108,7 +114,7 @@ public class CornerJumpscare : JumpscareType
             return false;
         }
 
-        Vector3 corner = view.position + forward * (wallDistance - 1.5f);
+        Vector3 corner = view.position + forward * (wallDistance - CornerBackOff);
         Vector3 side = UnityEngine.Random.value < 0.5f ? Vector3.Cross(Vector3.up, forward) : Vector3.Cross(forward, Vector3.up);
 
         if (FreeDistance(corner, side, minOpening, blockers) < minOpening)

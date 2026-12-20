@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &173351967595685926
+--- !u!1 &1112449724238302483
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1725494511498655186}
-  - component: {fileID: 571322004473741397}
-  - component: {fileID: 1148747415662932601}
+  - component: {fileID: 8218857505927470908}
+  - component: {fileID: 4187203788994523628}
+  - component: {fileID: 5066033867194853628}
   m_Layer: 0
   m_Name: Outline
   m_TagString: Untagged
@@ -18,13 +18,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1725494511498655186
+--- !u!4 &8218857505927470908
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 173351967595685926}
+  m_GameObject: {fileID: 1112449724238302483}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -33,21 +33,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8413994856933066111}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &571322004473741397
+--- !u!33 &4187203788994523628
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 173351967595685926}
+  m_GameObject: {fileID: 1112449724238302483}
   m_Mesh: {fileID: 4300000, guid: 454e5315cffcd384b8ad3ad52c5db126, type: 2}
---- !u!23 &1148747415662932601
+--- !u!23 &5066033867194853628
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 173351967595685926}
+  m_GameObject: {fileID: 1112449724238302483}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -215,10 +215,17 @@ PrefabInstance:
     - {fileID: 1139520709559116622, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
     - {fileID: 2452873822246857704, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
     - {fileID: 3402389397314658009, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
+    - {fileID: 6036736296112634061, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
+    - {fileID: 5514342376307972101, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
+    - {fileID: 5899565625352188629, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
+    - {fileID: 7940333810181671830, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
+    - {fileID: 945407918390672824, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
+    - {fileID: 8896794202683362937, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
+    - {fileID: 1343610857029691524, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 5659571534125658924, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1725494511498655186}
+      addedObject: {fileID: 8218857505927470908}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 616020ea2f2855842bda48dcf8e77999, type: 3}
 --- !u!4 &8413994856933066111 stripped

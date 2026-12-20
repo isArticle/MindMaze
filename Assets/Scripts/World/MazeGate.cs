@@ -15,7 +15,6 @@ public abstract class MazeGate : MonoBehaviour
     [SerializeField] private float retryDelay = 0.5f;
     [SerializeField] private float clearance = 0.5f;
 
-
     public static event Action<Vector3> OnMoved;
 
     protected virtual void Awake() // geçit açık başlar, panel zeminin altındadır

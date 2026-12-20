@@ -23,6 +23,8 @@ public class WorldItem : MonoBehaviour, IInteractable
     [SerializeField] private float maxNoiseRadius = 14f;
     [SerializeField] private float restSpeed = 0.25f;
     [SerializeField] private float maxFlightTime = 2.5f;
+    [Tooltip("Fırlatılan eşya en az bu süre uçar; hız ölçümü bundan sonra başlar.")]
+    [SerializeField] private float minFlightTime = 0.3f;
 
     private float durability;
     private Collider body;
@@ -64,7 +66,7 @@ public class WorldItem : MonoBehaviour, IInteractable
     {
         float elapsed = 0f;
 
-        while (elapsed < maxFlightTime && (elapsed < 0.3f || physicsBody.linearVelocity.sqrMagnitude > restSpeed * restSpeed))
+        while (elapsed < maxFlightTime && (elapsed < minFlightTime || physicsBody.linearVelocity.sqrMagnitude > restSpeed * restSpeed))
         {
             elapsed += Time.deltaTime;
             yield return null;

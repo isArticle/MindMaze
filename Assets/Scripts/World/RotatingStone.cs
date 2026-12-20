@@ -10,6 +10,8 @@ public class RotatingStone : MonoBehaviour, IInteractable
     [SerializeField] private string[] symbols = { "Sun", "Anchor", "Bird", "Pencil" };
     [SerializeField] private int startIndex;
     [SerializeField] private float turnDuration = 0.25f;
+    [Tooltip("Her simge adımında rotorun döndüğü açı.")]
+    [SerializeField] private float stepAngle = 90f;
 
     private int current;
     private bool isLocked;
@@ -21,7 +23,7 @@ public class RotatingStone : MonoBehaviour, IInteractable
     private void Awake() // taş başlangıç simgesiyle başlar
     {
         current = startIndex;
-        rotor.localRotation = Quaternion.Euler(0f, 90f * current, 0f);
+        rotor.localRotation = Quaternion.Euler(0f, stepAngle * current, 0f);
         label.text = symbols[current];
     }
 
@@ -53,7 +55,7 @@ public class RotatingStone : MonoBehaviour, IInteractable
     {
         current = index;
         label.text = symbols[current];
-        rotor.localRotation = Quaternion.Euler(0f, 90f * current, 0f);
+        rotor.localRotation = Quaternion.Euler(0f, stepAngle * current, 0f);
     }
 
     public void Lock() // bulmaca çözülünce taş kilitlenir
@@ -63,7 +65,7 @@ public class RotatingStone : MonoBehaviour, IInteractable
 
     private IEnumerator TurnRoutine() // taşı yeni açıya doğru yumuşakça döndürür
     {
-        Quaternion goal = Quaternion.Euler(0f, 90f * current, 0f);
+        Quaternion goal = Quaternion.Euler(0f, stepAngle * current, 0f);
 
         for (float time = 0f; time < turnDuration; time += Time.deltaTime)
         {

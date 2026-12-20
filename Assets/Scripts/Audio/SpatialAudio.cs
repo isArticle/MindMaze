@@ -7,10 +7,12 @@ public static class SpatialAudio
     private const float ClosedCutoff = 700f;
     private const float OccludedVolume = 0.45f;
 
-    private static readonly RaycastHit[] hits = new RaycastHit[8];
     private const int PoolSize = 10;
     private const float MinDistance = 2f;
     private const float MaxDistance = 45f;
+    private const float MinMeasureDistance = 0.5f;
+
+    private static readonly RaycastHit[] hits = new RaycastHit[8];
 
     private static Transform ear;
     private static ObjectPool<SfxVoice> pool;
@@ -38,7 +40,7 @@ public static class SpatialAudio
         Vector3 toSource = position - ear.position;
         float distance = toSource.magnitude;
 
-        if (distance < 0.5f)
+        if (distance < MinMeasureDistance)
         {
             return 0f;
         }

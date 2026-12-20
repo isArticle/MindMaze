@@ -75,7 +75,7 @@ public class AudioManager : MonoBehaviour
         Bind<Hand, float>(h => TorchSkill.OnReadinessChanged += h, h => TorchSkill.OnReadinessChanged -= h, HandleReadiness);
 
         Bind(h => playerHealth.OnDamaged += h, h => playerHealth.OnDamaged -= h, (float amount) => hurt.Play(effectsSource));
-        Bind(h => hands.OnHandChanged += h, h => hands.OnHandChanged -= h, (Hand hand, ItemData item) => (item != null ? pickUp : null)?.Play(effectsSource));
+        Bind<Hand, ItemData>(h => hands.OnHandChanged += h, h => hands.OnHandChanged -= h, HandleHandChanged);
         Bind(h => hands.OnItemDropped += h, h => hands.OnItemDropped -= h, () => drop.Play(effectsSource));
         Bind(h => PillUse.OnPillConsumed += h, h => PillUse.OnPillConsumed -= h, () => pillSwallow.Play(effectsSource));
         Bind(h => TorchSkill.OnSkillUsed += h, h => TorchSkill.OnSkillUsed -= h, (Hand hand) => torchSwing.Play(effectsSource));
@@ -125,6 +125,14 @@ public class AudioManager : MonoBehaviour
     {
         add(handler);
         unbinders.Add(() => remove(handler));
+    }
+
+    private void HandleHandChanged(Hand hand, ItemData item) // ele eşya girince alma sesi çalar, el boşalınca ses yok
+    {
+        if (item != null)
+        {
+            pickUp.Play(effectsSource);
+        }
     }
 
     private void HandleSanityChanged(float current, float max) // kalp atışının sesi ve hızı burada akıl sağlığına göre değişiyor

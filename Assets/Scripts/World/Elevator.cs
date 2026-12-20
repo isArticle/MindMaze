@@ -34,6 +34,8 @@ public class Elevator : MonoBehaviour
     private Vector3 leftClosed;
     private Vector3 rightClosed;
 
+    public static bool IsDescending { get; private set; }
+
     private void Awake() // kapılar kapalı, final notu gizli, beyaz perde saydam başlar
     {
         leftClosed = leftDoor.localPosition;
@@ -42,8 +44,6 @@ public class Elevator : MonoBehaviour
         indicator.sharedMaterial = closedMaterial;
         SetFade(0f);
     }
-
-    public static bool IsDescending { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() // Play'e girerken iniş durumunu sıfırlar
