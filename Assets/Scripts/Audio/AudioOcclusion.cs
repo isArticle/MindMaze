@@ -12,9 +12,20 @@ public class AudioOcclusion : MonoBehaviour
     private float shown;
     private float nextCheck;
 
-    private void Awake() // kaynağın özgün ses seviyesini saklar, filtre yoksa ekler
+    private void Awake() // kaynağın özgün ses seviyesini saklar, filtre yoksa ekler; ses dosyası yoksa filtreyi kapatıp kendini durdurur (boş kaynakta filtre uyarı verir)
     {
         baseVolume = source.volume;
+
+        if (source.clip == null)
+        {
+            if (lowPass != null)
+            {
+                lowPass.enabled = false;
+            }
+
+            enabled = false;
+            return;
+        }
 
         if (lowPass == null)
         {

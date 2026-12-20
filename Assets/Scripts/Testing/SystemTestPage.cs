@@ -9,12 +9,11 @@ public class SystemTestPage : TestPage
 
     public override string Title => "Sistem"; // sayfa adı
 
-    protected override void Build(List<TestAction> list) // iyileşme, ölüm, sahne, dil eylemlerini ekler
+    protected override void Build(List<TestAction> list) // iyileşme, ölüm, sahne eylemlerini ekler
     {
         list.Add(new TestAction("Heal + stamina", HealAll));
         list.Add(new TestAction("Kill player (respawn)", Kill));
         list.Add(new TestAction("Reload scene", Reload));
-        list.Add(new TestAction("Language EN/TR", ToggleLanguage));
     }
 
     private void HealAll() // canı ve enerjiyi doldurur
@@ -33,12 +32,6 @@ public class SystemTestPage : TestPage
     private void Reload() // sahneyi baştan yükler (bulmacalar ve yuvalar sıfırlanır)
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    private void ToggleLanguage() // dili değiştirir
-    {
-        Localization.SetLanguage(Localization.Current == Language.English ? Language.Turkish : Language.English);
-        Report("Language " + Localization.Current);
+        SceneFader.Load(SceneManager.GetActiveScene().buildIndex);
     }
 }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -15,8 +14,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PlayerLook playerLook;
     [SerializeField] private GameObject deathScreen;
-    [SerializeField] private GameObject winScreen;
-    [SerializeField] private float restartDelay = 3f;
+    [Tooltip("Asansör inişinden sonra beyaz ekranda nabız sesi bu kadar çalar, sonra ana menüye dönülür.")]
+    [SerializeField] private float winFinishSeconds = 12.5f;
+    [SerializeField] private int menuSceneIndex = 0;
+    [Tooltip("Ölünce monitör nabız atıp düz çizgiye geçer, o kadar beklenir.")]
+    [SerializeField] private float deathScreenSeconds = 9.5f;
     [Tooltip("Ölünce base'de doğarken akıl sağlığı bu değere yükselir.")]
     [SerializeField] private float respawnSanity = 60f;
 
@@ -31,12 +33,12 @@ public class GameManager : MonoBehaviour
         IsOver = false;
     }
 
-    private void Awake() // doğuş noktasını saklar, ölüm ve kazanma ekranlarını gizler, zamanı ve sesi normale döndürür
+    private void Awake() // doğuş noktasını saklar, ölüm ekranını gizler, zamanı ve sesi normale döndürür, sahne yeniden yüklenince oyun bitti durumunu sıfırlar
     {
+        IsOver = false;
         spawnPosition = playerController.transform.position;
         spawnRotation = playerController.transform.rotation;
         deathScreen.SetActive(false);
-        winScreen.SetActive(false);
         SetWorldFrozen(false);
     }
 
@@ -58,9 +60,9 @@ public class GameManager : MonoBehaviour
         EndGame(deathScreen, false);
     }
 
-    private void HandleDescended() // asansör inince kazanma ekranıyla oyunu bitirir
+    private void HandleDescended() // asansör inince (ekran zaten beyaz) ekran açmadan oyunu bitirir
     {
-        EndGame(winScreen, true);
+        EndGame(null, true);
     }
 
     private void EndGame(GameObject screen, bool won) // kontrolleri kapatır, dünyayı dondurur, ekranı açar, oyunun bittiğini bildirir
@@ -74,7 +76,12 @@ public class GameManager : MonoBehaviour
         SetWorldFrozen(true);
         playerController.SetMovementEnabled(false);
         playerLook.SetLookEnabled(false);
-        screen.SetActive(true);
+
+        if (screen != null)
+        {
+            screen.SetActive(true);
+        }
+
         OnGameOver?.Invoke(won);
 
         StartCoroutine(FinishAfterDelay(won));
@@ -86,23 +93,22 @@ public class GameManager : MonoBehaviour
         AudioListener.pause = frozen;
     }
 
-    private IEnumerator FinishAfterDelay(bool won) // zaman durmuşken gerçek saniyelerle bekler; kazanınca sahne baştan, ölünce base'de doğma
+    private IEnumerator FinishAfterDelay(bool won) // zaman durmuşken gerçek saniyelerle bekler; kazanınca ana menü (ses ve zaman menüde açılır, yoksa donmuş yaratık sesleri sahne yüklenirken sızar), ölünce base'de doğma
     {
-        yield return new WaitForSecondsRealtime(restartDelay);
-        SetWorldFrozen(false);
+        yield return new WaitForSecondsRealtime(won ? winFinishSeconds : deathScreenSeconds);
 
         if (won)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneFader.Load(menuSceneIndex);
             yield break;
         }
 
         Respawn();
+        SetWorldFrozen(false);
     }
 
-    private void Respawn() // oyuncuyu canı ve enerjisiyle base'deki doğuş noktasına koyar; takılan mühürler ve çözülen bulmacalar kalır
+    private void Respawn() // ölüm ekranını göz açılışıyla kendi kapatır (EyelidScreen); oyuncuyu canı ve enerjisiyle base'deki doğuş noktasına koyar; takılan mühürler ve çözülen bulmacalar kalır
     {
-        deathScreen.SetActive(false);
         playerHealth.Revive();
         stamina.Refill();
         sanity.Unlock();

@@ -13,3 +13,11 @@ Model: "Ghost [haloween] Free" by Vitaliy Melnikov (https://sketchfab.com/drmiw)
 Model: "Compass PBR (Unity) CC0" by Lucian Pavel, CC0. Source: https://opengameart.org/content/compass-pbrunity-cc0 . Changes: needle split into its own object, painted needle removed from the face texture, textures resized to 1024.
 Model: "Wooden Handle Torch" by Serkan ÇINAR, CC BY 4.0. Source: https://sketchfab.com/3d-models/wooden-handle-torch-80bf8360fe6b49dda8dbdbb8165addc4 . Changes: textures used as provided; custom material and flame effects added in the engine.
 Model: "Low Poly Pill Bottle" by BackRoomStudios, CC0 1.0 (no attribution required). Source: https://backroomstudios.itch.io/pill-bottle . Changes: converted GLB to FBX, label and colors repainted for the game.
+Model: "Runes 3D" by Paul Wortmann, CC0 1.0 (no attribution required). Source: https://opengameart.org/content/runes-3d . Changes: three stones used, textures recolored for the game (dark slate stone, gold glow map); the rune glyphs were replaced by lantern, table and road icons drawn by the team.
+Model: "Altar Ruins FREE" by Underhill Labz, Unity Asset Store Standard EULA. Source: Unity Asset Store (Altar Ruins FREE). Changes: only the Altar_2 mesh used; textures resized to 1024 and given a URP material.
+Model: "Brazier 2" by Taha Arslan (ShareTextures), CC0 (ShareTextures custom CC0 license). Source: https://www.sharetextures.com/models/equipments/brazier-2 . Changes: 1K textures repacked for URP (metallic and smoothness), flame and light added in the engine.
+Models: "Hospital Room Items" (hospital bed, curtains, IV stand, medicine cart) by Remco, The Pixel Lab (thepixellab.net). Free for commercial use, no resale or redistribution as a stock asset. Source: https://www.thepixellab.net/free-3d-models-hospital-room-items . Changes: decimated, re-oriented and given flat URP materials in Blender and Unity.
+Model: "Wall mounted torch" by Scribe (Daniel Stephens), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Source: https://opengameart.org/content/wall-mounted-torch . Changes: exported to FBX and scaled in Blender, darkened iron material with the supplied normal map in Unity, blue flame and light added in the engine.
+
+
+Voice: "Welcome back... Alex." generated with ElevenLabs text-to-speech (premade voice "Sarah", model eleven_v3), used as UI/WelcomeBack_01.mp3.

@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class PauseMenu : MonoBehaviour
@@ -12,9 +11,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Slider sensitivitySlider;
     [SerializeField] private Slider volumeSlider;
     [SerializeField] private Slider brightnessSlider;
-    [SerializeField] private Slider effectsSlider;
     [SerializeField] private Button resumeButton;
-    [SerializeField] private Button languageButton;
     [SerializeField] private Button quitButton;
     [SerializeField] private Button mainMenuButton;
 
@@ -29,23 +26,22 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
     }
 
-    private void Awake() // defter kapalı başlar
+    private void Awake() // defter kapalı başlar, duraklatma durumu sıfırlanır (menüden dönerken eski sahnenin değeri kalmasın)
     {
+        IsPaused = false;
         book.SetActive(false);
     }
 
-    private void OnEnable() // oyun sonu, saklanma ve dil olaylarına, düğmelere ve kaydırıcılara abone olur
+    private void OnEnable() // oyun sonu, saklanma olaylarına, düğmelere ve kaydırıcılara abone olur
     {
         GameManager.OnGameOver += HandleGameOver;
         PlayerHiding.OnHidingChanged += HandleHidingChanged;
         resumeButton.onClick.AddListener(Close);
-        languageButton.onClick.AddListener(ToggleLanguage);
         quitButton.onClick.AddListener(Quit);
         mainMenuButton.onClick.AddListener(ReturnToMainMenu);
         sensitivitySlider.onValueChanged.AddListener(GameSettings.SetMouseSensitivity);
         volumeSlider.onValueChanged.AddListener(GameSettings.SetMasterVolume);
         brightnessSlider.onValueChanged.AddListener(GameSettings.SetBrightness);
-        effectsSlider.onValueChanged.AddListener(GameSettings.SetCameraEffects);
     }
 
     private void OnDisable() // abonelikleri bırakır
@@ -53,18 +49,16 @@ public class PauseMenu : MonoBehaviour
         GameManager.OnGameOver -= HandleGameOver;
         PlayerHiding.OnHidingChanged -= HandleHidingChanged;
         resumeButton.onClick.RemoveListener(Close);
-        languageButton.onClick.RemoveListener(ToggleLanguage);
         quitButton.onClick.RemoveListener(Quit);
         mainMenuButton.onClick.RemoveListener(ReturnToMainMenu);
         sensitivitySlider.onValueChanged.RemoveListener(GameSettings.SetMouseSensitivity);
         volumeSlider.onValueChanged.RemoveListener(GameSettings.SetMasterVolume);
         brightnessSlider.onValueChanged.RemoveListener(GameSettings.SetBrightness);
-        effectsSlider.onValueChanged.RemoveListener(GameSettings.SetCameraEffects);
     }
 
     private void Update() // ESC defteri açıp kapatır
     {
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !GameManager.IsOver)
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !GameManager.IsOver && !SceneFader.IsLoading)
         {
             if (isOpen)
             {
@@ -97,7 +91,6 @@ public class PauseMenu : MonoBehaviour
         sensitivitySlider.SetValueWithoutNotify(GameSettings.MouseSensitivity);
         volumeSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
         brightnessSlider.SetValueWithoutNotify(GameSettings.Brightness);
-        effectsSlider.SetValueWithoutNotify(GameSettings.CameraEffects);
 
         book.SetActive(true);
         Time.timeScale = 0f;
@@ -126,17 +119,10 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = false;
     }
 
-    private void ToggleLanguage() // dili İngilizce ve Türkçe arasında değiştirir
+    private void ReturnToMainMenu() // ana menü sahnesini kararıp açılarak yükler; menü açık ve oyun donuk kalır (yeni sahnenin Awake'i hepsini sıfırlar)
     {
-        Localization.SetLanguage(Localization.Current == Language.English ? Language.Turkish : Language.English);
-    }
-
-    private void ReturnToMainMenu() // ilk sahneyi yükler (ana menü sahnesi eklenince orası olur; şimdilik oyun baştan başlar)
-    {
-        IsPaused = false;
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        SceneManager.LoadScene(0);
+        AudioListener.pause = true;
+        SceneFader.Load(0);
     }
 
     private void Quit() // oyundan çıkar (editörde oynatmayı durdurur)

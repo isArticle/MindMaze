@@ -22,12 +22,28 @@ public class HeldItemView : MonoBehaviour
     {
         hands.OnHandChanged += HandleHandChanged;
         PillUse.OnHandHoldProgress += HandleConsumeProgress;
+        PlayerHiding.OnHidingChanged += HandleHidingChanged;
+        GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // event aboneliğini bırakır
     {
         hands.OnHandChanged -= HandleHandChanged;
         PillUse.OnHandHoldProgress -= HandleConsumeProgress;
+        PlayerHiding.OnHidingChanged -= HandleHidingChanged;
+        GameManager.OnRespawned -= HandleRespawned;
+    }
+
+    private void HandleHidingChanged(HidingSpot spot) // dolabın içindeyken iki eldeki eşya da gizlenir (ışık ve yetenekler kapanır), çıkınca geri gelir
+    {
+        bool visible = spot == null;
+        leftAnchor.gameObject.SetActive(visible);
+        rightAnchor.gameObject.SetActive(visible);
+    }
+
+    private void HandleRespawned() // yeniden doğunca eller (dolapta ölünmüşse bile) tekrar görünür
+    {
+        HandleHidingChanged(null);
     }
 
     private void HandleConsumeProgress(Hand hand, float progress) // hap içilirken eldeki hap yüze doğru kalkar

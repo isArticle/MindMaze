@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class InteractHighlight : MonoBehaviour
 {
@@ -9,6 +10,9 @@ public class InteractHighlight : MonoBehaviour
 
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private TextMeshPro hint;
+    [Tooltip("Basılı tutarken tuş yazısının çevresinde dolan halka.")]
+    [SerializeField] private Image ring;
+    [SerializeField] private float ringPadding = 0.12f;
     [SerializeField] private Color tint = new Color(1f, 0.85f, 0.5f);
     [Range(0f, 1f)]
     [SerializeField] private float tintAmount = 0.35f;
@@ -45,6 +49,7 @@ public class InteractHighlight : MonoBehaviour
         hint.gameObject.SetActive(false);
         PlayerInteractor.OnTargetChanged += HandleTargetChanged;
         PlayerInteractor.OnPromptChanged += HandlePromptChanged;
+        PlayerInteractor.OnHoldProgressChanged += HandleHoldProgress;
         GameSettings.OnChanged += Refresh;
     }
 
@@ -52,6 +57,7 @@ public class InteractHighlight : MonoBehaviour
     {
         PlayerInteractor.OnTargetChanged -= HandleTargetChanged;
         PlayerInteractor.OnPromptChanged -= HandlePromptChanged;
+        PlayerInteractor.OnHoldProgressChanged -= HandleHoldProgress;
         GameSettings.OnChanged -= Refresh;
         ClearGlow();
     }
@@ -121,6 +127,7 @@ public class InteractHighlight : MonoBehaviour
     {
         ClearGlow();
         hintWanted = false;
+        HandleHoldProgress(0f);
 
         if (target == null || string.IsNullOrEmpty(prompt))
         {
@@ -129,13 +136,57 @@ public class InteractHighlight : MonoBehaviour
 
         Renderer[] parts = target.GetComponentsInChildren<Renderer>();
         targetBounds = ApplyGlow(parts);
+        bool hasBounds = parts.Length > 0;
 
-        if (parts.Length > 0)
+        if (!hasBounds)
+        {
+            hasBounds = TryColliderBounds(out targetBounds);
+        }
+
+        if (hasBounds)
         {
             hint.text = KeysOf(prompt);
+            SizeRing();
             hintWanted = true;
             hint.gameObject.SetActive(true);
         }
+    }
+
+    private void HandleHoldProgress(float progress) // basılı tutma ilerlemesini tuş yazısının çevresindeki halkada gösterir
+    {
+        if (ring == null)
+        {
+            return;
+        }
+
+        ring.fillAmount = Mathf.Clamp01(progress);
+        ring.enabled = progress > 0f;
+    }
+
+    private void SizeRing() // halkayı tuş yazısının ölçüsüne göre büyütür (tek harfte daire, "Q / E" gibi uzun yazıda oval)
+    {
+        if (ring == null)
+        {
+            return;
+        }
+
+        Vector2 text = hint.GetPreferredValues(hint.text);
+        float height = text.y + ringPadding * 2f;
+        float width = Mathf.Max(text.x, text.y) + ringPadding * 2f;
+        ring.rectTransform.sizeDelta = new Vector2(width, height);
+    }
+
+    private bool TryColliderBounds(out Bounds bounds) // görüntüsü olmayan hedefte (görünmez yuva) işaret yerini çarpıştırıcı kutusundan alır
+    {
+        Collider[] colliders = target.GetComponentsInChildren<Collider>();
+        bounds = new Bounds(target.transform.position, Vector3.zero);
+
+        foreach (Collider each in colliders)
+        {
+            bounds.Encapsulate(each.bounds);
+        }
+
+        return colliders.Length > 0;
     }
 
     private Bounds ApplyGlow(Renderer[] parts) // rengi olan parçaları sıcak renge doğru tonlar, tonlananları saklar, tüm parçaların sınırlarını verir

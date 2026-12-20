@@ -8,10 +8,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 26010985179346213, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -2432090755550338912, guid: 6d6af80db2c0aac4283f0730082d865b, type: 3}
+    - target: {fileID: 209312332356087201, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ea4ebe56be7cd6c48bb81be2b2e4634b, type: 2}
+    - target: {fileID: 1240818932807366080, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ea4ebe56be7cd6c48bb81be2b2e4634b, type: 2}
+    - target: {fileID: 3032019624839318134, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -2432090755550338912, guid: 6d6af80db2c0aac4283f0730082d865b, type: 3}
     - target: {fileID: 4574395027747317414, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
       propertyPath: m_Name
       value: Seal_Held_Road
       objectReference: {fileID: 0}
+    - target: {fileID: 5300288531973212029, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ea4ebe56be7cd6c48bb81be2b2e4634b, type: 2}
     - target: {fileID: 5938806485589798764, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -56,6 +76,18 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f9f7707c93947e341887ffe3a412a562, type: 2}
+    - target: {fileID: 7800091206947451559, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -2432090755550338912, guid: 6d6af80db2c0aac4283f0730082d865b, type: 3}
+    - target: {fileID: 8113909304814318161, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ea4ebe56be7cd6c48bb81be2b2e4634b, type: 2}
+    - target: {fileID: 8878446380038995356, guid: 0b86767cd95cb034bb340f14ff55afa6, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -2432090755550338912, guid: 6d6af80db2c0aac4283f0730082d865b, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

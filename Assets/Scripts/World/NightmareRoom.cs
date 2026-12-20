@@ -9,7 +9,9 @@ public class NightmareRoom : MonoBehaviour
     [SerializeField] private SealData memory;
     [Tooltip("Odanın merkezi (mührün durduğu kaide).")]
     [SerializeField] private Transform center;
-    [Tooltip("Asansör açılana kadar gizli kalan mühür.")]
+    [Tooltip("Altara bu kadar mühür konunca son mühür ortaya çıkar.")]
+    [SerializeField] private int sealsToReveal = 2;
+    [Tooltip("Altara yeterli mühür konana kadar gizli kalan mühür.")]
     [SerializeField] private GameObject sealObject;
     [Tooltip("Mühür açığa çıkınca açılan pusula işaretçisi.")]
     [SerializeField] private CompassTarget compassMarker;
@@ -17,28 +19,33 @@ public class NightmareRoom : MonoBehaviour
 
     private bool isTriggered;
 
-    private void Awake() // mühür ve pusula işaretçisi asansör açılana kadar gizli başlar
+    private void Awake() // mühür ve pusula işaretçisi altara yeterli mühür konana kadar gizli başlar
     {
         sealObject.SetActive(false);
         compassMarker.enabled = false;
     }
 
-    private void OnEnable() // asansörün açılmasını ve mührün alınmasını dinler
+    private void OnEnable() // altara mühür konmasını ve mührün alınmasını dinler
     {
-        Elevator.OnOpened += HandleElevatorOpened;
+        SealSocket.OnSealPlaced += HandleSealPlaced;
         WorldItem.OnPickedUp += HandlePickedUp;
         GameManager.OnRespawned += HandleRespawned;
     }
 
     private void OnDisable() // dinlemeyi bırakır
     {
-        Elevator.OnOpened -= HandleElevatorOpened;
+        SealSocket.OnSealPlaced -= HandleSealPlaced;
         WorldItem.OnPickedUp -= HandlePickedUp;
         GameManager.OnRespawned -= HandleRespawned;
     }
 
-    private void HandleElevatorOpened(Vector3 position) // asansör açılınca son mühür ortaya çıkar, pusula artık buraya götürür
+    private void HandleSealPlaced(SealSocket socket) // altara yeterli mühür konunca son mühür ortaya çıkar, pusula artık buraya götürür
     {
+        if (SealSocket.CountFilled() < sealsToReveal || sealObject == null || compassMarker == null)
+        {
+            return;
+        }
+
         sealObject.SetActive(true);
         compassMarker.enabled = true;
     }

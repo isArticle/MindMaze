@@ -7,18 +7,7 @@ public class LocalizedLabel : MonoBehaviour
     [Tooltip("LocalizedTexts tablosundaki anahtar.")]
     [SerializeField] private string key;
 
-    private void OnEnable() // metni seçili dilde yazar, dil değişimini dinler
-    {
-        Localization.OnLanguageChanged += Refresh;
-        Refresh();
-    }
-
-    private void OnDisable() // dinlemeyi bırakır
-    {
-        Localization.OnLanguageChanged -= Refresh;
-    }
-
-    private void Refresh() // yazıyı seçili dile göre yeniler
+    private void OnEnable() // metni tablodaki anahtardan yazar
     {
         label.text = Localization.Get(key);
     }

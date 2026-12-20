@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -44,7 +45,6 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private SoundGroup gateMove = new SoundGroup(1f, 0.05f);
     [SerializeField] private SoundGroup itemImpact = new SoundGroup(0.8f, 0.1f);
     [SerializeField] private SoundGroup elevatorOpen = new SoundGroup(1f, 0f);
-    [SerializeField] private SoundGroup elevatorDescend = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup nightmareStart = new SoundGroup(1f, 0f);
     [SerializeField] private SoundGroup puzzleCorrect = new SoundGroup(0.9f, 0.03f);
     [SerializeField] private SoundGroup puzzleWrong = new SoundGroup(0.9f, 0.03f);
@@ -57,8 +57,21 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private SoundGroup sealHum = new SoundGroup(0.5f, 0.05f);
 
     [Header("Oyun sonu (2D)")]
-    [SerializeField] private SoundGroup deathSting = new SoundGroup(1f, 0f);
-    [SerializeField] private SoundGroup winSting = new SoundGroup(1f, 0f);
+    [Tooltip("Ölünce karakterin son nefesi (ölüm başlar başlamaz).")]
+    [SerializeField] private SoundGroup deathBreath = new SoundGroup(0.8f, 0.03f);
+    [Tooltip("Ölüm ekranında monitör çizgisi başlayınca çalan tek parça ses: bipler, ardından düz çizgi.")]
+    [SerializeField] private SoundGroup deathMonitor = new SoundGroup(0.8f, 0f);
+    [Tooltip("Asansörden sonra beyaz ekranda çalan tek nabız bip'i.")]
+    [SerializeField] private SoundGroup monitorBeep = new SoundGroup(0.7f, 0f);
+    [Tooltip("Asansör inişi bitince beyaz ekranda çalan nabız bip sayısı (ölümün tersi: düzenli atış).")]
+    [SerializeField] private int winBeeps = 3;
+    [SerializeField] private float winBeepDelay = 1.5f;
+    [SerializeField] private float winBeepGap = 2.2f;
+    [Tooltip("Son bip'ten sonra kadının \"Welcome back, Alex\" demesine kadar bekleme.")]
+    [SerializeField] private float winVoiceDelay = 0.9f;
+    [SerializeField] private SoundGroup welcomeVoice = new SoundGroup(0.4f, 0f);
+    [Tooltip("Ölünce yeniden doğduğu an ani nefes alma sesi.")]
+    [SerializeField] private SoundGroup reviveGasp = new SoundGroup(0.9f, 0f);
 
     private readonly float[] lastReadiness = { -1f, -1f };
     private readonly List<Action> unbinders = new List<Action>();
@@ -91,12 +104,60 @@ public class AudioManager : MonoBehaviour
         Bind(h => RoomPuzzle.OnSolved += h, h => RoomPuzzle.OnSolved -= h, (RoomPuzzle r) => puzzleSolved.PlayAt(r.Anchor));
         Bind(h => NightmareRoom.OnStarted += h, h => NightmareRoom.OnStarted -= h, (Vector3 p) => nightmareStart.PlayAt(p));
         Bind(h => Elevator.OnOpened += h, h => Elevator.OnOpened -= h, (Vector3 p) => elevatorOpen.PlayAt(p));
-        Bind(h => Elevator.OnDescentStarted += h, h => Elevator.OnDescentStarted -= h, () => elevatorDescend.Play(effectsSource));
+        Bind(h => Elevator.OnDescentStarted += h, h => Elevator.OnDescentStarted -= h, HandleDescentStarted);
         Bind(h => WorldItem.OnImpact += h, h => WorldItem.OnImpact -= h, (Vector3 p) => itemImpact.PlayAt(p));
-        Bind(h => GameManager.OnRespawned += h, h => GameManager.OnRespawned -= h, () => stingSource.Stop());
+        Bind(h => GameManager.OnRespawned += h, h => GameManager.OnRespawned -= h, HandleRespawned);
         Bind(h => Note.OnRead += h, h => Note.OnRead -= h, (string key) => noteOpen.Play(effectsSource));
         Bind(h => PlayerHiding.OnHidingChanged += h, h => PlayerHiding.OnHidingChanged -= h, (HidingSpot spot) => (spot != null ? hideEnter : hideExit).Play(effectsSource));
-        Bind(h => GameManager.OnGameOver += h, h => GameManager.OnGameOver -= h, (bool won) => (won ? winSting : deathSting).Play(stingSource));
+        Bind(h => EcgTrace.OnBegan += h, h => EcgTrace.OnBegan -= h, () => deathMonitor.Play(stingSource));
+        Bind(h => GameManager.OnGameOver += h, h => GameManager.OnGameOver -= h, (bool won) => HandleGameOver(won));
+    }
+
+    private void HandleDescentStarted() // oyuncu asansöre girince tüm sesler kesilir (müzik kaynağı hariç)
+    {
+        AudioListener.pause = true;
+    }
+
+    private void HandleGameOver(bool won) // ölünce çalan kısa sesleri keser (dünya donarken yarım kalıp doğunca devam etmesinler), kazanınca beyaz ekranda nabız bip'leri başlar (ölümde ölüm sesi monitör düz çizgiye geçince çalar)
+    {
+        if (won)
+        {
+            StartCoroutine(WinBeatsRoutine());
+            return;
+        }
+
+        StopOneShots();
+        deathBreath.Play(stingSource);
+    }
+
+    private IEnumerator WinBeatsRoutine() // sessizlikten sonra hastane monitörünün düzenli nabız bip'leri çalar (zaman donuk olduğu için gerçek zamanla)
+    {
+        yield return new WaitForSecondsRealtime(winBeepDelay);
+
+        for (int i = 0; i < winBeeps; i++)
+        {
+            monitorBeep.Play(stingSource);
+            yield return new WaitForSecondsRealtime(i == winBeeps - 1 ? winVoiceDelay : winBeepGap);
+        }
+
+        welcomeVoice.Play(stingSource);
+    }
+
+    private void HandleRespawned() // monitör sesini keser, yeniden doğunca ani nefes sesi çalar
+    {
+        stingSource.Stop();
+        reviveGasp.Play(stingSource);
+    }
+
+    private void StopOneShots() // döngüsüz tüm kaynakları (acı, saldırı, çığlık) durdurur; müzik kaynağı ve döngü sesleri kalır
+    {
+        foreach (AudioSource each in FindObjectsByType<AudioSource>())
+        {
+            if (each != stingSource && !each.loop)
+            {
+                each.Stop();
+            }
+        }
     }
 
     private void OnDisable() // event aboneliklerini bırakır

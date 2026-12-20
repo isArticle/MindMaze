@@ -34,10 +34,9 @@ public class NotePanel : MonoBehaviour
         paper.gameObject.SetActive(false);
     }
 
-    private void OnEnable() // not okuma ve dil event'lerine abone olur, kapatma tuşlarını açar
+    private void OnEnable() // not okuma event'ine abone olur, kapatma tuşlarını açar
     {
         Note.OnRead += HandleRead;
-        Localization.OnLanguageChanged += Refresh;
         rightHandAction.action.Enable();
         leftHandAction.action.Enable();
     }
@@ -45,7 +44,6 @@ public class NotePanel : MonoBehaviour
     private void OnDisable() // abonelikleri bırakır, tuşları kapatır
     {
         Note.OnRead -= HandleRead;
-        Localization.OnLanguageChanged -= Refresh;
         rightHandAction.action.Disable();
         leftHandAction.action.Disable();
     }
@@ -87,7 +85,7 @@ public class NotePanel : MonoBehaviour
         OnReadingChanged?.Invoke(false);
     }
 
-    private void Refresh() // açık notun metnini seçili dilde yeniler
+    private void Refresh() // açık notun metnini yeniden yazar
     {
         if (!string.IsNullOrEmpty(currentKey))
         {

@@ -17,22 +17,30 @@ public class PillUse : MonoBehaviour
 
     private Hand? holdingHand;
     private float holdTimer;
+    private bool isHidden;
 
     private void OnEnable() // sol ve sağ tık tuşlarını açar
     {
         leftHandAction.action.Enable();
         rightHandAction.action.Enable();
+        PlayerHiding.OnHidingChanged += HandleHidingChanged;
     }
 
     private void OnDisable() // sol ve sağ tık tuşlarını kapatır
     {
         leftHandAction.action.Disable();
         rightHandAction.action.Disable();
+        PlayerHiding.OnHidingChanged -= HandleHidingChanged;
+    }
+
+    private void HandleHidingChanged(HidingSpot spot) // dolabın içindeyken hap içilemez
+    {
+        isHidden = spot != null;
     }
 
     private void Update() // hap tutan elin tıkı basılı tutuldukça çemberi doldurur, dolunca hapı içer
     {
-        if (InputGate.IsBlocked)
+        if (InputGate.IsBlocked || isHidden)
         {
             ResetHold();
             holdingHand = null;
