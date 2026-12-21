@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class SymbolPuzzle : RoomPuzzle
@@ -45,9 +46,15 @@ public class SymbolPuzzle : RoomPuzzle
         LockStones();
     }
 
-    private void HandleTurned(RotatingStone stone) // taş çevrilince tık sesi çalar, hepsi doğruysa bulmaca çözülüp taşlar kilitlenir
+    private void HandleTurned(RotatingStone stone) // taş doğru simgeye gelince onay sesini bildirir, hepsi doğruysa bulmaca çözülüp taşlar kilitlenir
     {
-        ReportProgress(stone.transform.position);
+        int index = Array.IndexOf(stones, stone);
+
+        if (index >= 0 && stone.Current == solution[index])
+        {
+            ReportProgress(stone.transform.position);
+        }
+
         Evaluate();
 
         if (IsSolved)

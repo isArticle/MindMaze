@@ -9,7 +9,6 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioSource heartbeatSource;
     [SerializeField] private AudioSource effectsSource;
     [SerializeField] private AudioSource stingSource;
-    [SerializeField] private AudioSource breathSource;
     [SerializeField] private Stamina stamina;
     [SerializeField] private Health playerHealth;
     [SerializeField] private Hands hands;
@@ -22,10 +21,6 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private float heartbeatMaxPitch = 1.8f;
 
     [Header("Nefes (enerji azalınca)")]
-    [SerializeField] private float breathStartStamina = 60f;
-    [SerializeField] private float breathMaxVolume = 0.8f;
-    [SerializeField] private float breathMinPitch = 0.9f;
-    [SerializeField] private float breathMaxPitch = 1.3f;
 
     [Header("Oyuncu sesleri (2D)")]
     [SerializeField] private SoundGroup hurt = new SoundGroup(0.9f, 0.06f);
@@ -58,6 +53,7 @@ public class AudioManager : MonoBehaviour
 
     [Header("Oyun sonu (2D)")]
     [Tooltip("Ölünce karakterin son nefesi (ölüm başlar başlamaz).")]
+    [SerializeField] private SoundGroup exhaustGasp = new SoundGroup(0.8f, 0.04f);
     [SerializeField] private SoundGroup deathBreath = new SoundGroup(0.8f, 0.03f);
     [Tooltip("Ölüm ekranında monitör çizgisi başlayınca çalan tek parça ses: bipler, ardından düz çizgi.")]
     [SerializeField] private SoundGroup deathMonitor = new SoundGroup(0.8f, 0f);
@@ -84,7 +80,7 @@ public class AudioManager : MonoBehaviour
     private void OnEnable() // akıl sağlığı ve oyun olayı event'lerine abone olur
     {
         Bind<float, float>(h => SanitySystem.OnSanityChanged += h, h => SanitySystem.OnSanityChanged -= h, HandleSanityChanged);
-        Bind<float, float>(h => stamina.OnStaminaChanged += h, h => stamina.OnStaminaChanged -= h, HandleStaminaChanged);
+        Bind(h => stamina.OnExhausted += h, h => stamina.OnExhausted -= h, () => exhaustGasp.Play(effectsSource));
         Bind<Hand, float>(h => TorchSkill.OnReadinessChanged += h, h => TorchSkill.OnReadinessChanged -= h, HandleReadiness);
 
         Bind(h => playerHealth.OnDamaged += h, h => playerHealth.OnDamaged -= h, (float amount) => hurt.Play(effectsSource));
@@ -211,25 +207,6 @@ public class AudioManager : MonoBehaviour
         if (!heartbeatSource.isPlaying)
         {
             heartbeatSource.Play();
-        }
-    }
-
-    private void HandleStaminaChanged(float current, float max) // enerji azaldıkça nefes sesi güçlenir ve hızlanır
-    {
-        float tiredness = Mathf.InverseLerp(breathStartStamina, 0f, current);
-
-        if (tiredness <= 0f)
-        {
-            breathSource.Stop();
-            return;
-        }
-
-        breathSource.volume = breathMaxVolume * tiredness * tiredness;
-        breathSource.pitch = Mathf.Lerp(breathMinPitch, breathMaxPitch, tiredness);
-
-        if (!breathSource.isPlaying)
-        {
-            breathSource.Play();
         }
     }
 

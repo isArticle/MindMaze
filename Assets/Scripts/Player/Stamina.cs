@@ -13,6 +13,7 @@ public class Stamina : MonoBehaviour
     private bool isExhausted;
 
     public event Action<float, float> OnStaminaChanged;
+    public event Action OnExhausted;
 
     public bool CanSprint => !isExhausted && current > 0f;
 
@@ -61,9 +62,10 @@ public class Stamina : MonoBehaviour
     {
         current = Mathf.Max(0f, current - drainPerSecond * Time.deltaTime);
 
-        if (current <= 0f)
+        if (current <= 0f && !isExhausted)
         {
             isExhausted = true;
+            OnExhausted?.Invoke();
         }
     }
 
