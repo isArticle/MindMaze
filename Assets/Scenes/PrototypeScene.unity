@@ -23,8 +23,8 @@ RenderSettings:
   m_AmbientSkyColor: {r: 0.078431375, g: 0.078431375, b: 0.15686275, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
-  m_AmbientIntensity: 0.28
-  m_AmbientMode: 3
+  m_AmbientIntensity: 0.33
+  m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0, g: 0, b: 0, a: 1}
   m_SkyboxMaterial: {fileID: 0}
   m_HaloStrength: 0.5
@@ -13888,7 +13888,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0.0011531381, w: 0.99999934}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -77345,7 +77345,7 @@ MonoBehaviour:
     OrthographicSize: 5
     NearClipPlane: 0.1
     FarClipPlane: 1000
-    Dutch: 0
+    Dutch: 0.1321399
     ModeOverride: 0
     PhysicalProperties:
       GateFit: 2
@@ -82594,6 +82594,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 412363630}
     m_Modifications:
+    - target: {fileID: 2590651375733365975, guid: 84c7f7074fdb8284191ebff0dacfb0ff, type: 3}
+      propertyPath: InitialModule.startSizeY.minMaxState
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2590651375733365975, guid: 84c7f7074fdb8284191ebff0dacfb0ff, type: 3}
+      propertyPath: InitialModule.startSizeZ.minMaxState
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 3248123820655415785, guid: 84c7f7074fdb8284191ebff0dacfb0ff, type: 3}
       propertyPath: m_Name
       value: BrazierFlame

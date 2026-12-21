@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "GameEngine2_Game.slnx"
+    "dotnet.defaultSolution": "MindMaze.slnx"
 }
