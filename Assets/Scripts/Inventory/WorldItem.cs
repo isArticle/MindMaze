@@ -30,9 +30,6 @@ public class WorldItem : MonoBehaviour, IInteractable
     private Collider body;
 
     public static event Action<ItemData, Vector3> OnPickedUp;
-    public static event Action<Vector3> OnImpact;
-
-    public ItemData Item => item;
 
     private void Awake() // yerdeki eşya tam dayanıklılıkla başlar, collider'ını alır
     {
@@ -89,7 +86,6 @@ public class WorldItem : MonoBehaviour, IInteractable
         if (speed >= impactSpeed)
         {
             NoiseEmitter.Emit(transform.position, Mathf.Min(speed * noisePerSpeed, maxNoiseRadius));
-            OnImpact?.Invoke(transform.position);
         }
     }
 

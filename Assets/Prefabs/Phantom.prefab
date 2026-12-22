@@ -225,7 +225,6 @@ GameObject:
   - component: {fileID: 6893299789944229164}
   - component: {fileID: 2399668788633380304}
   - component: {fileID: 968758992488094276}
-  - component: {fileID: 112339521187482978}
   m_Layer: 0
   m_Name: Phantom
   m_TagString: Untagged
@@ -329,28 +328,6 @@ MonoBehaviour:
   lungeSpeed: 14
   holdAfterLunge: 0.4
   lungeStopDistance: 0.5
---- !u!114 &112339521187482978
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5182434701795543147}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
-  model: {fileID: 7486005836226992670, guid: f86c54a16cb8da746b0317adf38b2a76, type: 3}
-  autoFit: 1
-  scale: 1
-  offset: {x: 0, y: 0, z: 0}
-  rotation: {x: 0, y: 0, z: 0}
-  greyboxRenderers:
-  - {fileID: 2399668788633380304}
-  - {fileID: 31276489515799790}
-  - {fileID: 4446009416254290546}
-  modelInstance: {fileID: 4619348593050212942}
 --- !u!1 &5445135721580767005
 GameObject:
   m_ObjectHideFlags: 0

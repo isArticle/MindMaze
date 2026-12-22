@@ -85,15 +85,7 @@ public class SealSocket : MonoBehaviour, IInteractable
         ForcePlace();
     }
 
-    public static void ForcePlaceAll() // tüm yuvaları dolu sayar (sunum modu)
-    {
-        foreach (SealSocket socket in all.ToArray())
-        {
-            socket.ForcePlace();
-        }
-    }
-
-    private void ForcePlace() // mührü elde aramadan yuvaya takılı sayar (sunum modu)
+    private void ForcePlace() // yuvayı takılı sayar, görseli açar ve olayı duyurur
     {
         if (isFilled)
         {

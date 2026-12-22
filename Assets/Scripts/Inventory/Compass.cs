@@ -14,7 +14,7 @@ public class Compass : MonoBehaviour, IHeldItem
     [SerializeField] private float confusedSpinSpeed = 400f;
 
     [Header("Model iğnesi")]
-    [SerializeField] private ModelSlot slot;
+    [SerializeField] private string modelName = "Model";
     [SerializeField] private string modelNeedleName = "NeedlePivot";
 
     private Hands hands;
@@ -22,7 +22,8 @@ public class Compass : MonoBehaviour, IHeldItem
 
     private void Awake() // modelde iğne pivotu varsa greybox iğne yerine onu döndürür
     {
-        Transform modelNeedle = slot != null && slot.ModelInstance != null ? slot.ModelInstance.Find(modelNeedleName) : null;
+        Transform model = transform.Find(modelName);
+        Transform modelNeedle = model != null ? model.Find(modelNeedleName) : null;
         needle = modelNeedle != null ? modelNeedle : needle;
     }
 
@@ -46,9 +47,9 @@ public class Compass : MonoBehaviour, IHeldItem
         transform.localEulerAngles = angles;
     }
 
-    private void Update() // iğneyi o anki hedefe döndürür; akıl sağlığı düşükse titretir, çok düşükse çıldırtır (son mühür alınınca akıl sağlığı çöker ama iğne şaşmaz)
+    private void Update() // iğneyi o anki hedefe döndürür; akıl sağlığı düşükse titretir, çok düşükse çıldırtır (son mühür alınınca akıl sağlığı çöktüğü için iğne de çıldırır)
     {
-        float ratio = sanity != null && !sanity.IsCollapsed ? sanity.Ratio : 1f;
+        float ratio = sanity != null ? sanity.Ratio : 1f;
         CompassTarget target = CurrentTarget();
 
         if (ratio < confuseBelow || target == null)
@@ -76,10 +77,11 @@ public class Compass : MonoBehaviour, IHeldItem
         return noise * maxJitter * strength;
     }
 
-    private CompassTarget CurrentTarget() // elde mühür varsa onu kabul eden yuvayı, yoksa en yakın mührü hedefler
+    private CompassTarget CurrentTarget() // elde mühür varsa onu kabul eden yuvayı, yoksa en yakın mührü; hiçbiri kalmadıysa asansörü hedefler
     {
         SealData held = hands != null ? hands.HeldSeal() : null;
         CompassTargetKind wanted = held != null ? CompassTargetKind.Socket : CompassTargetKind.Seal;
-        return CompassTarget.FindNearest(transform.position, wanted, held);
+        CompassTarget target = CompassTarget.FindNearest(transform.position, wanted, held);
+        return target != null ? target : CompassTarget.FindNearest(transform.position, CompassTargetKind.Exit, held);
     }
 }

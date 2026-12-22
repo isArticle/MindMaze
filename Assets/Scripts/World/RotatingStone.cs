@@ -7,7 +7,7 @@ public class RotatingStone : MonoBehaviour, IInteractable
 {
     [SerializeField] private Transform rotor;
     [SerializeField] private TMP_Text label;
-    [SerializeField] private string[] symbols = { "Sun", "Anchor", "Bird", "Pencil" };
+    [SerializeField] private string[] symbols = { "Mum", "Dad", "Lily", "Me" };
     [SerializeField] private int startIndex;
     [SerializeField] private float turnDuration = 0.25f;
     [Tooltip("Her simge adımında rotorun döndüğü açı.")]
@@ -51,16 +51,14 @@ public class RotatingStone : MonoBehaviour, IInteractable
         OnTurned?.Invoke(this);
     }
 
-    public void SetIndex(int index) // taşı doğrudan istenen simgeye getirir (test modu)
-    {
-        current = index;
-        label.text = symbols[current];
-        rotor.localRotation = Quaternion.Euler(0f, stepAngle * current, 0f);
-    }
-
-    public void Lock() // bulmaca çözülünce taş kilitlenir
+    public void Lock() // bulmaca çözülünce taş kilitlenir ve ortadaki mührün önünü kesmesin diye çarpıştırıcısı kapanır
     {
         isLocked = true;
+
+        foreach (Collider each in GetComponentsInChildren<Collider>())
+        {
+            each.enabled = false;
+        }
     }
 
     private IEnumerator TurnRoutine() // taşı yeni açıya doğru yumuşakça döndürür

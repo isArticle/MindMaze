@@ -138,12 +138,6 @@ public class PhantomSpawner : MonoBehaviour
         return true;
     }
 
-    public bool ForceJumpscare(int kind) // test için seçilen jumpscare türünü şimdi dener (0 önünde, 1 köşe); yer bulunamazsa false
-    {
-        JumpscareType[] types = { front, corner };
-        return ShowAmbush(types[kind]);
-    }
-
     private void ResetJumpscareCooldown() // bir sonraki jumpscare'e kadar rastgele bekleme süresi belirler
     {
         nextJumpscareTime = Time.time + Random.Range(minJumpscareCooldown, maxJumpscareCooldown);

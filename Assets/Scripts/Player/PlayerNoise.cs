@@ -1,11 +1,8 @@
-using System;
 using System.Collections;
 using UnityEngine;
 
 public class PlayerNoise : MonoBehaviour
 {
-    public static event Action OnSealHum;
-
     [SerializeField] private HeadBob headBob;
     [SerializeField] private PlayerController controller;
     [SerializeField] private Hands hands;
@@ -42,7 +39,7 @@ public class PlayerNoise : MonoBehaviour
         NoiseEmitter.Emit(transform.position, dropRadius);
     }
 
-    private IEnumerator SealHumRoutine() // elde mühür varken aralıklarla uğuldar; yaratıklar duyar, ses yöneticisi uğultuyu çalar
+    private IEnumerator SealHumRoutine() // elde mühür varken aralıklarla sessiz uğuldar; yaratıklar duyar
     {
         WaitForSeconds wait = new WaitForSeconds(sealHumInterval);
 
@@ -53,7 +50,6 @@ public class PlayerNoise : MonoBehaviour
             if (hands.HeldSeal() != null)
             {
                 NoiseEmitter.Emit(transform.position, sealHumRadius);
-                OnSealHum?.Invoke();
             }
         }
     }

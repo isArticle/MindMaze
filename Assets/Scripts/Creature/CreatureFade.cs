@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class CreatureFade : MonoBehaviour
 {
-    [SerializeField] private ModelSlot slot;
+    [SerializeField] private string modelName = "Model";
     [Tooltip("Doğunca yaratığın yoktan görünür olma süresi (sn).")]
     [SerializeField] private float fadeInDuration = 2.5f;
     [Tooltip("Görünürlük eğrisi: yatay süre oranı, dikey saydamlık oranı.")]
@@ -17,12 +17,14 @@ public class CreatureFade : MonoBehaviour
     {
         block = new MaterialPropertyBlock();
 
-        if (slot.ModelInstance == null)
+        Transform model = transform.Find(modelName);
+
+        if (model == null)
         {
             return;
         }
 
-        renderers = slot.ModelInstance.GetComponentsInChildren<Renderer>(true);
+        renderers = model.GetComponentsInChildren<Renderer>(true);
         baseColors = new Color[renderers.Length];
 
         for (int i = 0; i < renderers.Length; i++)

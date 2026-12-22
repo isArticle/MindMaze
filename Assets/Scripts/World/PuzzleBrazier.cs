@@ -6,10 +6,14 @@ public class PuzzleBrazier : MonoBehaviour, IInteractable
     [SerializeField] private ItemData torchItem;
     [SerializeField] private string label = "Lamp";
     [SerializeField] private GameObject flame;
+    [Tooltip("Notta bu mumu anlatan söz.")]
+    [SerializeField] private string clue;
 
     private bool isLit;
 
     public event Action<PuzzleBrazier> OnTouched;
+
+    public string Clue => clue;
 
     private void Awake() // mangal sönük başlar
     {

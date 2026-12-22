@@ -7329,7 +7329,6 @@ GameObject:
   - component: {fileID: 7311451840919850204}
   - component: {fileID: 3113786613032186267}
   - component: {fileID: 1079236526504385352}
-  - component: {fileID: 1444137984538173752}
   - component: {fileID: 8104202035900576417}
   m_Layer: 0
   m_Name: WallTorch
@@ -7395,27 +7394,6 @@ MonoBehaviour:
   burningParts:
   - {fileID: 1481034743583414775}
   - {fileID: 6387937358281502027}
---- !u!114 &1444137984538173752
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7114699503712871403}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: da8b8ac5e762756489471ac3f049e150, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ModelSlot
-  model: {fileID: 3629612206026226785, guid: e65054252148e1140b097e462581b0e5, type: 3}
-  autoFit: 0
-  scale: 1.1
-  offset: {x: 0, y: 0, z: 0}
-  rotation: {x: 0, y: 0, z: 0}
-  greyboxRenderers:
-  - {fileID: 5168139544154587332}
-  - {fileID: 5796203578010744350}
-  modelInstance: {fileID: 6183259844634992}
 --- !u!114 &8104202035900576417
 MonoBehaviour:
   m_ObjectHideFlags: 0

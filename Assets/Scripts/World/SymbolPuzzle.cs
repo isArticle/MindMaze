@@ -36,16 +36,6 @@ public class SymbolPuzzle : RoomPuzzle
         return true;
     }
 
-    protected override void ApplySolution() // taşları doğru simgelere getirip kilitler
-    {
-        for (int i = 0; i < stones.Length; i++)
-        {
-            stones[i].SetIndex(solution[i]);
-        }
-
-        LockStones();
-    }
-
     private void HandleTurned(RotatingStone stone) // taş doğru simgeye gelince onay sesini bildirir, hepsi doğruysa bulmaca çözülüp taşlar kilitlenir
     {
         int index = Array.IndexOf(stones, stone);

@@ -6,7 +6,7 @@ public class Creature : MonoBehaviour
 {
     public static event Action<Creature> OnKilled;
     public event Action OnAttacked;
-    public event Action<State> OnStateChanged;
+    public event Action OnActivated;
 
     [SerializeField] private NavMeshAgent agent;
     [SerializeField] private CreatureSenses senses;
@@ -142,6 +142,7 @@ public class Creature : MonoBehaviour
         targetHiding = target.GetComponent<PlayerHiding>();
         PassThroughTarget();
         ChangeState(PatrolState);
+        OnActivated?.Invoke();
     }
 
     private void PassThroughTarget() // oyuncu yaratığın içinden geçebilsin diye ikisinin çarpışmasını kapatır; havuzdan her çıkışta yenilenmesi gerekir
@@ -190,21 +191,15 @@ public class Creature : MonoBehaviour
         lastSeenTime = Time.time;
     }
 
-    public void Hunt() // doğrudan kovalamaya başlatır (final kovalamacası)
-    {
-        ChangeState(ChaseState);
-    }
-
     public void PullTargetOut() // dolabı açıp oyuncuyu dışarı çeker
     {
         targetHiding.Leave();
     }
 
-    public void ChangeState(State nextState) // yeni state'e geçer ve değişimi bildirir (ses için)
+    public void ChangeState(State nextState) // yeni state'e geçer
     {
         currentState = nextState;
         currentState.Enter(this);
-        OnStateChanged?.Invoke(nextState);
     }
 
     public void FaceTarget() // yaratığı oyuncuya döndürür

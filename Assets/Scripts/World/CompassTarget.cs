@@ -4,7 +4,8 @@ using UnityEngine;
 public enum CompassTargetKind
 {
     Seal,
-    Socket
+    Socket,
+    Exit
 }
 
 public class CompassTarget : MonoBehaviour

@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 
 [Serializable]
 public struct SpawnTier
@@ -25,9 +24,6 @@ public class CreatureSpawner : MonoBehaviour
     [SerializeField] private float idleCheckInterval = 1f;
     [Tooltip("Meşaleyle öldürmeden sonra bu kadar saniye yeni yaratık doğmaz.")]
     [SerializeField] private float killRespawnDelay = 20f;
-    [Tooltip("Kâbus odasında doğan yaratıkların hızı.")]
-    [SerializeField] private float siegeSpeed = 4.5f;
-    [SerializeField] private float siegeSampleRadius = 3f;
     [Header("Zorluk ilerlemesi (takılan her anı için)")]
     [SerializeField] private float speedPerMemory = 0.4f;
     [Range(0f, 0.3f)]
@@ -38,9 +34,8 @@ public class CreatureSpawner : MonoBehaviour
     [SerializeField] private SpawnTier[] tiers;
 
     private readonly List<Creature> activeCreatures = new List<Creature>();
-    private readonly List<Creature> siegeCreatures = new List<Creature>();
 
-    public int ActiveCount => activeCreatures.Count + siegeCreatures.Count;
+    public int ActiveCount => activeCreatures.Count;
     private ObjectPool<Creature> pool;
     private IDamageable playerDamageable;
     private SpawnTier currentTier;
@@ -98,7 +93,6 @@ public class CreatureSpawner : MonoBehaviour
         }
 
         activeCreatures.Clear();
-        EndSiege();
     }
 
     private void HandleCreatureKilled(Creature creature) // meşaleyle öldürülen yaratık dumanla kayboluyor
@@ -108,33 +102,6 @@ public class CreatureSpawner : MonoBehaviour
             blockedUntil = Time.time + killRespawnDelay;
             Despawn(creature);
         }
-        else if (siegeCreatures.Remove(creature))
-        {
-            Despawn(creature);
-        }
-    }
-
-    public Creature SpawnSiege(Vector3 point) // akıl sağlığından bağımsız (test menüsü) bir yaratık doğurur, doğamazsa null verir
-    {
-        if (!NavMesh.SamplePosition(point, out NavMeshHit hit, siegeSampleRadius, creaturePrefab.Agent.areaMask))
-        {
-            return null;
-        }
-
-        Creature creature = Emerge(hit.position, siegeSpeed + speedPerMemory * memories);
-        siegeCreatures.Add(creature);
-        return creature;
-    }
-
-    private void EndSiege() // kâbus bitince oradaki yaratıkları dumanla kaybeder
-    {
-        foreach (Creature creature in siegeCreatures)
-        {
-            OnCreatureVanished?.Invoke(creature.transform.position);
-            Despawn(creature);
-        }
-
-        siegeCreatures.Clear();
     }
 
     private void HandleSanityChanged(float current, float max) // akıl sağlığına göre kademe, hız ve yaratık sayısı burada güncelleniyor

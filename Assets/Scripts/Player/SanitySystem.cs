@@ -62,13 +62,6 @@ public class SanitySystem : MonoBehaviour
         isCollapsed = false;
     }
 
-    public void SetCurrent(float value) // akıl sağlığını doğrudan ayarlar (sunum modu, çöküşü de sıfırlar)
-    {
-        isCollapsed = false;
-        current = Mathf.Clamp(value, 0f, ceiling);
-        OnSanityChanged?.Invoke(current, max);
-    }
-
     public void Restore(float amount) // akıl sağlığını tavanı aşmadan artırıp bildirir (hap); çöküşte işe yaramaz
     {
         if (isCollapsed)

@@ -1,12 +1,6 @@
 Ses kaynakları
 =============
 
-CreatureDeath_01.wav, CreatureDeath_02.wav
-  Kaynak: "Voice_Monster_Rattle_Mono.wav" - Nox_Sound
-  https://freesound.org/people/Nox_Sound/sounds/496080/
-  Lisans: CC0 (atıf gerekmez)
-  Düzenleme: iki hırıltı ayrı dosyalara bölündü, sessizlik kırpıldı, ses seviyesi yükseltildi.
-
 
 Model: "Ghost [haloween] Free" by Vitaliy Melnikov (https://sketchfab.com/drmiw), packaged by waleed_dev, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://waleed-dev.itch.io/ghost-3d-asset-pack-v10-complete-glb-gltf-usdz-fbx . Changes: polygon count reduced from 130k to 10k triangles.
 
@@ -26,3 +20,20 @@ Puzzle sounds: Puzzle/PuzzleCorrect_01, PuzzleWrong_01, PuzzleSolved_01.wav gene
 Footsteps (Player/Step/Step_01..04.wav): "FPS Footsteps Loop" (freesound.org/s/816019/) and "Dry Footsteps Loop" (freesound.org/s/816017/), CC0. Cut and filtered.
 Exhaustion breathing (Player/Exhaust_01.wav): recording supplied by the team; source links to be added. Cut, filtered and normalised.
 Models: chair, table, stool, crate, bucket, barrel, box, suitcase, wheelchair, medical box, picture frame, notebook, toy duck, trash bag, television, radio, bookshelf, books, lantern, oil lamp, bottles, cement bag, toolbox, ladder, cabinet, rock, day bed, rocking chair, picture frames, wooden elephant, chandelier, drawer cabinet, grandfather clock, console, vases, plant, window, candlestick, wall clock, car, road barrier, street lamp, payphone and tire pump (Imports/PolyHaven) from polyhaven.com, CC0.
+Models: armchair, alarm clock, castle door, nightstand, mirror, round table, compass, cabinet and metal trash can (Imports/PolyHaven) from polyhaven.com, CC0.
+Candle stand (Imports/Props/candle_tall): "Old Medieval Bronze Church Candle Stands" from Sketchfab (https://sketchfab.com/3d-models/none-99048b36f475420b9972f781ef4b960a), CC BY 4.0, converted and cut down to the tall stand.
+Journal and reading page (Imports/Props/journal_closed, Imports/Journal/JournalPage.png): "Stalker Journal", supplied by the team; page texture edited.
+Radio, apothecary bottles, bottle set and cobwebs (Imports/Props): supplied by the team; authors and licences to be added.
+
+Cursor (Imports/UI): "Cursor Pack" by Kenney (kenney.nl), CC0. Changes: tinted and resized.
+Cursor now: the game torch ("Wooden Handle Torch" above) with a flame sprite from Kenney "Particle Pack" (CC0). Changes: rendered, composed and resized.
+MenuMusic.ogg, CreatureDeath_01.wav (yaratık ölürken ve kaybolurken aynı ses): provided by the team, source and licence to be added.
+Heal_01.wav, HideDoor_01.wav, NoteOpen_01.wav (original), GateMove_01.wav, ElevatorOpen_01.wav, NightmareStart_01.wav: provided by the team (trimmed, treble reduced), source and licence to be added.
+Model: scandinavian masonry heater (Imports/PolyHaven) from polyhaven.com, CC0.
+Whisper_05.wav: "whisper2" by evamusik, https://freesound.org/s/832743/ , CC0.
+Whisper_07.wav: "ghostgirllachen" by bollebuxbaum, https://freesound.org/s/477960/ , CC BY-NC 4.0 (trimmed, converted to mono, louder).
+Whisper_06.wav: provided by the team, source and licence to be added.
+Jumpscare_01.wav, Jumpscare_02.wav: provided by the team (trimmed, compressed, loudness set to about -13 LUFS); Jumpscare_02 file name was "frogo_the_froggy-jumpscare-sound-for-fnat-burning-memories-for-mixed-222937.mp3", source and licence to be added.
+CreatureGrowl_03.wav, CreatureGrowl_04.wav: "dragon-studio-epic-whoosh-478371" and "dragon-studio-simple-whoosh-03-433005" by Dragon Studio (Pixabay file names), trimmed, converted to mono, loudness set to about -20 LUFS; licence to be checked.
+CreatureWind_01.wav: "wind whoosh loop" by sketchman3, https://opengameart.org/content/wind-whoosh-loop , CC0 (mono, filtered, quieter).
+CreatureAttack_01.wav, CreatureAttack_02.wav: "Cloth swing sounds" by Vinrax, https://opengameart.org/content/cloth-swing-sounds , CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Changes: two swings cut out, lower pitch, darker, stronger bass.

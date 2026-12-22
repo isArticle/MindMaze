@@ -18,14 +18,12 @@ public class HallucinationSounds : MonoBehaviour
     [SerializeField] private float calmInterval = 18f;
     [SerializeField] private float panicInterval = 6f;
 
-    [Header("Sesler (3D, oyuncunun arkasında/yanında)")]
+    [Header("Fısıltı (3D, oyuncunun arkasında/yanında)")]
     [SerializeField] private SoundGroup whispers = new SoundGroup(1f, 0.1f);
-    [SerializeField] private SoundGroup phantomSteps = new SoundGroup(0.8f, 0.1f);
-    [SerializeField] private SoundGroup phantomGrowls = new SoundGroup(0.7f, 0.1f);
 
     private float intensity;
 
-    private void OnEnable() // akıl sağlığı event'ine abone olur, sahte ses döngüsünü başlatır
+    private void OnEnable() // akıl sağlığı event'ine abone olur, fısıltı döngüsünü başlatır
     {
         SanitySystem.OnSanityChanged += HandleSanityChanged;
         PhantomCreature.OnAmbushStarted += HandleAmbushStarted;
@@ -48,7 +46,7 @@ public class HallucinationSounds : MonoBehaviour
         intensity = 1f - Mathf.Clamp01(current / startSanity);
     }
 
-    private IEnumerator HallucinationRoutine() // akıl sağlığı düştükçe daha sık sahte ses çalar
+    private IEnumerator HallucinationRoutine() // akıl sağlığı düştükçe daha sık fısıltı çalar
     {
         while (true)
         {
@@ -57,21 +55,9 @@ public class HallucinationSounds : MonoBehaviour
 
             if (intensity > 0f)
             {
-                PickGroup().PlayAt(PointBehindPlayer());
+                whispers.PlayAt(PointBehindPlayer());
             }
         }
-    }
-
-    private SoundGroup PickGroup() // fısıltı, ayak sesi veya hırıltıdan birini rastgele seçer
-    {
-        int roll = Random.Range(0, 3);
-
-        if (roll == 0)
-        {
-            return whispers;
-        }
-
-        return roll == 1 ? phantomSteps : phantomGrowls;
     }
 
     private Vector3 PointBehindPlayer() // oyuncunun arkasında ya da yanında, görmediği bir noktayı verir

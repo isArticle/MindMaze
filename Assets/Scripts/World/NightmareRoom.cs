@@ -39,8 +39,14 @@ public class NightmareRoom : MonoBehaviour
         GameManager.OnRespawned -= HandleRespawned;
     }
 
-    private void HandleSealPlaced(SealSocket socket) // altara yeterli mühür konunca son mühür ortaya çıkar, pusula artık buraya götürür
+    private void HandleSealPlaced(SealSocket socket) // altara yeterli mühür konunca son mühür ortaya çıkar; son mühür de konunca kilit açılır, akıl sağlığı yavaş yavaş dolar
     {
+        if (isTriggered && SealSocket.CountFilled() > sealsToReveal)
+        {
+            sanity.Unlock();
+            return;
+        }
+
         if (SealSocket.CountFilled() < sealsToReveal || sealObject == null || compassMarker == null)
         {
             return;
@@ -65,7 +71,7 @@ public class NightmareRoom : MonoBehaviour
         }
     }
 
-    public void Begin() // akıl sağlığını sıfıra düşürüp kilitler (mühür alınınca ya da test modundan); bir kez çalışır
+    private void Begin() // akıl sağlığını sıfıra düşürüp kilitler (mühür alınınca ya da test modundan); bir kez çalışır
     {
         if (!isTriggered)
         {

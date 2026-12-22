@@ -1,4 +1,4 @@
-using TMPro;
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -17,6 +17,8 @@ public class PauseMenu : MonoBehaviour
 
     private bool isOpen;
     private bool isHidden;
+
+    public static event Action<bool> OnPauseChanged;
 
     public static bool IsPaused { get; private set; }
 
@@ -99,6 +101,7 @@ public class PauseMenu : MonoBehaviour
         controller.SetMovementEnabled(false);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        OnPauseChanged?.Invoke(true);
     }
 
     private void Close() // defteri kapatır, oyunu ve kontrolleri geri verir
@@ -113,6 +116,7 @@ public class PauseMenu : MonoBehaviour
             AudioListener.pause = false;
             look.SetLookEnabled(!Elevator.IsDescending);
             controller.SetMovementEnabled(!isHidden && !Elevator.IsDescending);
+            OnPauseChanged?.Invoke(false);
         }
 
         Cursor.lockState = CursorLockMode.Locked;

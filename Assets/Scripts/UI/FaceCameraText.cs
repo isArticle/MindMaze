@@ -4,24 +4,31 @@ using UnityEngine;
 public class FaceCameraText : MonoBehaviour
 {
     [SerializeField] private TMP_Text text;
-    [SerializeField] private float maxAngle = 35f;
+    [Tooltip("Yazının ucu ile duvar arasında kalacak boşluk.")]
+    [SerializeField] private float wallGap = 0.1f;
 
     private Transform cameraTransform;
-    private Quaternion restRotation;
     private Vector3 restPosition;
-    private Vector3 outward;
     private float halfWidth;
 
-    private void Awake() // duruş açısını, konumunu ve yarım genişliğini kaydeder, kamerayı alır
+    private void Awake() // duruş konumunu kaydeder, kamerayı alır
     {
-        restRotation = transform.rotation;
         restPosition = transform.position;
-        outward = -transform.forward;
-        halfWidth = MeasureHalfWidth();
+
+        if (text == null)
+        {
+            text = GetComponent<TMP_Text>();
+        }
+
         CacheCamera();
     }
 
-    private void LateUpdate() // yazıyı sadece dikey eksen etrafında (sağa-sola) kameraya döndürür, duruş açısından maxAngle'dan fazla sapmasına izin vermez, sapınca öne çıkarıp duvara girmesini önler
+    private void Start() // yazının yarım genişliğini metin belli olduktan sonra ölçer
+    {
+        halfWidth = text.preferredWidth * transform.lossyScale.x * 0.5f;
+    }
+
+    private void LateUpdate() // yazıyı dikey eksende tam tur dönerek kameraya çevirir, duvara girecekse duvardan uzaklaştırır
     {
         if (cameraTransform == null)
         {
@@ -37,22 +44,20 @@ public class FaceCameraText : MonoBehaviour
             return;
         }
 
-        Quaternion facing = Quaternion.LookRotation(toText, Vector3.up);
-        Quaternion limited = Quaternion.RotateTowards(restRotation, facing, maxAngle);
-        float swing = Mathf.Sin(Quaternion.Angle(restRotation, limited) * Mathf.Deg2Rad);
-
-        transform.rotation = limited;
-        transform.position = restPosition + outward * (halfWidth * swing);
+        transform.rotation = Quaternion.LookRotation(toText, Vector3.up);
+        transform.position = restPosition + Push(transform.right) + Push(-transform.right);
     }
 
-    private float MeasureHalfWidth() // yazının dünya ölçüsündeki yarım genişliğini verir
+    private Vector3 Push(Vector3 direction) // bu yandaki uç duvara değiyorsa yazının kaydırılacağı miktarı verir
     {
-        if (text == null)
+        float reach = halfWidth + wallGap;
+
+        if (!Physics.Raycast(restPosition, direction, out RaycastHit hit, reach, ~0, QueryTriggerInteraction.Ignore))
         {
-            text = GetComponent<TMP_Text>();
+            return Vector3.zero;
         }
 
-        return text != null ? text.preferredWidth * transform.lossyScale.x * 0.5f : 0f;
+        return -direction * (reach - hit.distance);
     }
 
     private void CacheCamera() // ana kamerayı bulur, yoksa boş bırakır
